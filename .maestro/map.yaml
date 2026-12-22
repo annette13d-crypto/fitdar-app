@@ -13,21 +13,23 @@ appId: com.fitdar.app
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: 4-map
-- tapOn: ".*בוקס האוס.*₪65.*"
+- tapOn:
+    point: "60%,40%"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 5-picked
 - doubleTapOn:
-    point: "50%,45%"
+    point: "80%,60%"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 6-zoomed
 - swipe:
-    start: "70%,45%"
-    end: "20%,35%"
+    start: "70%,60%"
+    end: "20%,50%"
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 7-moved
+- assertVisible: ".*בוקס האוס.*"
 - tapOn: "רשימה"
 - takeScreenshot: 8-list
 - tapOn: "מיקום ומרחק"

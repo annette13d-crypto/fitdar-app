@@ -45,7 +45,7 @@ jobs:
           pgrep -n Fitdar || echo "::warning::APP NOT RUNNING"
       - if: always()
         run: |
-          cd /tmp/shots && tail -c 20000 app.log > app-tail.txt; rm -f app.log
+          find ~/.maestro/tests /Users/runner/work -name '*.png' -newer /tmp/build.log -exec cp {} /tmp/shots/ \; ; cd /tmp/shots && tail -c 20000 app.log > app-tail.txt; rm -f app.log
           git init -q && git checkout -q -b check-ios-shots && git add -A
           git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Simulator screenshots"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check-ios-shots
