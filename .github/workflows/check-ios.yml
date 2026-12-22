@@ -1,0 +1,46 @@
+# Temporary: runs the app on a simulator, opens the map and tries it, to catch errors before a TestFlight build.
+name: Check iOS build
+on:
+  push:
+    branches: [check-ios-build]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci
+      - run: npm run screens
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cat ios/Fitdar/Info.plist | grep -A1 -i location
+      - run: cd ios && pod install
+      - run: |
+          cd ios && set -o pipefail && xcodebuild -workspace Fitdar.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | head -40; tail -20 /tmp/build.log; exit 1; }
+          tail -3 /tmp/build.log
+      - name: Install Maestro
+        run: curl -fsSL https://get.maestro.mobile.dev | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: |
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $UDID; xcrun simctl bootstatus $UDID
+          xcrun simctl install $UDID /tmp/dd/Build/Products/Release-iphonesimulator/Fitdar.app
+          xcrun simctl location $UDID set 32.8015,34.9900
+          mkdir -p /tmp/shots; cd /tmp/shots
+          (xcrun simctl spawn $UDID log stream --predicate 'process == "Fitdar"' --level error > app.log &)
+          maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/map.yaml || echo "FLOW FAILED"
+          xcrun simctl io $UDID screenshot last.png
+          pgrep -n Fitdar || echo "APP NOT RUNNING"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: /tmp/shots

@@ -1,0 +1,40 @@
+appId: com.fitdar.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*להתאמן.*"
+    timeout: 40000
+- takeScreenshot: 1-welcome
+- tapOn: "אני רוצה להתאמן"
+- takeScreenshot: 2-signup
+- tapOn: "להציץ בלי הרשמה"
+- takeScreenshot: 3-home
+- tapOn: "למפה"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 4-map
+- tapOn: ".*בוקס האוס.*₪65.*"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 5-picked
+- doubleTapOn:
+    point: "50%,45%"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 6-zoomed
+- swipe:
+    start: "70%,45%"
+    end: "20%,35%"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 7-moved
+- tapOn: "רשימה"
+- takeScreenshot: 8-list
+- tapOn: "מיקום ומרחק"
+- tapOn: ".*לייב.*"
+- tapOn:
+    text: "Allow While Using App"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 9-location
