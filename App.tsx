@@ -2,28 +2,30 @@ import * as Haptics from 'expo-haptics';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useRef } from 'react';
-import { AppState, Linking, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
   cancelDeletion,
   currentUser,
-  registerBusiness,
   requestDeletion,
   saveDetails,
+  savePhoto,
   saveTraining,
   type AppUser,
+  type Business,
   type Details,
-  type NewBusiness,
   type Outcome,
   type Training,
 } from './src/account';
 import {
+  confirmCode,
   isSignInLink,
   loadPrefs,
   openLink,
   savePrefs,
+  sendCode,
   sendPasswordLink,
   setPassword,
   signIn,
@@ -35,7 +37,10 @@ import {
   type SignInResult,
 } from './src/auth';
 import { loadListings, removeListing, saveListing, type Listing } from './src/listings';
+import * as location from './src/location';
 import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
+import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
+import { PlacesMap, type MapRequest } from './src/PlacesMap';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
@@ -48,22 +53,33 @@ type ScreenMessage =
   | { type: 'tap' }
   | { type: 'auth:ready' }
   | { type: 'auth:login'; provider: Provider }
-  | { type: 'auth:signup'; email: string; password: string; business: NewBusiness | null }
+  | { type: 'auth:signup'; email: string; password: string }
   | { type: 'auth:password'; email: string; password: string }
   | { type: 'auth:forgot'; email: string }
+  | { type: 'auth:sendcode'; phone: string }
+  | { type: 'auth:code'; phone: string; code: string; change: boolean }
   | { type: 'auth:newpassword'; password: string }
   | { type: 'auth:logout' }
   | { type: 'account:details'; details: Details }
   | { type: 'account:training'; training: Training }
-  | { type: 'account:business'; business: NewBusiness }
+  | { type: 'account:photo'; photo: string }
   | { type: 'account:delete' }
   | { type: 'account:keep' }
   | { type: 'pay:load' }
   | { type: 'pay:default' | 'pay:remove'; id: string }
   | { type: 'pay:invoice'; number: string; url: string }
-  | { type: 'listings:load' }
-  | { type: 'listings:save'; listing: Listing }
-  | { type: 'listings:remove'; id: string }
+  | { type: 'business:save'; business: Business }
+  | { type: 'business:publish'; id: string; published: boolean }
+  | { type: 'listings:load'; business: string }
+  | { type: 'listings:save'; business: string; listing: Listing }
+  | { type: 'listings:remove'; business: string; id: string }
+  | { type: 'places:load' }
+  | { type: 'places:center'; city: string }
+  | { type: 'location:mode'; mode: location.LocationMode }
+  | { type: 'location:settings' }
+  | { type: 'map:show'; map: MapRequest }
+  | { type: 'map:hide' }
+  | { type: 'share'; message: string }
   | { type: 'open'; url: string }
   | { type: 'prefs:save'; prefs: Prefs }
   | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
@@ -77,7 +93,12 @@ type NativeMessage =
   | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
-  | { type: 'listings:state'; listings: Listing[] | null; ok: boolean; saved?: 'saved' | 'removed' }
+  | { type: 'business:saved'; result: Outcome; id: string | null; user: AppUser | null }
+  | { type: 'listings:state'; business: string; listings: Listing[] | null; ok: boolean; saved?: 'saved' | 'removed' }
+  | { type: 'places:state'; places: Place[] | null }
+  | { type: 'places:center'; city: string; point: location.Point | null }
+  | { type: 'location:state'; state: location.LocationState }
+  | { type: 'map:pick'; id: string }
   | { type: 'wearables:state'; state: wearables.WearablesState }
   | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
 
@@ -85,6 +106,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const web = useRef<WebView<object>>(null);
+  const [map, setMap] = useState<MapRequest | null>(null);
 
   const hideSplash = useCallback(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -97,6 +119,22 @@ export default function App() {
   const sendWearables = useCallback(async () => {
     send({ type: 'wearables:state', state: await wearables.readState() });
   }, [send]);
+
+  const sendLocation = useCallback(
+    (state: location.LocationState) => send({ type: 'location:state', state }),
+    [send],
+  );
+
+  const sendPlaces = useCallback(async () => {
+    send({ type: 'places:state', places: await loadPlaces() });
+  }, [send]);
+
+  const sendListings = useCallback(
+    async (business: string, ok: boolean, saved?: 'saved' | 'removed') => {
+      send({ type: 'listings:state', business, listings: await loadListings(business), ok, saved });
+    },
+    [send],
+  );
 
   const finishSignIn = useCallback(
     async (result: SignInResult, provider?: Provider) => {
@@ -136,13 +174,17 @@ export default function App() {
     return () => listener.remove();
   }, [followLink]);
 
-  // Someone may have just switched on Apple Health sharing in another app.
+  // Someone may have just switched on Apple Health sharing in another app, and a new business may have joined.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
-      if (state === 'active') sendWearables();
+      if (state !== 'active') return;
+      sendWearables();
+      if (!screensReady.current) return;
+      sendPlaces();
+      location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
     });
     return () => listener.remove();
-  }, [sendWearables]);
+  }, [sendWearables, sendPlaces, sendLocation]);
 
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {
@@ -155,6 +197,7 @@ export default function App() {
           send({ type: 'prefs:load', prefs: await loadPrefs() });
           send({ type: 'auth:session', user: await currentUser() });
           screensReady.current = true;
+          location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
           if (waitingLink.current) await followLink(waitingLink.current);
           break;
         case 'auth:login': {
@@ -163,10 +206,16 @@ export default function App() {
           break;
         }
         case 'auth:signup':
-          await finishSignIn(await signUp(message.email, message.password, message.business));
+          await finishSignIn(await signUp(message.email, message.password));
           break;
         case 'auth:password':
           await finishSignIn(await signInWithPassword(message.email, message.password));
+          break;
+        case 'auth:sendcode':
+          await finishSignIn(await sendCode(message.phone));
+          break;
+        case 'auth:code':
+          await finishSignIn(await confirmCode(message.phone, message.code, message.change));
           break;
         case 'auth:forgot':
           await finishSignIn(await sendPasswordLink(message.email));
@@ -180,8 +229,8 @@ export default function App() {
         case 'account:training':
           await finishAccount(message.type, await saveTraining(message.training));
           break;
-        case 'account:business':
-          await finishAccount(message.type, await registerBusiness(message.business));
+        case 'account:photo':
+          await finishAccount(message.type, await savePhoto(message.photo));
           break;
         case 'account:keep':
           await finishAccount(message.type, await cancelDeletion());
@@ -208,24 +257,60 @@ export default function App() {
         case 'pay:invoice':
           send({ type: 'pay:done', ok: await shareInvoice(message) });
           break;
-        case 'listings:load': {
-          const listings = await loadListings();
-          send({ type: 'listings:state', listings, ok: listings !== null });
+        case 'business:save': {
+          const { outcome, id } = await saveBusiness(message.business);
+          if (outcome.status === 'ok') await sendPlaces();
+          send({ type: 'business:saved', result: outcome, id, user: await currentUser() });
           break;
         }
+        case 'business:publish': {
+          const ok = await publishBusiness(message.id, message.published);
+          await sendPlaces();
+          const result: Outcome = ok ? { status: 'ok' } : { status: 'error', reason: 'unknown' };
+          send({ type: 'business:saved', result, id: message.id, user: null });
+          break;
+        }
+        case 'listings:load':
+          await sendListings(message.business, true);
+          break;
         case 'listings:save': {
-          const ok = await saveListing(message.listing);
-          send({ type: 'listings:state', listings: await loadListings(), ok, saved: 'saved' });
+          const ok = await saveListing(message.business, message.listing);
+          await sendListings(message.business, ok, 'saved');
+          await sendPlaces();
           break;
         }
         case 'listings:remove': {
           const ok = await removeListing(message.id);
-          send({ type: 'listings:state', listings: await loadListings(), ok, saved: 'removed' });
+          await sendListings(message.business, ok, 'removed');
+          await sendPlaces();
           break;
         }
+        case 'places:load':
+          await sendPlaces();
+          break;
+        case 'places:center': {
+          const point = await location.find(message.city).catch(() => null);
+          send({ type: 'places:center', city: message.city, point });
+          break;
+        }
+        case 'location:mode':
+          await location.setMode(message.mode, sendLocation);
+          break;
+        case 'location:settings':
+          await Linking.openSettings();
+          break;
+        case 'map:show':
+          setMap(message.map);
+          break;
+        case 'map:hide':
+          setMap(null);
+          break;
+        case 'share':
+          await Share.share({ message: message.message });
+          break;
         case 'open':
-          // The in-app browser only shows web pages; mail opens in the mail app.
-          if (message.url.startsWith('mailto:')) await Linking.openURL(message.url);
+          // The in-app browser only shows web pages; mail and directions open in their own apps.
+          if (/^mailto:|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
           else await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
@@ -254,7 +339,7 @@ export default function App() {
           break;
       }
     },
-    [send, sendWearables, finishSignIn, finishAccount, followLink],
+    [send, sendWearables, sendLocation, sendPlaces, sendListings, finishSignIn, finishAccount, followLink],
   );
 
   return (
@@ -267,7 +352,10 @@ export default function App() {
         style={styles.web}
         onLoadEnd={hideSplash}
         onMessage={onMessage}
-        onContentProcessDidTerminate={() => web.current?.reload()}
+        onContentProcessDidTerminate={() => {
+          setMap(null);
+          web.current?.reload();
+        }}
         onShouldStartLoadWithRequest={({ url }) => {
           if (url.startsWith(BASE_URL) || url.startsWith('about:')) return true;
           if (/^(https|mailto|tel):/.test(url)) Linking.openURL(url).catch(() => {});
@@ -281,6 +369,7 @@ export default function App() {
         allowsLinkPreview={false}
         textZoom={100}
       />
+      <PlacesMap request={map} onPick={(id) => send({ type: 'map:pick', id })} />
     </View>
   );
 }

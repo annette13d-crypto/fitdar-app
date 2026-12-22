@@ -11,31 +11,23 @@ export type Listing = {
   group_size: number | null;
   /** Price of a single paid trial session, if the coach offers one. */
   trial_agorot: number | null;
+  minutes: number | null;
+  /** Every week. Day 0 is Sunday. */
+  times: { day: number; at: string }[];
   /** Where an online program runs, such as TrainingPeaks. */
   platform: string | null;
 };
 
-const COLUMNS = 'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, platform';
-
-async function myBusiness(): Promise<string> {
-  const { data: auth } = await supabase.auth.getSession();
-  const { data, error } = await supabase
-    .from('businesses')
-    .select('id')
-    .eq('owner_id', auth.session?.user.id ?? '')
-    .limit(1)
-    .single();
-  if (error) throw error;
-  return data.id;
-}
+export const LISTING_COLUMNS =
+  'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, minutes, times, platform';
 
 /** null when they could not be loaded. */
-export async function loadListings(): Promise<Listing[] | null> {
+export async function loadListings(business: string): Promise<Listing[] | null> {
   try {
     const { data, error } = await supabase
       .from('listings')
-      .select(COLUMNS)
-      .eq('business_id', await myBusiness())
+      .select(LISTING_COLUMNS)
+      .eq('business_id', business)
       .order('created_at');
     if (error) throw error;
     return data as Listing[];
@@ -45,11 +37,11 @@ export async function loadListings(): Promise<Listing[] | null> {
   }
 }
 
-export async function saveListing({ id, ...values }: Listing): Promise<boolean> {
+export async function saveListing(business: string, { id, ...values }: Listing): Promise<boolean> {
   try {
     const { error } = id
       ? await supabase.from('listings').update(values).eq('id', id)
-      : await supabase.from('listings').insert({ ...values, business_id: await myBusiness() });
+      : await supabase.from('listings').insert({ ...values, business_id: business });
     if (error) throw error;
     return true;
   } catch (error) {

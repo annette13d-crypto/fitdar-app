@@ -45,6 +45,14 @@
       "expo-web-browser",
       "expo-secure-store",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Fitdar משתמשת במיקום שלך כדי להציג מקומות אימון קרובים ואת המרחק אליהם. המיקום נשאר באייפון שלך.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
+        }
+      ],
+      [
         "@kingstinct/react-native-healthkit",
         {
           "NSHealthShareUsageDescription": "Fitdar קוראת אימונים, דופק ושינה כדי להציג אותם במסך הפעילות שלך. הנתונים לא מועברים לעסקים.",

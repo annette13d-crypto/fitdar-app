@@ -10,6 +10,8 @@ create table public.listings (
   months int check (months > 0),
   group_size int check (group_size > 0),
   trial_agorot int check (trial_agorot > 0),   -- a single paid trial, courses only
+  minutes int check (minutes between 5 and 600),
+  times jsonb not null default '[]' check (jsonb_typeof(times) = 'array'), -- weekly: [{"day":0,"at":"18:00"}], 0 is Sunday
   platform text check (length(platform) <= 60), -- online programs, e.g. TrainingPeaks
   created_at timestamptz not null default now(),
   check (kind = 'course' or trial_agorot is null),

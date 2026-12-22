@@ -3,16 +3,16 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 
-import { forgetCachedUser, loadUser, reasonOf, type AppUser, type NewBusiness } from './account';
-import { SUPABASE_KEY, SUPABASE_URL, supabase } from './supabase';
+import { forgetCachedUser, loadUser, reasonOf, type AppUser } from './account';
+import { isEnabled, supabase } from './supabase';
 
 // Must be listed under Authentication > URL Configuration > Redirect URLs in Supabase.
 const REDIRECT_URL = 'fitdar://auth';
 
 export type Provider = 'apple' | 'google';
 
-/** App language and the languages the person speaks (he, ar, ru, en). */
-export type Prefs = { ui: string; languages: string[]; chosen: boolean };
+/** App language, the languages the person speaks (he, ar, ru, en), which side of the app they use, saved places. */
+export type Prefs = { ui: string; languages: string[]; chosen: boolean; role?: 't' | 'p'; saved?: string[] };
 
 const PREFS_KEY = 'fitdar-prefs';
 
@@ -21,16 +21,11 @@ export type SignInResult =
   | { status: 'cancelled' }
   /** An email with a link is on its way. */
   | { status: 'check_email' }
+  /** A text message with a code is on its way. */
+  | { status: 'code_sent' }
   /** Opened from a "forgot password" email: signed in, and a new password is needed. */
   | { status: 'new_password'; user: AppUser }
   | { status: 'error'; reason: string };
-
-async function isEnabled(provider: Provider): Promise<boolean> {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
-  if (!res.ok) throw new Error(`Auth settings returned ${res.status}`);
-  const settings = (await res.json()) as { external: Record<Provider, boolean> };
-  return settings.external[provider];
-}
 
 async function signInWithApple(): Promise<SignInResult> {
   const nonce = Crypto.randomUUID();
@@ -110,6 +105,29 @@ export function signIn(provider: Provider): Promise<SignInResult> {
   });
 }
 
+/** Signs in or signs up: a new number gets a new account once the code is confirmed. */
+export function sendCode(phone: string): Promise<SignInResult> {
+  return attempt(async () => {
+    if (!(await isEnabled('phone'))) return { status: 'error', reason: 'phone_off' };
+    const { error } = await supabase.auth.signInWithOtp({
+      phone,
+      options: { data: { terms_accepted_at: new Date().toISOString() } },
+    });
+    if (error) throw error;
+    return { status: 'code_sent' };
+  });
+}
+
+/** `change` confirms a number added to an account that is already signed in. */
+export function confirmCode(phone: string, token: string, change: boolean): Promise<SignInResult> {
+  return attempt(async () => {
+    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: change ? 'phone_change' : 'sms' });
+    if (error) throw error;
+    if (!data.user) throw new Error('The code was accepted without a user');
+    return { status: 'ok', user: await loadUser(data.user) };
+  });
+}
+
 export function isSignInLink(url: string): boolean {
   return url.startsWith(REDIRECT_URL);
 }
@@ -128,14 +146,14 @@ export function signInWithPassword(email: string, password: string): Promise<Sig
   });
 }
 
-export function signUp(email: string, password: string, business: NewBusiness | null): Promise<SignInResult> {
+export function signUp(email: string, password: string): Promise<SignInResult> {
   return attempt(async () => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: REDIRECT_URL,
-        data: { terms_accepted_at: new Date().toISOString(), pending_business: business },
+        data: { terms_accepted_at: new Date().toISOString() },
       },
     });
     if (error) throw error;

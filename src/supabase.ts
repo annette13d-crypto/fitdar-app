@@ -26,6 +26,14 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
+/** Sign-in methods are switched on in the Supabase dashboard; asking first gives a clear message when one is off. */
+export async function isEnabled(method: 'apple' | 'google' | 'phone'): Promise<boolean> {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } });
+  if (!res.ok) throw new Error(`Auth settings returned ${res.status}`);
+  const settings = (await res.json()) as { external: Record<string, boolean> };
+  return settings.external[method];
+}
+
 AppState.addEventListener('change', (state) => {
   if (state === 'active') supabase.auth.startAutoRefresh();
   else supabase.auth.stopAutoRefresh();

@@ -136,13 +136,8 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .cover svg.i{width:40px;height:40px}
 .cover .pill{position:absolute;bottom:10px;inset-inline-start:10px}
 .pc .in{padding:12px 14px}
-.map{position:relative;height:100%;background:#EDEFE6;overflow:hidden}
-.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.ppin{position:absolute;transform:translate(50%,-50%);background:#fff;border-radius:99px;padding:5px 10px 5px 5px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center;box-shadow:0 6px 14px -6px rgba(20,22,27,.45);white-space:nowrap}
-.ppin .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
-.ppin.on{background:var(--ink);color:#fff}
-.ppin svg.i{width:15px;height:15px}
-.me{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 0 0 10px rgba(43,92,255,.15)}
+.mapbody{display:flex;flex-direction:column;padding-left:0;padding-right:0;padding-bottom:0;overflow:hidden}
+#map{flex:1;min-height:0;background:#E9EBE4;display:grid;place-items:center}
 .code{font-size:40px;font-weight:900;letter-spacing:4px;direction:ltr;text-align:center}
 .qr{width:180px;height:180px;margin:0 auto;display:block}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -220,3 +215,15 @@ img.av{object-fit:cover}
 .face span svg.i{width:36px;height:36px}
 .face input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .btn:disabled{opacity:.6}
+svg.i.f{fill:currentColor;stroke:none}
+.chip svg.i{width:18px;height:18px}
+.sheet .chip:not(.on),.sheet .pap{background:var(--paper)}
+.sheet .chip.on{background:var(--ink)}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid #B9B8B1;flex:none}
+.radio.on{border:7px solid var(--blue)}
+.ib.saved svg.i{fill:var(--blue);color:var(--blue)}
+.facebtn{position:relative;flex:none;cursor:pointer}
+.facebtn i{position:absolute;bottom:-4px;inset-inline-end:-4px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;border:3px solid var(--paper);display:grid;place-items:center}
+.facebtn i svg.i{width:14px;height:14px}
+.facebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.hr{min-height:44px;width:92px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 6px;font-size:16px}
