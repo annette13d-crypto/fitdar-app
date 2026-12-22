@@ -17,6 +17,11 @@ export type Provider = 'apple' | 'google';
 /** What the screens need to know about the signed-in person. */
 export type AppUser = { name: string; email: string; onboarded: boolean };
 
+/** App language and the languages the person speaks (he, ar, ru, en). */
+export type Prefs = { ui: string; languages: string[]; chosen: boolean };
+
+const PREFS_KEY = 'fitdar-prefs';
+
 export type SignInResult =
   | { status: 'ok'; user: AppUser }
   | { status: 'cancelled' }
@@ -137,6 +142,21 @@ export async function currentUser(): Promise<AppUser | null> {
 export async function markOnboarded(): Promise<void> {
   const { error } = await supabase.auth.updateUser({ data: { onboarded: true } });
   if (error) console.warn('Could not save onboarding', error);
+}
+
+/** Language choices: the account's copy if there is one, otherwise this phone's. */
+export async function loadPrefs(): Promise<Prefs | null> {
+  const [{ data }, local] = await Promise.all([supabase.auth.getSession(), AsyncStorage.getItem(PREFS_KEY)]);
+  const saved = data.session?.user.user_metadata.prefs as Prefs | undefined;
+  return saved ?? (local ? (JSON.parse(local) as Prefs) : null);
+}
+
+export async function savePrefs(prefs: Prefs): Promise<void> {
+  await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return;
+  const { error } = await supabase.auth.updateUser({ data: { prefs } });
+  if (error) console.warn('Could not save the languages', error);
 }
 
 export async function signOut(): Promise<void> {

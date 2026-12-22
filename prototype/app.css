@@ -194,3 +194,12 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .dev .lg{font-size:9.5px}
 .slotph.t-b{background:var(--blue)}.slotph.t-l{background:var(--lime)}.slotph.t-p{background:var(--blue2)}.slotph.t-k{background:var(--ink);color:var(--lime)}
 .cover .ib svg.i{width:22px;height:22px}.cover.hero>svg.i{width:84px;height:84px}
+
+/* languages */
+[dir=ltr] svg.dir{transform:scaleX(-1)}
+.uil{margin-bottom:22px}.uil button{font-size:14px}
+.langs{display:inline-flex;align-items:center;gap:5px;margin-top:3px}.langs svg.i{width:14px;height:14px}
+.far .tile{opacity:.55}
+.list button.it>.small{text-align:end;max-width:50%}
+.list button.it>.b{min-width:min-content}
+.sum .it>span:last-child{white-space:nowrap}

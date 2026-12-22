@@ -42,21 +42,23 @@ const P={
  star2:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
  apple:'<path d="M12 7c1-2.5 3-3 4-3 0 1.5-.8 3-3 3.5M8 8c-2.5 0-4 2-4 5 0 4 2.5 8 4.5 8 1.3 0 2-.7 3.5-.7s2.2.7 3.5.7c2 0 4.5-4 4.5-8 0-3-1.5-5-4-5-1.5 0-2.5.8-4 .8S9.5 8 8 8z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'
 };
-const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+const DIRECTIONAL=['back','chev','out','list']; /* mirrored in left-to-right languages */
+const ic=(n,c='')=>`<svg class="i ${c} ${DIRECTIONAL.includes(n)?'dir':''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
 const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.2 9.4l6.1-.8z"/></svg>';
 const COM=20; /* Fitdar commission, % of every purchase */
 const fee=n=>Math.min(250,Math.max(30,Math.round(n*COM/100))); /* min ₪30, max ₪250 per purchase */
 const nis=n=>'₪'+n.toLocaleString('en-US');
 
 const PLACES=[
- {id:'galim',name:'סטודיו גלים',cat:'פילאטיס מכשירים',area:'חיפה, כרמל',km:0.8,rate:4.9,n:38,price:80,icon:'flower',cls:'t-b',ver:1,x:64,y:50,tab:'gym'},
- {id:'box',name:'בוקס האוס',cat:'קרוספיט',area:'חיפה, הדר',km:1.4,rate:4.8,n:52,price:65,icon:'bolt',cls:'t-l',ver:1,x:40,y:42,tab:'gym'},
- {id:'dana',name:'דנה כהן',cat:'מאמנת אישית',area:'בחוץ או בפארק',km:2.1,rate:5.0,n:21,price:180,ini:'דכ',cls:'t-k',ver:1,x:70,y:62,tab:'pt'},
- {id:'yoga',name:'יוגה בגינה',cat:'יוגה',area:'חיפה, נווה שאנן',km:2.6,rate:4.6,n:12,price:55,icon:'sun',cls:'t-l',ver:0,x:82,y:36,tab:'gym'},
- {id:'yam',name:'שחייה בים השקט',cat:'שחייה',area:'בת גלים',km:3.0,rate:4.7,n:17,price:70,icon:'wave',cls:'t-p',ver:0,x:28,y:30,tab:'gym'},
- {id:'omar',name:'עומר חטיב',cat:'מאמן כוח',area:'נצרת + אונליין',km:5.2,rate:4.9,n:30,price:150,ini:'עח',cls:'t-b',ver:1,x:56,y:72,tab:'online'}
+ {id:'galim',name:'סטודיו גלים',cat:'פילאטיס מכשירים',area:'חיפה, כרמל',km:0.8,rate:4.9,n:38,price:80,icon:'flower',cls:'t-b',ver:1,x:64,y:50,tab:'gym',langs:['he','en']},
+ {id:'box',name:'בוקס האוס',cat:'קרוספיט',area:'חיפה, הדר',km:1.4,rate:4.8,n:52,price:65,icon:'bolt',cls:'t-l',ver:1,x:40,y:42,tab:'gym',langs:['he','ar','en']},
+ {id:'dana',name:'דנה כהן',cat:'מאמנת אישית',area:'בחוץ או בפארק',km:2.1,rate:5.0,n:21,price:180,ini:'דכ',cls:'t-k',ver:1,x:70,y:62,tab:'pt',langs:['he','ru']},
+ {id:'yoga',name:'יוגה בגינה',cat:'יוגה',area:'חיפה, נווה שאנן',km:2.6,rate:4.6,n:12,price:55,icon:'sun',cls:'t-l',ver:0,x:82,y:36,tab:'gym',langs:['ar','he']},
+ {id:'yam',name:'שחייה בים השקט',cat:'שחייה',area:'בת גלים',km:3.0,rate:4.7,n:17,price:70,icon:'wave',cls:'t-p',ver:0,x:28,y:30,tab:'gym',langs:['ru']},
+ {id:'omar',name:'עומר חטיב',cat:'מאמן כוח',area:'נצרת + אונליין',km:5.2,rate:4.9,n:30,price:150,ini:'עח',cls:'t-b',ver:1,x:56,y:72,tab:'online',langs:['ar']}
 ];
 const DEV=[
  {id:'apple',name:'Apple Watch',sub:'דרך Apple Health',bg:'#14161B',lbl:'',icon:'apple',gets:'אימונים, דופק, צעדים, שינה'},
@@ -71,7 +73,13 @@ const SCREENS=[
  ['t-book','הזמנת אימון','מתאמנים'],['t-ticket','קוד כניסה','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],
  ['p-auth','הרשמה וכניסה','שותפים'],['p-home','לוח בקרה','שותפים'],['p-customers','לקוחות','שותפים'],['p-scan','סריקת קוד כניסה','שותפים'],['p-listing','העסק שלי','שותפים'],['p-money','עמלות ותשלומים','שותפים']
 ];
-const S={noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',onb:0,sports:['פילאטיס','ריצה'],goal:'להתחזק',dev:{apple:false,garmin:true,strava:false,whoop:false},tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:'studio',modes:['own'],pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:''};
+/* Languages. One list for everything: the app itself, what trainees speak, what businesses serve in. */
+const LANGS=[['he','עברית'],['ar','العربية'],['ru','Русский'],['en','English']];
+const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · ');
+const rtl=()=>S.ui=='he'||S.ui=='ar';
+/* a place is suggested when it serves in at least one language the trainee speaks */
+const suits=p=>p.langs.some(l=>S.langs.includes(l));
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],blangsSet:false,query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',onb:0,sports:['פילאטיס','ריצה'],goal:'להתחזק',dev:{apple:false,garmin:true,strava:false,whoop:false},tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:'studio',modes:['own'],pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:''};
 const hist=[];
 /* the signed-in person; the sample trainee is shown until someone signs in */
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -85,13 +93,16 @@ const sw=(on,act)=>`<button class="switch ${on?'on':''}" data-act="${act}" role=
 const thumb=(p,sz=64)=>p.ini?`<span class="tile ${p.cls}" style="width:${sz}px;height:${sz}px;border-radius:50%;font-weight:900;font-size:${sz/2.8}px">${p.ini}</span>`:`<span class="tile ${p.cls}" style="width:${sz}px;height:${sz}px">${ic(p.icon)}</span>`;
 const rating=p=>`<span class="star">${starSvg}${p.rate.toFixed(1)}</span>`;
 const ver=`<span class="verified">${ic('shield')}שותף מאומת</span>`;
-const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small">${p.cat} · ${p.area}</span><span class="row" style="gap:8px;margin-top:4px"><span class="pill">${p.km} ק״מ</span>${rating(p)}<span class="small">(${p.n})</span>${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span></span><span class="col" style="align-items:flex-end"><span class="small">החל מ־</span><span class="b">${nis(p.price)}</span></span></button>`;
+const langLine=p=>`<span class="small langs ${suits(p)?'':'off'}">${ic('globe')}<bdi>${langNames(p.langs)}</bdi></span>`;
+const langChips=(act,on)=>`<div class="chips wrap" role="group">${LANGS.map(([k,n])=>`<button class="chip ${on.includes(k)?'on':''}" data-act="${act}:${k}" aria-pressed="${on.includes(k)}" lang="${k}">${on.includes(k)?ic('check'):''}${n}</button>`).join('')}</div>`;
+const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small">${p.cat} · ${p.area}</span><span class="row" style="gap:8px;margin-top:4px"><span class="pill">${p.km} ק״מ</span>${rating(p)}<span class="small">(${p.n})</span>${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end"><span class="small">החל מ־</span><span class="b">${nis(p.price)}</span></span></button>`;
 const devList=()=>DEV.map(d=>{const on=S.dev[d.id];return `<div class="card dev"><span class="lg" style="background:${d.bg}">${d.icon?ic(d.icon):d.lbl}</span><span class="col grow"><span class="b">${d.name}</span><span class="small">${on?'מחובר · סונכרן לפני 5 דק׳':d.sub}</span></span>${on?`<span class="pill bl">${ic('check')}מחובר</span>`:`<button class="btn sm" data-act="dev:${d.id}">חיבור</button>`}</div>`}).join('');
 function qr(){let s=7,o='';const r=()=>(s=(s*9301+49297)%233280)/233280,n=25;const f=(x,y)=>x<8&&y<8||x>n-9&&y<8||x<8&&y>n-9;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!f(x,y)&&r()>.5)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;const F=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" fill="none" stroke="#14161B" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" role="img" aria-label="קוד QR לכניסה"><g fill="#14161B">${o}${F(0,0)}${F(n-7,0)}${F(0,n-7)}</g></svg>`}
 
 /* ---------- screens ---------- */
 const V={};
 V.welcome=()=>`<div class="screen"><div class="body hero-w" style="padding-top:60px">
+ <div class="seg uil" role="group" aria-label="שפת האפליקציה">${LANGS.map(([k,n])=>`<button class="${S.ui==k?'on':''}" data-act="ui:${k}" lang="${k}">${n}</button>`).join('')}</div>
  <img src="fitdar-wordmark-black.svg" alt="Fitdar" style="height:40px;align-self:center">
  <div class="welcome-art">
   <span class="radar" style="width:300px;height:300px"></span><span class="radar" style="width:210px;height:210px"></span><span class="radar" style="width:120px;height:120px;background:#EEF2FF"></span>
@@ -101,7 +112,7 @@ V.welcome=()=>`<div class="screen"><div class="body hero-w" style="padding-top:6
   <span class="wpin" style="bottom:20%;right:10%"><i></i>קרוספיט · 1.4 ק״מ</span>
   <span class="wpin" style="bottom:10%;left:8%"><i style="background:var(--blue)"></i>יוגה בגינה</span>
  </div>
- <h2 class="t" style="text-align:center;font-size:30px">מוצאים <span class="mark">איפה להתאמן</span>,<br>קרוב אליכם.</h2>
+ <h2 class="t" style="text-align:center;font-size:30px">מוצאים <span class="mark">איפה להתאמן</span><br>קרוב אליכם.</h2>
  <p class="sub" style="text-align:center">חדרי כושר, סטודיו ומאמנים אישיים במקום אחד.</p>
  <div class="col" style="gap:10px">
   <button class="btn lime" data-go="t-auth">${ic('heart')}אני רוצה להתאמן</button>
@@ -116,18 +127,19 @@ V['t-auth']=()=>`<div class="screen"><div class="body">${back('welcome','מתא�
  <div class="col" style="gap:8px;margin-bottom:16px">${[['apple',ic('apple'),'Apple'],['google','<b style="color:var(--blue);font-size:19px">G</b>','Google']].map(([k,i,l])=>`<button class="btn ghost" data-act="login:${k}" ${S.busy?'disabled':''}>${S.busy==k?'מתחברים…':`${i}המשך עם ${l}`}</button>`).join('')}</div>
  <p class="small" style="text-align:center;margin:0 0 12px">או עם מספר טלפון</p>
  ${S.auth=='up'?`<div class="field"><label for="tn">שם מלא</label><input id="tn" value="נועה לוי"></div>`:''}
- <div class="field"><label for="tp">טלפון נייד</label><input id="tp" inputmode="tel" value="050-123-4567" dir="ltr" style="text-align:right"></div>
+ <div class="field"><label for="tp">טלפון נייד</label><input id="tp" inputmode="tel" value="050-123-4567" dir="ltr" style="text-align:${rtl()?'right':'left'}"></div>
  <p class="small" style="margin:-4px 0 16px">נשלח קוד חד-פעמי ב-SMS. בלי סיסמה.</p>
  <button class="btn" data-go="${S.auth=='up'?'t-onb':'t-home'}">${S.auth=='up'?'שליחת קוד והמשך':'כניסה'}</button>
  <p class="note" style="margin-top:14px">בהרשמה אתם מאשרים את תנאי השימוש ומדיניות הפרטיות.</p>
 </div></div>`;
 
 V['t-onb']=()=>{const st=S.onb;const sp=['פילאטיס','יוגה','קרוספיט','חדר כושר','ריצה','שחייה','אגרוף','גלישה','מאמן/ת אישי/ת','ריקוד','טניס','רכיבה'];
- const body=st==0?`<h2 class="t">מה בא לכם לעשות?</h2><p class="sub">בחרו כמה שרוצים. נתאים לכם המלצות.</p><div class="chips wrap">${sp.map(x=>`<button class="chip ${S.sports.includes(x)?'on':''}" data-act="sport:${x}">${x}</button>`).join('')}</div>`
- :st==1?`<h2 class="t">איפה ומה המטרה?</h2><p class="sub">אפשר לשנות בכל רגע.</p><div class="field"><label for="ct">איפה אתם מתאמנים?</label><input id="ct" value="${esc(S.city)}"></div><div class="field"><label for="rd">מרחק: עד <span id="km">${S.km}</span> ק״מ</label><input id="rd" type="range" min="1" max="30" value="${S.km}" style="min-height:30px;border:0;padding:0;accent-color:#2B5CFF"></div><label class="b" style="font-size:14px;display:block;margin:6px 0 8px">המטרה שלי</label><div class="chips wrap">${['להתחיל לזוז','להתחזק','לרדת במשקל','להתכונן לתחרות','גמישות ונשימה'].map(x=>`<button class="chip ${S.goal==x?'on':''}" data-act="goal:${x}">${x}</button>`).join('')}</div>`
+ const body=st==0?`<h2 class="t">אילו שפות אתם מדברים?</h2><p class="sub">סמנו את כל השפות שנוח לכם להתאמן בהן. נציע לכם מקומות שמדברים לפחות אחת מהן.</p>${langChips('lang',S.langs)}<p class="note" style="margin-top:14px">אפשר לשנות בכל רגע בפרופיל.</p>`
+ :st==1?`<h2 class="t">מה בא לכם לעשות?</h2><p class="sub">בחרו כמה שרוצים. נתאים לכם המלצות.</p><div class="chips wrap">${sp.map(x=>`<button class="chip ${S.sports.includes(x)?'on':''}" data-act="sport:${x}">${x}</button>`).join('')}</div>`
+ :st==2?`<h2 class="t">איפה ומה המטרה?</h2><p class="sub">אפשר לשנות בכל רגע.</p><div class="field"><label for="ct">איפה אתם מתאמנים?</label><input id="ct" value="${esc(S.city)}"></div><div class="field"><label for="rd">מרחק: עד <span id="km">${S.km}</span> ק״מ</label><input id="rd" type="range" min="1" max="30" value="${S.km}" style="min-height:30px;border:0;padding:0;accent-color:#2B5CFF"></div><label class="b" style="font-size:14px;display:block;margin:6px 0 8px">המטרה שלי</label><div class="chips wrap">${['להתחיל לזוז','להתחזק','לרדת במשקל','להתכונן לתחרות','גמישות ונשימה'].map(x=>`<button class="chip ${S.goal==x?'on':''}" data-act="goal:${x}">${x}</button>`).join('')}</div>`
  :`<h2 class="t">מתאמנים עם שעון?</h2><p class="sub">חברו אותו ונספור כל אימון: גם הריצה של הבוקר נכנסת לרצף ול-XP.</p>${devList()}<p class="note" style="margin-top:12px">${ic('lock')} אנחנו רק קוראים נתונים ולא משתפים אותם עם עסקים בלי אישור שלכם.</p>`;
- return `<div class="screen"><div class="body">${back('t-auth','התאמה אישית',`<button class="small b" data-go="t-home" style="width:44px">דלגו</button>`)}<div class="steps">${[0,1,2].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>${body}
- <div style="margin-top:22px"><button class="btn" ${st<2?'data-act="onb:next"':'data-go="t-home"'}>${st<2?'המשך':'סיימנו, יאללה'}</button></div></div></div>${S.sheet}`};
+ return `<div class="screen"><div class="body">${back('t-auth','התאמה אישית',`<button class="small b" data-go="t-home" style="min-width:44px;min-height:44px">דלגו</button>`)}<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>${body}
+ <div style="margin-top:22px"><button class="btn" ${st<3?'data-act="onb:next"':'data-go="t-home"'}>${st<3?'המשך':'סיימנו, יאללה'}</button></div></div></div>${S.sheet}`};
 
 V['t-devices']=()=>{const any=Object.values(S.dev).filter(Boolean).length;return `<div class="screen"><div class="body">${back('t-profile','שעון ואפליקציות')}
  <h2 class="t">כל אימון נספר</h2><p class="sub">חברו את השעון או האפליקציה שלכם. אימונים מהם נכנסים לרצף, ל-XP ולסיכום השבועי.</p>
@@ -138,44 +150,51 @@ V['t-devices']=()=>{const any=Object.values(S.dev).filter(Boolean).length;return
 </div>${tTabs('t-profile')}</div>`};
 
 V['t-home']=()=>{const g=S.dev.garmin||S.dev.apple||S.dev.strava||S.dev.whoop;return `<div class="screen"><div class="body">
- <div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><button class="ib" aria-label="התראות">${ic('bell')}<span class="dot"></span></button><button class="av" data-go="t-profile" aria-label="פרופיל">${[...myName()][0]}</button></div></div>
- <h2 class="t">בוקר טוב, ${myName().split(' ')[0]}</h2><p class="sub">יום שני, 21 בדצמבר · 14° ונעים לריצה</p>
+ <div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><button class="ib" aria-label="התראות">${ic('bell')}<span class="dot"></span></button><button class="av" data-go="t-profile" aria-label="פרופיל">${[...tr(myName())][0]}</button></div></div>
+ <h2 class="t">בוקר טוב, <bdi>${tr(myName()).split(' ')[0]}</bdi></h2><p class="sub">יום שני, 21 בדצמבר · 14° ונעים לריצה</p>
  <div class="streak"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('fire')}</span><span class="col grow"><span class="b" style="font-size:19px">רצף של 4 שבועות</span><span style="font-size:14px">עוד אימון אחד השבוע ושומרים עליו</span></span><span class="col" style="align-items:flex-end"><span class="b">רמה 3</span><span style="font-size:13px">640/1000 XP</span></span></div>
  <div class="wk">${['א','ב','ג','ד','ה','ו','ש'].map((d,i)=>`<span class="${[0,1].includes(i)?'d':''}">${d}</span>`).join('')}</div></div>
  <h3 class="st">האימון הבא <button data-go="t-ticket">קוד כניסה</button></h3>
  <div class="next row">${thumb(PLACES[0],56)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · מחר 07:00</span><span class="small">0.8 ק״מ · 12 דק׳ הליכה</span></span><button class="ib" style="background:var(--lime)" data-go="t-ticket" aria-label="קוד כניסה">${ic('qr')}</button></div>
  ${g?`<h3 class="st">מהשעון שלך</h3><div class="card row"><span class="src" style="background:#1868B7">GRMN</span><span class="col grow"><span class="b">ריצת בוקר · 8.2 ק״מ</span><span class="small">היום 06:10 · 42 דק׳ · דופק ממוצע 148</span></span><span class="pill">+40 XP</span></div>`:''}
- <button class="card row" data-go="t-now" style="width:100%;margin-top:16px;text-align:start;border:2px solid var(--blue)"><span class="tile t-b" style="width:48px;height:48px;border-radius:14px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:17px">פנוי עכשיו · 7 אימונים</span><span class="small">מתחילים בשעתיים הקרובות, עד ${S.km} ק״מ ממך</span></span>${ic('chev')}</button>
+ <button class="card row" data-go="t-now" style="width:100%;margin-top:16px;text-align:start;border:2px solid var(--blue)"><span class="tile t-b" style="width:48px;height:48px;border-radius:14px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:17px">פנוי עכשיו · ${NOW.filter(nowSuits).length} אימונים</span><span class="small">מתחילים בשעתיים הקרובות, עד ${S.km} ק״מ ממך</span></span>${ic('chev')}</button>
  <div class="offer" style="margin-top:16px"><span class="pct">20%</span><span class="col grow"><span class="b">הנחה על האימון הראשון</span><span style="font-size:14px;color:#DCE4FF">בכל מקום חדש, רק כשמזמינים דרך Fitdar</span></span>${ic('chev')}</div>
  <h3 class="st">לחזור לאימון <button data-go="t-activity">היסטוריה</button></h3>
  <div class="chips">${[PLACES[1],PLACES[3]].map(p=>`<button class="chip" data-place="${p.id}" style="padding-inline-start:6px">${thumb(p,30)}${p.cat} · ${p.name}</button>`).join('')}</div>
  <h3 class="st">קרוב אליך <button data-go="t-map">למפה</button></h3>
- <div class="hs">${PLACES.slice(0,4).map(p=>`<button class="pc" data-place="${p.id}" style="text-align:start"><span class="cover ${p.cls}" style="display:grid">${p.ini?`<b style="font-size:34px">${p.ini}</b>`:ic(p.icon)}<span class="pill w">${p.km} ק״מ</span></span><span class="in col"><span class="b">${p.name}</span><span class="small">${p.cat}</span><span class="row" style="gap:6px;margin-top:4px">${rating(p)}<span class="small">· מ־${nis(p.price)}</span></span></span></button>`).join('')}</div>
+ ${PLACES.some(suits)?'':noMatch()}<div class="hs">${PLACES.filter(suits).slice(0,4).map(p=>`<button class="pc" data-place="${p.id}" style="text-align:start"><span class="cover ${p.cls}" style="display:grid">${p.ini?`<b style="font-size:34px">${p.ini}</b>`:ic(p.icon)}<span class="pill w">${p.km} ק״מ</span></span><span class="in col"><span class="b">${p.name}</span><span class="small">${p.cat}</span><span class="row" style="gap:6px;margin-top:4px">${rating(p)}<span class="small">· מ־${nis(p.price)}</span></span></span></button>`).join('')}</div>
  <button class="card row" data-go="t-wallet" style="width:100%;margin-top:16px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('coin')}</span><span class="col grow"><span class="b">320 נקודות בארנק</span><span class="small">שווה ₪32 בהזמנה הבאה</span></span>${ic('chev')}</button>
 </div>${tTabs('t-home')}</div>`};
 
-const searchTop=()=>`<div class="field" style="margin:0 0 10px;position:relative"><input aria-label="חיפוש" value="" placeholder="מה בא לכם? פילאטיס, מאמן, שחייה…" style="padding-inline-start:46px;border:0"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
- <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול',28],['pt','מאמנים אישיים',10],['gym','חדרי כושר וסטודיו',15],['online','אונליין',3]].map(([k,l,c])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${c}</span></button>`).join('')}</div>`;
-const shown=()=>PLACES.filter(p=>S.tab=='all'||p.tab==S.tab);
+const searchTop=map=>`<div class="field" style="margin:0 0 10px;position:relative" ${map?'data-go="t-search"':''}><input id="sq" aria-label="חיפוש" value="${esc(S.query)}" ${map?'readonly':''} placeholder="מה בא לכם? פילאטיס, מאמן, שחייה…" style="padding-inline-start:46px;border:0"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
+ <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול'],['pt','מאמנים אישיים'],['gym','חדרי כושר וסטודיו'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${PLACES.filter(p=>(k=='all'||p.tab==k)&&suits(p)).length}</span></button>`).join('')}</div>`;
+/* the text search finds every place, in any app language, also the ones we do not suggest */
+const found=p=>{const q=S.query.trim().toLowerCase();return !q||[p.name,p.cat,p.area].some(t=>(t+' '+tr(t)).toLowerCase().includes(q))};
+const inTab=()=>PLACES.filter(p=>(S.tab=='all'||p.tab==S.tab)&&found(p));
+const onMap=()=>inTab().filter(p=>S.query.trim()||suits(p));
+const noMatch=()=>`<div class="card"><div class="b">עוד אין כאן מקומות בשפות שבחרתם</div><p class="small" style="margin:4px 0 12px">מקומות חדשים מצטרפים כל הזמן. אפשר גם להוסיף שפה.</p><button class="btn sm" data-act="langs">השפות שלי</button></div>`;
+const results=()=>{const near=inTab().filter(suits),far=inTab().filter(p=>!suits(p));return `
+ <div class="row" style="justify-content:space-between;margin:14px 0 10px"><span class="small b">${near.length} מקומות בחיפה והסביבה</span><span class="small">מיון: הכי קרוב</span></div>
+ ${near.map(placeRow).join('')||(far.length?'':S.query.trim()?`<div class="card"><div class="b">לא מצאנו מקום כזה</div><p class="small" style="margin:4px 0 0">נסו מילה אחרת או סוג אימון.</p></div>`:'')||(S.query.trim()?'':noMatch())}
+ <p class="note" style="margin-top:12px">שותפים מאומתים מופיעים ראשונים. דירוגים רק ממי שהזמין דרך Fitdar.</p>
+ ${far.length?`<h3 class="st">עוד מקומות, בשפות אחרות</h3><p class="small" style="margin:-4px 0 10px">השירות כאן ניתן בשפה שלא סימנתם, ולכן אולי פחות יתאים לכם. <button class="b" style="color:var(--blue)" data-act="langs">השפות שלי</button></p><div class="far">${far.map(placeRow).join('')}</div>`:''}`};
 V['t-search']=()=>`<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">חיפוש</h2><div class="acts"><button class="ib" aria-label="מסננים">${ic('filter')}</button><button class="ib" data-go="t-map" aria-label="מפה">${ic('map')}</button></div></div>
  ${searchTop()}
- <div class="row" style="justify-content:space-between;margin:14px 0 10px"><span class="small b">${shown().length} מקומות בחיפה והסביבה</span><span class="small">מיון: הכי קרוב</span></div>
- ${shown().map(placeRow).join('')}
- <p class="note" style="margin-top:12px">שותפים מאומתים מופיעים ראשונים. דירוגים רק ממי שהזמין דרך Fitdar.</p>
+ <div id="res" style="padding-bottom:56px">${results()}</div>
 </div><button class="btn sm" data-go="t-map" style="position:absolute;bottom:104px;left:50%;transform:translateX(-50%);background:var(--ink);border-radius:99px;box-shadow:0 8px 20px -8px #000">${ic('map')}מפה</button>${tTabs('t-search')}</div>`;
 
-V['t-map']=()=>{const sel=PLACES.find(p=>p.id==S.place)||PLACES[0];return `<div class="screen"><div class="body" style="padding:0;position:relative;overflow:hidden">
+V['t-map']=()=>{const L=onMap(),sel=L.find(p=>p.id==S.place)||L[0];return `<div class="screen"><div class="body" style="padding:0;position:relative;overflow:hidden">
  <div class="map"><svg class="bg" viewBox="0 0 390 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <path d="M0 0H110C80 120 130 210 95 330S40 560 70 700H0Z" fill="#D6E2FF"/>
   <path d="M250 120c40-20 90 0 100 40s-30 60-70 55-60-75-30-95zM150 470c30-15 70 5 70 35s-40 45-70 30-25-50 0-65z" fill="#DCEAC6"/>
   <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M120 0C150 200 170 400 150 700" stroke-width="12"/><path d="M110 260C220 240 300 280 390 250" stroke-width="10"/><path d="M200 0v700M300 0c-20 200 20 400 0 700M120 420h270M140 120h250M160 580h230" stroke-width="5"/></g>
  </svg>
  <span class="me" style="top:52%;left:52%"></span>
- ${shown().map(p=>`<button class="ppin ${p.id==sel.id?'on':''}" data-act="pick:${p.id}" style="top:${p.y}%;right:${p.x}%"><span class="d ${p.cls}">${p.ini||ic(p.icon)}</span>${nis(p.price)}</button>`).join('')}
+ ${L.map(p=>`<button class="ppin ${p.id==sel.id?'on':''}" data-act="pick:${p.id}" style="top:${p.y}%;right:${p.x}%"><span class="d ${p.cls}">${p.ini||ic(p.icon)}</span>${nis(p.price)}</button>`).join('')}
  </div>
- <div style="position:absolute;top:52px;left:14px;right:14px">${searchTop()}</div>
- <div style="position:absolute;bottom:12px;left:14px;right:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="pill w">${shown().length} מקומות באזור הזה</span><button class="btn sm" data-go="t-search" style="background:var(--ink);border-radius:99px">${ic('list')}רשימה</button></div>${placeRow(sel)}</div>
+ <div style="position:absolute;top:52px;left:14px;right:14px">${searchTop(1)}</div>
+ <div style="position:absolute;bottom:12px;left:14px;right:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="pill w">${L.length} מקומות באזור הזה</span><button class="btn sm" data-go="t-search" style="background:var(--ink);border-radius:99px">${ic('list')}רשימה</button></div>${sel?placeRow(sel):noMatch()}</div>
 </div>${tTabs('t-search')}</div>`};
 
 const NOW=[
@@ -186,12 +205,13 @@ const NOW=[
  {p:'omar',what:'אימון כוח אונליין',start:'21:00',in:'בעוד שעה ורבע',left:4,of:10,price:60},
  {p:'yam',what:'שחייה חופשית',start:'21:15',in:'בעוד שעה וחצי',left:9,of:20,price:40},
  {p:'box',what:'קרוספיט מאוחר',start:'21:30',in:'בעוד שעה ו-45',left:5,of:14,price:65}];
-V['t-now']=()=>{const win=S.win||2,L=NOW.filter((n,i)=>win==1?i<3:win==2?true:true);return `<div class="screen"><div class="body">${back('t-home','פנוי עכשיו')}
+const nowSuits=n=>suits(PLACES.find(p=>p.id==n.p));
+V['t-now']=()=>{const win=S.win||2,L=NOW.filter((n,i)=>win==1?i<3:true).filter(nowSuits);return `<div class="screen"><div class="body">${back('t-home','פנוי עכשיו')}
  <div class="row" style="gap:10px;margin-bottom:6px"><span class="tile t-b" style="width:52px;height:52px;border-radius:16px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:22px">עכשיו 19:45</span><span class="small">מה מתחיל בקרוב ויש בו מקום</span></span></div>
  <div class="seg" style="margin:12px 0">${[[1,'בשעה הקרובה'],[2,'עד שעתיים'],[3,'עד 23:00']].map(([k,l])=>`<button class="${win==k?'on':''}" data-act="win:${k}">${l}</button>`).join('')}</div>
  <div class="chips" style="margin-bottom:12px">${['עד 5 ק״מ','הכול','סטודיו וחדר כושר','מאמנים','אונליין'].map((x,i)=>`<span class="chip ${i==1?'on':''}">${x}</span>`).join('')}</div>
  ${L.map(n=>{const p=PLACES.find(x=>x.id==n.p);return `<div class="card"><div class="row">${thumb(p,52)}<span class="col grow"><span class="b">${n.what}</span><span class="small">${p.name} · ${p.tab=='online'?'אונליין':p.km+' ק״מ'}</span></span><span class="col" style="align-items:flex-end"><span class="b" style="font-size:20px">${n.start}</span><span class="small" style="color:var(--blue);font-weight:700">${n.in}</span></span></div>
- <div class="row" style="margin-top:12px;gap:8px"><span class="pill ${n.left<=2?'':'g'}">${n.left==1?'מקום אחרון':`נשארו ${n.left} מקומות`}</span><span class="small grow">${nis(n.price)}</span><button class="btn sm" data-act="quick:${n.p}">הזמנה מהירה</button></div></div>`}).join('')}
+ <div class="row" style="margin-top:12px;gap:8px"><span class="pill ${n.left<=2?'':'g'}">${n.left==1?'מקום אחרון':`נשארו ${n.left} מקומות`}</span><span class="small grow">${nis(n.price)}</span><button class="btn sm" data-act="quick:${n.p}">הזמנה מהירה</button></div></div>`}).join('')||noMatch()}
  <p class="note" style="margin-top:12px">ההזמנה המהירה משתמשת בכרטיס השמור. אימון שמתחיל בפחות מ-8 שעות: ביטול חינם רק עד 30 דקות אחרי ההזמנה.</p>
 </div>${tTabs('t-search')}</div>${S.sheet}`};
 function quickSheet(id){const n=NOW.find(x=>x.p==id),p=PLACES.find(x=>x.id==id);return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="הזמנה מהירה"><div class="grab"></div>
@@ -202,14 +222,16 @@ function quickSheet(id){const n=NOW.find(x=>x.p==id),p=PLACES.find(x=>x.id==id);
  <button class="btn lime" data-act="quickok">הזמנה בלחיצה · ${nis(n.price)}</button></div></div>`}
 V['t-place']=()=>{const p=PLACES.find(x=>x.id==S.place)||PLACES[0];return `<div class="screen"><div class="body" style="padding:0">
  <div class="cover hero ${p.cls}" style="height:230px">${p.ini?`<b style="font-size:64px">${p.ini}</b>`:ic(p.icon)}
-  <button class="ib" data-act="back:t-search" aria-label="חזרה" style="position:absolute;top:52px;right:16px">${ic('back')}</button>
-  <span style="position:absolute;top:52px;left:16px;display:flex;gap:8px"><button class="ib" aria-label="שיתוף">${ic('share')}</button><button class="ib" aria-label="שמירה">${ic('heart')}</button></span>
+  <button class="ib" data-act="back:t-search" aria-label="חזרה" style="position:absolute;top:52px;inset-inline-start:16px">${ic('back')}</button>
+  <span style="position:absolute;top:52px;inset-inline-end:16px;display:flex;gap:8px"><button class="ib" aria-label="שיתוף">${ic('share')}</button><button class="ib" aria-label="שמירה">${ic('heart')}</button></span>
   <span class="pill w" style="bottom:14px;inset-inline-start:16px">1/6 תמונות</span></div>
  <div style="padding:18px">
   <div class="row" style="gap:8px">${p.ver?ver:''}<span class="pill g">${p.cat}</span></div>
   <h2 class="t" style="margin-top:8px">${p.name}</h2>
   <p class="sub" style="margin:0">${ic('pin')} ${p.area} · ${p.km} ק״מ ממך</p>
   <div class="row" style="gap:10px;margin:10px 0 0">${rating(p)}<span class="small">${p.n} ביקורות מאומתות</span></div>
+  <div class="row" style="gap:8px;margin-top:10px">${ic('globe')}<span><span class="b">מדברים כאן:</span> <bdi>${langNames(p.langs)}</bdi></span></div>
+  ${suits(p)?'':`<div class="warn" style="margin-top:12px">השירות כאן ניתן בשפה שלא סימנתם, ולכן אולי פחות יתאים לכם. <button class="b" style="color:var(--blue)" data-act="langs">השפות שלי</button></div>`}
   <div class="chips" style="margin-top:14px"><span class="chip">${ic('store')}במקום שלהם</span><span class="chip">${ic('sun')}בחוץ</span><span class="chip">${ic('users')}עד 8 משתתפים</span></div>
   <p style="margin:16px 0 0">סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים. מדריכות מוסמכות.</p>
   <h3 class="st">אימונים ומחירים</h3>
@@ -220,7 +242,7 @@ V['t-place']=()=>{const p=PLACES.find(x=>x.id==S.place)||PLACES[0];return `<div 
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div>
  </div></div>
  <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s></span></span><button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button></div>
-</div>`};
+</div>${S.sheet}`};
 
 const DAYS=[['ב',21],['ג',22],['ד',23],['ה',24],['ו',25],['ש',26],['א',27]];
 const SLOTS=[['07:00','3 מקומות'],['08:15','מלא'],['09:30','5 מקומות'],['12:00','2 מקומות'],['18:00','4 מקומות'],['19:15','מקום אחרון']];
@@ -280,11 +302,10 @@ V['t-wallet']=()=>`<div class="screen"><div class="body">
 </div>${tTabs('t-wallet')}</div>`;
 
 V['t-profile']=()=>{const n=Object.values(S.dev).filter(Boolean).length;return `<div class="screen"><div class="body">
- <div class="row" style="margin:6px 0 18px"><span class="av" style="width:72px;height:72px;font-size:28px">${[...myName()][0]}</span><span class="col grow"><span class="b" style="font-size:22px">${myName()}</span><span class="small">חיפה · פילאטיס, ריצה · רמה 3</span></span><button class="ib" aria-label="עריכה">${ic('edit')}</button></div>
+ <div class="row" style="margin:6px 0 18px"><span class="av" style="width:72px;height:72px;font-size:28px">${[...tr(myName())][0]}</span><span class="col grow"><span class="b" style="font-size:22px">${myName()}</span><span class="small">חיפה · פילאטיס, ריצה · רמה 3</span></span><button class="ib" aria-label="עריכה">${ic('edit')}</button></div>
  <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['23','אימונים'],['6','מקומות'],['1,640','XP']].map(([a,b])=>`<div class="kpi" style="text-align:center"><div class="v" style="margin:0">${a}</div><span class="small">${b}</span></div>`).join('')}</div>
- <div class="card list" style="margin-top:14px">${[['watch','שעון ואפליקציות',`${n} מחוברים`,'t-devices'],['star2','הדירוג שלי כמתאמנת','4.9 · 0 ביטולים מאוחרים',''],['heart','מקומות שמורים','4',''],['cal','ההזמנות שלי','1 קרובה','t-ticket'],['trophy','המטרה שלי',S.goal,''],['bell','התראות','תזכורת לחזור לאימון',''],['gear','שפה','עברית',''],['lock','פרטיות ונתונים','',''],['store','עוברים לחשבון שותף','לעסק או מאמן/ת','p-auth']].map(([i,a,b,g])=>`<button class="it" style="width:100%;text-align:start" ${g?`data-go="${g}"`:''}>${ic(i)}<span class="grow b">${a}</span><span class="small">${b}</span>${ic('chev')}</button>`).join('')}</div>
- <p class="small" style="margin:12px 4px">שפות נוספות בקרוב: العربية · English · Русский</p>
- <button class="btn ghost" data-act="logout">${ic('out')}יציאה</button>
+ <div class="card list" style="margin-top:14px">${[['watch','שעון ואפליקציות',`${n} מחוברים`,'t-devices'],['star2','הדירוג שלי כמתאמנת','4.9 · 0 ביטולים מאוחרים',''],['heart','מקומות שמורים','4',''],['cal','ההזמנות שלי','1 קרובה','t-ticket'],['trophy','המטרה שלי',S.goal,''],['bell','התראות','תזכורת לחזור לאימון',''],['globe','השפות שלי',`<bdi>${langNames(S.langs)}</bdi>`,'','langs'],['gear','שפת האפליקציה',langNames([S.ui]),'','uis'],['lock','פרטיות ונתונים','',''],['store','עוברים לחשבון שותף','לעסק או מאמן/ת','p-auth']].map(([i,a,b,g,act])=>`<button class="it" style="width:100%;text-align:start" ${g?`data-go="${g}"`:act?`data-act="${act}"`:''}>${ic(i)}<span class="grow b">${a}</span><span class="small">${b}</span>${ic('chev')}</button>`).join('')}</div>
+ <button class="btn ghost" style="margin-top:14px" data-act="logout">${ic('out')}יציאה</button>
  <button class="small b" style="display:block;margin:14px auto 0;color:#B3261E;min-height:44px" data-act="del:t">מחיקת החשבון</button>
 </div>${tTabs('t-profile')}</div>`};
 
@@ -294,11 +315,12 @@ V['p-auth']=()=>`<div class="screen"><div class="body">${back('welcome','שות�
  <div class="seg" style="margin-bottom:16px"><button class="${S.auth=='up'?'on':''}" data-act="auth:up">הצטרפות</button><button class="${S.auth=='in'?'on':''}" data-act="auth:in">כניסה</button></div>
  ${S.auth=='up'?`<div class="field"><label for="bn">שם העסק או המאמן/ת</label><input id="bn" value="סטודיו גלים"></div>
  <label class="b" style="font-size:14px;display:block;margin-bottom:8px">סוג</label><div class="chips wrap" style="margin-bottom:14px">${[['gym','חדר כושר'],['studio','סטודיו'],['pt','מאמן/ת אישי/ת'],['group','קבוצת אימון']].map(([k,l])=>`<button class="chip ${S.biz==k?'on':''}" data-act="biz:${k}">${l}</button>`).join('')}</div>
- <div class="field"><label for="bc">עיר</label><input id="bc" value="חיפה"></div>`:''}
- <div class="field"><label for="be">מייל</label><input id="be" type="email" value="ronit@galim-studio.co.il" dir="ltr" style="text-align:right"></div>
+ <div class="field"><label for="bc">עיר</label><input id="bc" value="חיפה"></div>
+ <label class="b" style="font-size:14px;display:block;margin-bottom:8px">באילו שפות אתם נותנים שירות?</label>${langChips('blang',S.blangs)}<p class="note" style="margin:8px 0 14px">סמנו את כל השפות. נציע אתכם למתאמנים שמדברים לפחות אחת מהן.</p>`:''}
+ <div class="field"><label for="be">מייל</label><input id="be" type="email" value="ronit@galim-studio.co.il" dir="ltr" style="text-align:${rtl()?'right':'left'}"></div>
  <div class="field"><label for="bp">סיסמה</label><input id="bp" type="password" value="12345678"></div>
  ${S.auth=='up'?`<label class="row small" style="gap:10px;margin:4px 0 16px;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF">קראתי ואני מסכים/ה לתנאי השותפים</label>`:'<p class="small" style="margin:0 0 16px"><button class="b" style="color:var(--blue)">שכחתי סיסמה</button></p>'}
- <button class="btn" data-go="p-home">${S.auth=='up'?'יצירת חשבון שותף':'כניסה'}</button>
+ <button class="btn" ${S.auth=='up'?'data-act="pjoin"':'data-go="p-home"'}>${S.auth=='up'?'יצירת חשבון שותף':'כניסה'}</button>
  ${S.auth=='up'?'<p class="note" style="margin-top:12px">אחרי ההרשמה הצוות שלנו בודק את הפרטים ומפרסם את העסק בחיפוש, בדרך כלל תוך יום עבודה.</p>':''}
 </div></div>`;
 
@@ -344,6 +366,8 @@ V['p-listing']=()=>`<div class="screen"><div class="body">
  ${[['פילאטיס מכשירים','50 דק׳ · עד 8 משתתפים',80],['שיעור פרטי','55 דק׳',220],['כרטיסייה 10 כניסות','4 חודשים',690]].map(([a,b,c])=>`<div class="card row"><span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span><span class="b">${nis(c)}</span><button class="ib" style="background:var(--paper)" aria-label="עריכה">${ic('edit')}</button></div>`).join('')}
  <h3 class="st">איך מתאמנים אצלכם</h3>
  <div class="chips wrap">${[['own','במקום שלנו'],['out','בחוץ או בפארק'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.modes.includes(k)?'on':''}" data-act="mode:${k}">${l}</button>`).join('')}</div>
+ <h3 class="st">באילו שפות אתם נותנים שירות?</h3>
+ ${langChips('blang',S.blangs)}<p class="note" style="margin:8px 0 0">סמנו את כל השפות. נציע אתכם למתאמנים שמדברים לפחות אחת מהן.</p>
  <div class="field" style="margin-top:14px"><label for="ab">על העסק</label><textarea id="ab">סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.</textarea></div>
  <div class="card row"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('clock')}</span><span class="col grow"><span class="b">שעות פעילות</span><span class="small">עדיין לא מולא</span></span><button class="btn sm">הוספה</button></div>
  <p class="note" style="margin:12px 0">שינויים במחירים ובתמונות מופיעים באפליקציה אחרי בדיקה קצרה של צוות Fitdar.</p>
@@ -401,28 +425,66 @@ function rateSheet(){return `<div class="sheet-bg" data-act="close"><div class="
  <div class="field"><label for="rv">כמה מילים (לא חובה)</label><textarea id="rv">מאמן מעולה, אווירה טובה. אחזור.</textarea></div>
  <button class="btn" data-act="rated">פרסום ביקורת · +20 XP</button></div></div>`}
 
+const langSheet=()=>`<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="השפות שלי"><div class="grab"></div>
+ <div class="b" style="font-size:20px">אילו שפות אתם מדברים?</div><p class="small" style="margin:4px 0 14px">סמנו את כל השפות שנוח לכם להתאמן בהן. נציע לכם מקומות שמדברים לפחות אחת מהן.</p>
+ ${langChips('lang',S.langs)}
+ <button class="btn" style="margin-top:18px" data-act="close">סיום</button></div></div>`;
+const uiSheet=()=>`<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="שפת האפליקציה"><div class="grab"></div>
+ <div class="b" style="font-size:20px;margin-bottom:6px">שפת האפליקציה</div>
+ <div class="list">${LANGS.map(([k,n])=>`<button class="it" style="width:100%;text-align:start;min-height:52px" data-act="ui:${k}" lang="${k}"><span class="grow b">${n}</span>${S.ui==k?ic('check'):''}</button>`).join('')}</div></div></div>`;
+
+/* ---------- app language: screens are written in Hebrew, i18n.js holds the other languages ---------- */
+const NUM=/\d[\d,.:]*\d|\d/g;
+function tr(text){
+ if(S.ui=='he')return text;
+ const one=t=>{const nums=t.match(NUM)||[],hit=window.FITDAR_I18N[t.replace(NUM,'#')];if(!hit)return null;
+  let i=0;return hit[S.ui].replace(/#(\d)?/g,(_,n)=>nums[n?n-1:i++])};
+ const t=text.trim().replace(/\s+/g,' ');if(!/[א-ת]/.test(t))return text;
+ const out=one(t)??t.split(' · ').map(x=>one(x)??x).join(' · ');
+ return text.replace(/^(\s*)[\s\S]*?(\s*)$/,(_,a,b)=>a+out+b);
+}
+function translate(root){
+ if(S.ui=='he')return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())w.currentNode.data=tr(w.currentNode.data);
+ root.querySelectorAll('[placeholder],[aria-label],input[value],textarea').forEach(e=>{
+  for(const a of ['placeholder','aria-label'])if(e.hasAttribute(a))e.setAttribute(a,tr(e.getAttribute(a)));
+  if(e.matches('input[value]:not(#sq):not(#ct)'))e.value=tr(e.value);
+ });
+}
+/* remembered on the phone, and on the account when signed in (App.tsx) */
+function savePrefs(){const p={ui:S.ui,languages:S.langs,chosen:S.langsSet};try{localStorage.setItem('fitdar-prefs',JSON.stringify(p))}catch{}native({type:'prefs:save',prefs:p})}
+function loadPrefs(p){if(!p||!LANGS.some(([k])=>k==p.ui))return;const l=(p.languages||[]).filter(x=>LANGS.some(([k])=>k==x));S.ui=p.ui;S.langs=l.length?l:[p.ui];S.langsSet=!!p.chosen}
+const toggle=(list,v)=>{const n=list.includes(v)?list.filter(x=>x!=v):[...list,v];return n.length?n:list}; /* never empty */
+
 /* ---------- render + events ---------- */
 const phone=document.getElementById('phone');
 function render(){const f=V[S.scr]||V.welcome;let h=f();if(S.sheet&&!h.includes(S.sheet))h+=S.sheet;if(S.toast)h+=`<div class="toast" role="status">${ic('check')}${S.toast}</div>`;phone.innerHTML=h;
+ document.documentElement.lang=S.ui;document.documentElement.dir=rtl()?'rtl':'ltr';translate(phone);
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==S.scr));}
 /* back arrows return to the screen you came from; screens with a tab bar start a new trail */
 const ROOTS=['welcome','t-home','p-home'];
 function go(s,isBack){
- if(s!=S.scr){if(S.scr=='t-onb'&&s=='t-home')native({type:'auth:onboarded'});if(ROOTS.includes(s))hist.length=0;else if(!isBack)hist.push(S.scr)}
+ if(s!=S.scr){if(S.scr=='t-onb'&&s=='t-home'){native({type:'auth:onboarded'});savePrefs()}if(ROOTS.includes(s))hist.length=0;else if(!isBack)hist.push(S.scr)}
  S.scr=s;S.sheet='';S.toast='';if(location.hash!=='#'+s)history.replaceState(null,'','#'+s);render();const b=phone.querySelector('.body');if(b)b.scrollTop=0;}
 let tt;function toast(m){S.toast=m;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast='';render()},2600)}
 document.addEventListener('click',e=>{
  const st=e.target.closest('[data-stop]'),a=e.target.closest('[data-act],[data-go],[data-place]');if(!a)return;
  if(a.dataset.place){S.place=a.dataset.place;return go('t-place')}
- if(a.dataset.go){if(a.dataset.auth)S.auth=a.dataset.auth;else if(/auth$/.test(a.dataset.go))S.auth='up';if(a.dataset.go=='t-onb'&&S.scr=='t-auth')S.onb=0;if(a.dataset.go=='t-ticket'&&S.scr=='t-book'){S.q='';S.scr='t-home';hist.length=0}/* never back into a paid booking */return go(a.dataset.go)}
- if(st&&a.dataset.act=='close')return;
+ if(a.dataset.go){if(a.dataset.auth)S.auth=a.dataset.auth;else if(/auth$/.test(a.dataset.go))S.auth='up';if(a.dataset.go=='p-auth'&&!S.blangsSet)S.blangs=[S.ui];if(a.dataset.go=='t-onb'&&S.scr=='t-auth')S.onb=0;if(a.dataset.go=='t-ticket'&&S.scr=='t-book'){S.q='';S.scr='t-home';hist.length=0}/* never back into a paid booking */return go(a.dataset.go)}
+ if(st&&a.dataset.act=='close'&&a.contains(st))return;
  const[k,v]=a.dataset.act.split(':');
  if(k=='close'){S.sheet=''}
+ else if(k=='ui'){S.ui=v;S.uiPicked=true;if(!S.langsSet)S.langs=[v];S.sheet='';savePrefs()}
+ else if(k=='uis')S.sheet=uiSheet();
+ else if(k=='langs')S.sheet=langSheet();
+ else if(k=='lang'){S.langs=toggle(S.langs,v);S.langsSet=true;savePrefs();if(S.sheet)S.sheet=langSheet()}
+ else if(k=='blang'){S.blangs=toggle(S.blangs,v);S.blangsSet=true}
+ else if(k=='pjoin'){PLACES[0].langs=[...S.blangs];return go('p-home')}
  else if(k=='back'){if(S.scr=='t-onb'&&S.onb)S.onb--;else return go(hist.pop()||v,true)}
  else if(k=='login')return login(v);
  else if(k=='logout'){native({type:'auth:logout'});S.user=null;return go('welcome')}
  else if(k=='auth')S.auth=v;
- else if(k=='onb')S.onb=Math.min(2,S.onb+1);
+ else if(k=='onb')S.onb=Math.min(3,S.onb+1);
  else if(k=='sport'){S.sports=S.sports.includes(v)?S.sports.filter(x=>x!=v):[...S.sports,v]}
  else if(k=='goal')S.goal=v;
  else if(k=='dev'){S.sheet=devSheet(v)}
@@ -452,11 +514,12 @@ document.addEventListener('click',e=>{
  else if(k=='cancel'){return toast('ביטול חינם: הכרטיס לא חויב')}
  else if(k=='biz')S.biz=v;
  else if(k=='mode'){S.modes=S.modes.includes(v)?S.modes.filter(x=>x!=v):[...S.modes,v]}
- else if(k=='save')return toast('נשמר. השינויים יופיעו אחרי בדיקה');
+ else if(k=='save'){PLACES[0].langs=[...S.blangs];return toast('נשמר. השינויים יופיעו אחרי בדיקה')}
  render();
 });
 document.addEventListener('input',e=>{
  if(e.target.id=='rd'){S.km=+e.target.value;document.getElementById('km').textContent=S.km}
+ if(e.target.id=='sq'){S.query=e.target.value;const r=document.getElementById('res');r.innerHTML=results();translate(r)}
  if(e.target.id=='ct')S.city=e.target.value;
 });
 
@@ -470,6 +533,7 @@ function login(provider){
 }
 const LOGIN_ERRORS={not_enabled:p=>`הכניסה עם ${p} עדיין לא הופעלה`,network:()=>'אין חיבור לאינטרנט. נסו שוב',unknown:p=>`הכניסה עם ${p} לא הצליחה. נסו שוב`};
 window.fitdarNative=m=>{
+ if(m.type=='prefs:load'){if(m.prefs)loadPrefs(S.uiPicked?{...m.prefs,ui:S.ui}:m.prefs);return render()} /* a language picked just now wins */
  if(m.type=='auth:session'){if(!m.user)return;S.user=m.user;if(S.scr=='welcome')go(m.user.onboarded?'t-home':'t-onb');return}
  if(m.type!='auth:login')return;
  S.busy='';
@@ -483,6 +547,8 @@ window.fitdarNative=m=>{
 const nav=document.getElementById('nav');let grp='';
 nav.innerHTML=SCREENS.map(([id,l,g],i)=>{let h='';if(g!=grp&&i){grp=g;h=`<h2>${g=='מתאמנים'?'אפליקציית מתאמנים':'אפליקציית שותפים (נייד)'}</h2>`}else if(!i)grp=g;return h+`<button data-go="${id}"><span class="n">${i+1}</span>${l}</button>`}).join('');
 function fromHash(){const h=location.hash.slice(1);S.scr=V[h]?h:'welcome';S.sheet='';render()}
-addEventListener('hashchange',fromHash);fromHash();
+addEventListener('hashchange',fromHash);
+try{loadPrefs(JSON.parse(localStorage.getItem('fitdar-prefs')))}catch{}
+fromHash();
 native({type:'auth:ready'});
 }

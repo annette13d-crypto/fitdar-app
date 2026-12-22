@@ -5,7 +5,18 @@ import { useCallback, useRef } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
-import { currentUser, markOnboarded, signIn, signOut, type AppUser, type Provider, type SignInResult } from './src/auth';
+import {
+  currentUser,
+  loadPrefs,
+  markOnboarded,
+  savePrefs,
+  signIn,
+  signOut,
+  type AppUser,
+  type Prefs,
+  type Provider,
+  type SignInResult,
+} from './src/auth';
 import { SCREENS_HTML } from './src/screens';
 
 // Placeholder address: the page is bundled in the app, nothing is loaded from here.
@@ -17,10 +28,12 @@ type ScreenMessage =
   | { type: 'auth:ready' }
   | { type: 'auth:login'; provider: Provider }
   | { type: 'auth:onboarded' }
-  | { type: 'auth:logout' };
+  | { type: 'auth:logout' }
+  | { type: 'prefs:save'; prefs: Prefs };
 
 /** Messages the screens receive in `window.fitdarNative`. */
 type NativeMessage =
+  | { type: 'prefs:load'; prefs: Prefs | null }
   | { type: 'auth:session'; user: AppUser | null }
   | { type: 'auth:login'; provider: Provider; result: SignInResult };
 
@@ -45,13 +58,20 @@ export default function App() {
           Haptics.selectionAsync().catch(() => {});
           break;
         case 'auth:ready':
+          send({ type: 'prefs:load', prefs: await loadPrefs() });
           send({ type: 'auth:session', user: await currentUser() });
           break;
-        case 'auth:login':
-          send({ type: 'auth:login', provider: message.provider, result: await signIn(message.provider) });
+        case 'auth:login': {
+          const result = await signIn(message.provider);
+          if (result.status === 'ok') send({ type: 'prefs:load', prefs: await loadPrefs() });
+          send({ type: 'auth:login', provider: message.provider, result });
           break;
+        }
         case 'auth:onboarded':
           await markOnboarded();
+          break;
+        case 'prefs:save':
+          await savePrefs(message.prefs);
           break;
         case 'auth:logout':
           await signOut();
