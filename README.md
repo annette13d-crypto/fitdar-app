@@ -2,8 +2,8 @@
 
 Expo SDK 58 project. The app shows the Hebrew screens from `prototype/` inside a native shell
 (icon, launch screen, haptics, safe areas). Everything is bundled, so it works offline.
-Accounts, profiles, account deletion, a partner's own services and watch connections are real. Places, bookings,
-charges, map and QR scan are still sample screens.
+Accounts, profiles, places, the map, a partner's own page and watch connections are real. Bookings, charges and
+QR scan wait for payments. Someone looking around without an account sees sample places.
 
 - Bundle ID: `com.fitdar.app` (can change until the first upload, not after)
 - `npm run screens` rebuilds the app screens and the home-screen web app (`web-preview/`, not committed) after `prototype/` changes
@@ -20,16 +20,20 @@ App Store Connect > TestFlight. Internal testing needs no Apple review.
 Supabase project `fitdar`. Apply `supabase/migrations/` in order before releasing a build that uses them.
 The screens talk to these files through messages handled in `App.tsx`:
 
-- `src/auth.ts`: Google, Apple, or email and password. Confirmation and password emails open the app at `fitdar://auth`.
-- `src/account.ts`: profile (photo, name, phone and email are required for trainees), partner business, deletion.
+- `src/auth.ts`: Google, Apple, a code by text message, or email and password. Confirmation and password emails open the app at `fitdar://auth`.
+- `src/account.ts`: profile (photo, name, phone, email and city are required for trainees), partner business, deletion.
   Deletion takes effect after 30 days unless the person signs in and keeps the account. A nightly job erases what is due.
 - `src/payments.ts`: saved cards (type, last 4 digits and expiry only) and invoices. Grow takes the charge, stores the card and issues the invoice; the server that writes these rows is not built yet, so real accounts see empty lists.
-- `src/listings.ts`: what a partner sells. Commission by type is in the `commission_rates` table and worked out by `commission_for`.
+- `src/places.ts`: businesses for the lists and the map, read again on every visit to those screens. Our staff (a `staff_role` in `profiles`) add and approve businesses in the app under Profile > ניהול עסקים. What staff add is public at once, what partners register waits for approval.
+- `src/location.ts`: where the person is, only while the app is open. It never leaves the phone. It also turns an address into a point on the map.
+- `src/PlacesMap.tsx`: Apple's map, laid over the `#map` box of the screens. `syncMap()` in `prototype/app.js` sends the pins; sports, icons and colours are in `SPORTS` there.
+- `src/listings.ts`: what a business sells, with weekly class times. Commission by type is in the `commission_rates` table and worked out by `commission_for`.
 
 Supabase settings, under Authentication:
 
 - **Apple** provider on, with Client ID `com.fitdar.app` (native sign-in, no secret key).
 - **Google** provider on, with the ID and secret of a "Web application" client from Google Cloud. Its redirect URI is `https://rbnjexnzefwlpkawwstj.supabase.co/auth/v1/callback`.
+- **Phone** provider on, with an SMS company such as Twilio. Until then the app says that phone codes are not switched on yet.
 - **URL Configuration**: `fitdar://auth` in Redirect URLs.
 - **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here.
 
