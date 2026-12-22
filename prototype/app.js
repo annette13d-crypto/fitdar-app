@@ -121,12 +121,12 @@ V.welcome=()=>`<div class="screen"><div class="body hero-w" style="padding-top:6
  <div class="seg uil" role="group" aria-label="שפת האפליקציה">${LANGS.map(([k,n])=>`<button class="${S.ui==k?'on':''}" data-act="ui:${k}" lang="${k}">${n}</button>`).join('')}</div>
  <img src="fitdar-wordmark-black.svg" alt="Fitdar" style="height:40px;align-self:center">
  <div class="welcome-art">
-  <span class="radar" style="width:300px;height:300px"></span><span class="radar" style="width:210px;height:210px"></span><span class="radar" style="width:120px;height:120px;background:#EEF2FF"></span>
+  <span class="radar" style="width:300px;height:300px"></span><span class="radar" style="width:210px;height:210px"></span><span class="radar" style="width:120px;height:120px;background:#EEF2FF"></span><span class="sweep"></span>
   <img src="fitdar-mark-blue.svg" alt="" style="width:64px;position:relative">
-  <span class="wpin" style="top:16%;right:4%"><i></i>פילאטיס · ₪80</span>
-  <span class="wpin" style="top:30%;left:0"><i style="background:var(--blue)"></i>מאמנת אישית</span>
-  <span class="wpin" style="bottom:20%;right:10%"><i></i>קרוספיט · 1.4 ק״מ</span>
-  <span class="wpin" style="bottom:10%;left:8%"><i style="background:var(--blue)"></i>יוגה בגינה</span>
+  <span class="wpin" style="top:16%;right:4%;--at:.4s"><i></i>פילאטיס · ₪80</span>
+  <span class="wpin" style="top:30%;left:0;--at:3.3s"><i style="background:var(--blue)"></i>מאמנת אישית</span>
+  <span class="wpin" style="bottom:20%;right:10%;--at:1.6s"><i></i>קרוספיט · 1.4 ק״מ</span>
+  <span class="wpin" style="bottom:10%;left:8%;--at:2.4s"><i style="background:var(--blue)"></i>יוגה בגינה</span>
  </div>
  <h2 class="t" style="text-align:center;font-size:30px">מוצאים <span class="mark">איפה להתאמן</span><br>קרוב אליכם.</h2>
  <p class="sub" style="text-align:center">חדרי כושר, סטודיו ומאמנים אישיים במקום אחד.</p>
