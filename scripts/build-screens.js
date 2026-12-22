@@ -62,7 +62,7 @@ const svgs = [...new Set(js.match(/fitdar-[a-z-]+\.svg/g) || [])];
 let nativeJs = js;
 for (const f of svgs) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/svg+xml'));
 const nativeCss = replaceOnce(css, 'url(Rubik.ttf)', `url(${dataUri('Rubik.ttf', 'font/ttf')})`);
-const tapBridge = `<script>document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('tap')});</script>`;
+const tapBridge = `<script>document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('{"type":"tap"}')});</script>`;
 const nativeHtml = page({
   head: '',
   style: nativeCss,

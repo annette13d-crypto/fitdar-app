@@ -5,10 +5,24 @@ import { useCallback, useRef } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
+import { currentUser, markOnboarded, signIn, signOut, type AppUser, type Provider, type SignInResult } from './src/auth';
 import { SCREENS_HTML } from './src/screens';
 
 // Placeholder address: the page is bundled in the app, nothing is loaded from here.
 const BASE_URL = 'https://app.fitdar.invalid/';
+
+/** Messages the screens send (see `native()` in prototype/app.js). */
+type ScreenMessage =
+  | { type: 'tap' }
+  | { type: 'auth:ready' }
+  | { type: 'auth:login'; provider: Provider }
+  | { type: 'auth:onboarded' }
+  | { type: 'auth:logout' };
+
+/** Messages the screens receive in `window.fitdarNative`. */
+type NativeMessage =
+  | { type: 'auth:session'; user: AppUser | null }
+  | { type: 'auth:login'; provider: Provider; result: SignInResult };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -19,11 +33,33 @@ export default function App() {
     SplashScreen.hideAsync().catch(() => {});
   }, []);
 
-  const onMessage = useCallback((event: WebViewMessageEvent) => {
-    if (event.nativeEvent.data === 'tap') {
-      Haptics.selectionAsync().catch(() => {});
-    }
+  const send = useCallback((message: NativeMessage) => {
+    web.current?.injectJavaScript(`window.fitdarNative(${JSON.stringify(message)});true;`);
   }, []);
+
+  const onMessage = useCallback(
+    async (event: WebViewMessageEvent) => {
+      const message = JSON.parse(event.nativeEvent.data) as ScreenMessage;
+      switch (message.type) {
+        case 'tap':
+          Haptics.selectionAsync().catch(() => {});
+          break;
+        case 'auth:ready':
+          send({ type: 'auth:session', user: await currentUser() });
+          break;
+        case 'auth:login':
+          send({ type: 'auth:login', provider: message.provider, result: await signIn(message.provider) });
+          break;
+        case 'auth:onboarded':
+          await markOnboarded();
+          break;
+        case 'auth:logout':
+          await signOut();
+          break;
+      }
+    },
+    [send],
+  );
 
   return (
     <View style={styles.root}>
