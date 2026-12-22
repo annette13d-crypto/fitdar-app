@@ -2,7 +2,8 @@
 
 Expo SDK 58 project. The app shows the Hebrew screens from `prototype/` inside a native shell
 (icon, launch screen, haptics, safe areas). Everything is bundled, so it works offline.
-Data, sign-in, payments, map and QR scan are still sample screens, not live features.
+Accounts, profiles, account deletion, a partner's own services and watch connections are real. Places, bookings,
+charges, map and QR scan are still sample screens.
 
 - Bundle ID: `com.fitdar.app` (can change until the first upload, not after)
 - `npm run screens` rebuilds the app screens and the home-screen web app (`web-preview/`, not committed) after `prototype/` changes
@@ -14,15 +15,25 @@ Open https://launch.expo.dev, choose this repository and sign in with the Apple 
 developer membership (team `XLYSZ463S7`). Then add yourself as an internal tester in
 App Store Connect > TestFlight. Internal testing needs no Apple review.
 
-## Sign-in (Google and Apple)
+## Accounts and payments
 
-`src/auth.ts` signs people in with Supabase (project `fitdar`). The screens talk to it through `auth:*` messages handled in `App.tsx`.
+Supabase project `fitdar`. Apply `supabase/migrations/` in order before releasing a build that uses them.
+The screens talk to these files through messages handled in `App.tsx`:
 
-Supabase settings it needs, under Authentication:
+- `src/auth.ts`: Google, Apple, or email and password. Confirmation and password emails open the app at `fitdar://auth`.
+- `src/account.ts`: profile (photo, name, phone and email are required for trainees), partner business, deletion.
+  Deletion takes effect after 30 days unless the person signs in and keeps the account. A nightly job erases what is due.
+- `src/payments.ts`: saved cards (type, last 4 digits and expiry only) and invoices. Grow takes the charge, stores the card and issues the invoice; the server that writes these rows is not built yet, so real accounts see empty lists.
+- `src/listings.ts`: what a partner sells. Commission by type is in the `commission_rates` table and worked out by `commission_for`.
+
+Supabase settings, under Authentication:
 
 - **Apple** provider on, with Client ID `com.fitdar.app` (native sign-in, no secret key).
 - **Google** provider on, with the ID and secret of a "Web application" client from Google Cloud. Its redirect URI is `https://rbnjexnzefwlpkawwstj.supabase.co/auth/v1/callback`.
 - **URL Configuration**: `fitdar://auth` in Redirect URLs.
+- **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here.
+
+Before the App Store: Apple asks that deleting an account also revokes its Sign in with Apple token. That needs an Apple key on the server and is not built.
 
 ## Watch and app connections
 

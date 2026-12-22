@@ -34,6 +34,7 @@ import {
   type Provider,
   type SignInResult,
 } from './src/auth';
+import { loadListings, removeListing, saveListing, type Listing } from './src/listings';
 import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
@@ -60,6 +61,9 @@ type ScreenMessage =
   | { type: 'pay:load' }
   | { type: 'pay:default' | 'pay:remove'; id: string }
   | { type: 'pay:invoice'; number: string; url: string }
+  | { type: 'listings:load' }
+  | { type: 'listings:save'; listing: Listing }
+  | { type: 'listings:remove'; id: string }
   | { type: 'open'; url: string }
   | { type: 'prefs:save'; prefs: Prefs }
   | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
@@ -73,6 +77,7 @@ type NativeMessage =
   | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
+  | { type: 'listings:state'; listings: Listing[] | null; ok: boolean; saved?: 'saved' | 'removed' }
   | { type: 'wearables:state'; state: wearables.WearablesState }
   | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
 
@@ -203,8 +208,25 @@ export default function App() {
         case 'pay:invoice':
           send({ type: 'pay:done', ok: await shareInvoice(message) });
           break;
+        case 'listings:load': {
+          const listings = await loadListings();
+          send({ type: 'listings:state', listings, ok: listings !== null });
+          break;
+        }
+        case 'listings:save': {
+          const ok = await saveListing(message.listing);
+          send({ type: 'listings:state', listings: await loadListings(), ok, saved: 'saved' });
+          break;
+        }
+        case 'listings:remove': {
+          const ok = await removeListing(message.id);
+          send({ type: 'listings:state', listings: await loadListings(), ok, saved: 'removed' });
+          break;
+        }
         case 'open':
-          await WebBrowser.openBrowserAsync(message.url);
+          // The in-app browser only shows web pages; mail opens in the mail app.
+          if (message.url.startsWith('mailto:')) await Linking.openURL(message.url);
+          else await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
           await savePrefs(message.prefs);
