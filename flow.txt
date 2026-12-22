@@ -1,0 +1,32 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPhone 17 Pro - iOS 26.2 - E532DC3C-15C7-4959-93EC-4FB8FC0D4585
+ > Flow map
+Launch app "com.fitdar.app"... COMPLETED
+Assert that ".*להתאמן.*" is visible... COMPLETED
+Take screenshot 1-welcome... COMPLETED
+Tap on "אני רוצה להתאמן"... COMPLETED
+Take screenshot 2-signup... COMPLETED
+Tap on "להציץ בלי הרשמה"... COMPLETED
+Take screenshot 3-home... COMPLETED
+Tap on "למפה"... COMPLETED
+Wait for animation to end within 8000 ms... COMPLETED
+Take screenshot 4-map... COMPLETED
+Tap on point (60%,40%)... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 5-picked... COMPLETED
+Double tap on point (80%,60%)... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 6-zoomed... COMPLETED
+Swipe from (70%,60%) to (20%,50%) in 400 ms... COMPLETED
+Wait for animation to end within 4000 ms... COMPLETED
+Take screenshot 7-moved... COMPLETED
+Assert that ".*בוקס האוס.*" is visible... COMPLETED
+Tap on "רשימה"... COMPLETED
+Take screenshot 8-list... COMPLETED
+Tap on "מיקום ומרחק"... COMPLETED
+Tap on ".*לייב.*"... COMPLETED
+Tap on (Optional) "Allow While Using App"... WARNED
+Wait for animation to end within 5000 ms...WARNING: GL pipe is running in software mode (Renderer ID=0x1020400)
+ COMPLETED
+Take screenshot 9-location... COMPLETED

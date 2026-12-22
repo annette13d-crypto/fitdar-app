@@ -1,0 +1,122 @@
+stead of legacy element type OTHER derived from class/trait: WKApplicationStateTrackingView_SwizzleHelperWK:UIView 146028888064
+2026-12-22 21:25:28.190223+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Element RemotePlaceholder, pid: 30189, child of WebView, is remote hosted
+2026-12-22 21:25:28.190287+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] App orientation is 0 (not portrait) and UITextEffectsWindow window Window is not main window
+2026-12-22 21:25:28.190302+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Leaving frame unchanged for Window: either already correct or we can't detect it.
+2026-12-22 21:25:28.190356+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 30180
+)} (error: (null))
+2026-12-22 21:25:28.190383+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Found remote element in snapshot tree: RemotePlaceholder, pid: 30189
+2026-12-22 21:25:28.190451+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000de4000> (error: (null))
+2026-12-22 21:25:28.561685+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-22 21:25:28.561730+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-22 21:25:28.561741+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-22 21:25:28.561756+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 30180 for query
+2026-12-22 21:25:28.561774+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-22 21:25:28.561804+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-22 21:25:28.561824+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-22 21:25:28.561846+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-22 21:25:28.561926+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-22 21:25:28.561930+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-22 21:25:28.562589+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000df2b80> {pid=30180} {uid=[ID:4 hash:0x101b135c0]}
+2026-12-22 21:25:28.562653+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-22 21:25:28.562708+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-22 21:25:28.562727+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-22 21:25:28.566410+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000dd2520> {pid=30180} {uid=[ID:1 hash:0x0]}
+2026-12-22 21:25:28.566475+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-22 21:25:28.566489+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-22 21:25:28.566660+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-22 21:25:28.566848+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Preferring automation type 58 instead of legacy element type OTHER derived from class/trait: RNCWKWebView:UIView 146028888064
+2026-12-22 21:25:28.566935+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Preferring automation type 58 instead of legacy element type OTHER derived from class/trait: WKApplicationStateTrackingView_SwizzleHelperWK:UIView 146028888064
+2026-12-22 21:25:28.567005+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Element RemotePlaceholder, pid: 30189, child of WebView, is remote hosted
+2026-12-22 21:25:28.567176+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] App orientation is 0 (not portrait) and UITextEffectsWindow window Window is not main window
+2026-12-22 21:25:28.567215+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Leaving frame unchanged for Window: either already correct or we can't detect it.
+2026-12-22 21:25:28.567346+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 30180
+)} (error: (null))
+2026-12-22 21:25:28.567416+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Found remote element in snapshot tree: RemotePlaceholder, pid: 30189
+2026-12-22 21:25:28.567573+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000dda2e0> (error: (null))
+2026-12-22 21:25:28.942271+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Received request to fetch matches for query:
+2026-12-22 21:25:28.942318+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Evaluating query:
+2026-12-22 21:25:28.942331+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Getting root element snapshot
+2026-12-22 21:25:28.942345+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Getting snapshot for App element pid: 30180 for query
+2026-12-22 21:25:28.942374+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Query requires iOS snapshot attributes .
+2026-12-22 21:25:28.942408+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: about to CFRunLoopPerform
+2026-12-22 21:25:28.942425+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting with 30.00s responsiveness timeout
+2026-12-22 21:25:28.942453+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: inside CFRunLoopPerform
+2026-12-22 21:25:28.942550+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[MT]: MT responded in time (won the race to the busy flag)
+2026-12-22 21:25:28.942606+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] XCTPerformOnMainRunLoop[not MT]: waiting 60.00s for work to complete
+2026-12-22 21:25:28.943444+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got main window <AXUIElementRef 0x600000de8300> {pid=30180} {uid=[ID:4 hash:0x101b135c0]}
+2026-12-22 21:25:28.943500+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Capturing hierarchy with attributes XC_kAXXCAttributeElementType, XC_kAXXCAttributeElementBaseType, XC_kAXXCAttributeParent, XC_kAXXCAttributeIdentifier, XC_kAXXCAttributeAutomationType, XC_kAXXCAttributeTraits
+2026-12-22 21:25:28.943546+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Capturing hierarchy with parameters {
+    attributes =     (
+        5003,
+        5004,
+        5002,
+        5019,
+        5058,
+        2004
+    );
+    maxArrayCount = 2147483647;
+    maxChildren = 2147483647;
+    maxDepth = 2147483647;
+    snapshotKeyHonorModalViews = 0;
+    traverseFromParentsToChildren = 1;
+}
+2026-12-22 21:25:28.943564+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Snapshot attributes 5003, 5004, 5002, 5019, 5058, 2004
+2026-12-22 21:25:28.946895+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got snapshot for <AXUIElementRef 0x600000de8090> {pid=30180} {uid=[ID:1 hash:0x0]}
+2026-12-22 21:25:28.946944+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Got app orientation 0
+2026-12-22 21:25:28.946956+0000 0x15295    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Captured accessibility snapshot data in 0.00s
+2026-12-22 21:25:28.947037+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Found main window: Window
+2026-12-22 21:25:28.947101+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Preferring automation type 58 instead of legacy element type OTHER derived from class/trait: RNCWKWebView:UIView 146028888064
+2026-12-22 21:25:28.947130+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Preferring automation type 58 instead of legacy element type OTHER derived from class/trait: WKApplicationStateTrackingView_SwizzleHelperWK:UIView 146028888064
+2026-12-22 21:25:28.947152+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Element RemotePlaceholder, pid: 30189, child of WebView, is remote hosted
+2026-12-22 21:25:28.947455+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] App orientation is 0 (not portrait) and UITextEffectsWindow window Window is not main window
+2026-12-22 21:25:28.947501+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Leaving frame unchanged for Window: either already correct or we can't detect it.
+2026-12-22 21:25:28.947560+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Query  found matching snapshots: {(
+    Application, pid: 30180
+)} (error: (null))
+2026-12-22 21:25:28.947591+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Found remote element in snapshot tree: RemotePlaceholder, pid: 30189
+2026-12-22 21:25:28.947667+0000 0x1661e    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Replying to query  with results: <XCTElementQueryResults: 0x600000da0ea0> (error: (null))
+2026-12-22 21:25:42.101883+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (libxpc.dylib) [com.apple.xpc:connection] [0x1020aa8c0] invalidated because the client process (pid 28970) either cancelled the connection or exited
+2026-12-22 21:25:42.102962+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Connection from client with pid 28970 was invalidated.
+2026-12-22 21:25:42.156903+0000 0x15295    Default     0x0                  30180  0    Fitdar: (CoreLocation) [com.apple.locationd.Core:Client] {"msg":"#CLLocationManager invoking #delegate - location unavailable", "self":"0x600000090180", "delegate":"0x600000421aa0", "selector":locationManager:didFailWithError:}
+2026-12-22 21:25:42.153736+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (AutomationMode) [com.apple.dt.automationmode:Default] Handling posted change notification (com.apple.dt.automationmode.state-changed)
+2026-12-22 21:25:42.159611+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (AutomationMode) [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-12-22 21:25:42.160905+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (libxpc.dylib) [com.apple.xpc:connection] [0x16aae5d30] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-12-22 21:25:42.166416+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (libxpc.dylib) [com.apple.xpc:connection] [0x16aae5d30] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-22 21:25:42.166464+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (AutomationMode) [com.apple.dt.automationmode:Default] Comparing previous enabled state (1) to current enabled state (0)
+2026-12-22 21:25:42.167659+0000 0x16cab    Default     0x0                  30180  0    Fitdar: (XCTAutomationSupport) [com.apple.dt.xctest:Default] Automation Mode has been disabled, existing connections will be invalidated.
+2026-12-22 21:25:42.204920+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Updating web accessibility settings
+2026-12-22 21:25:42.205024+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = AccessibilityEnabled, result = 1
+2026-12-22 21:25:42.205049+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ApplicationAccessibilityEnabled, result = 1
+2026-12-22 21:25:42.205076+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ReduceMotionEnabled, result = 0
+2026-12-22 21:25:42.214704+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App on Update: Smart invert = 0
+2026-12-22 21:25:42.214765+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Smart invert status global: 0
+2026-12-22 21:25:42.247747+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Updating web accessibility settings
+2026-12-22 21:25:42.247812+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = AccessibilityEnabled, result = 1
+2026-12-22 21:25:42.247840+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ApplicationAccessibilityEnabled, result = 0
+2026-12-22 21:25:42.247856+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ReduceMotionEnabled, result = 0
+2026-12-22 21:25:42.247972+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App on Update: Smart invert = 0
+2026-12-22 21:25:42.247986+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Smart invert status global: 0
+2026-12-22 21:25:42.366504+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Updating web accessibility settings
+2026-12-22 21:25:42.366604+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = AccessibilityEnabled, result = 0
+2026-12-22 21:25:42.366626+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ApplicationAccessibilityEnabled, result = 0
+2026-12-22 21:25:42.366646+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App: preference = ReduceMotionEnabled, result = 0
+2026-12-22 21:25:42.366940+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Read Per-App on Update: Smart invert = 0
+2026-12-22 21:25:42.367590+0000 0x15310    Default     0x0                  30180  0    Fitdar: (WebKit) [com.apple.Accessibility:AXCommon] WebContent[30189] Smart invert status global: 0
+2026-12-22 21:25:45.938051+0000 0x16cab    Default     0x0                  30180  5    Fitdar: (CoreServices) [com.apple.launchservices:db] NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key LSSessionKey(system: 0 uid: 501)
+2026-12-22 21:25:46.983911+0000 0x15310    Default     0x0                  30180  5    Fitdar: (WebKit) [com.apple.launchservices:db] WebContent[30189] NotifyToken::RegisterDispatch(com.apple.LaunchServices.database) fired for session key LSSessionKey(system: 0 uid: 501)
