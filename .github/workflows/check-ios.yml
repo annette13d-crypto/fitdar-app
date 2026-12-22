@@ -4,7 +4,7 @@ on:
   push:
     branches: [check-ios-build]
 permissions:
-  contents: read
+  contents: write # only to store the screenshots on the check-ios-shots branch
 jobs:
   build:
     runs-on: macos-26
@@ -27,6 +27,10 @@ jobs:
       - run: |
           cd ios && set -o pipefail && xcodebuild -workspace Fitdar.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | head -40; tail -20 /tmp/build.log; exit 1; }
           tail -3 /tmp/build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: /tmp/dd/Build/Products/Release-iphonesimulator/
       - name: Install Maestro
         run: curl -fsSL https://get.maestro.mobile.dev | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - run: |
@@ -36,11 +40,12 @@ jobs:
           xcrun simctl location $UDID set 32.8015,34.9900
           mkdir -p /tmp/shots; cd /tmp/shots
           (xcrun simctl spawn $UDID log stream --predicate 'process == "Fitdar"' --level error > app.log &)
-          maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/map.yaml || echo "FLOW FAILED"
+          maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/map.yaml 2>&1 | tee flow.txt; [ "${PIPESTATUS[0]}" = 0 ] || echo "::warning::FLOW FAILED"
           xcrun simctl io $UDID screenshot last.png
-          pgrep -n Fitdar || echo "APP NOT RUNNING"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: /tmp/shots
+          pgrep -n Fitdar || echo "::warning::APP NOT RUNNING"
+      - if: always()
+        run: |
+          cd /tmp/shots && tail -c 20000 app.log > app-tail.txt; rm -f app.log
+          git init -q && git checkout -q -b check-ios-shots && git add -A
+          git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Simulator screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check-ios-shots
