@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useRef } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef } from 'react';
+import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
@@ -18,6 +18,8 @@ import {
   type SignInResult,
 } from './src/auth';
 import { SCREENS_HTML } from './src/screens';
+import * as wearables from './src/wearables';
+import type { SourceId } from './src/wearableTypes';
 
 // Placeholder address: the page is bundled in the app, nothing is loaded from here.
 const BASE_URL = 'https://app.fitdar.invalid/';
@@ -29,13 +31,17 @@ type ScreenMessage =
   | { type: 'auth:login'; provider: Provider }
   | { type: 'auth:onboarded' }
   | { type: 'auth:logout' }
-  | { type: 'prefs:save'; prefs: Prefs };
+  | { type: 'prefs:save'; prefs: Prefs }
+  | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
+  | { type: 'wearables:refresh' };
 
 /** Messages the screens receive in `window.fitdarNative`. */
 type NativeMessage =
   | { type: 'prefs:load'; prefs: Prefs | null }
   | { type: 'auth:session'; user: AppUser | null }
-  | { type: 'auth:login'; provider: Provider; result: SignInResult };
+  | { type: 'auth:login'; provider: Provider; result: SignInResult }
+  | { type: 'wearables:state'; state: wearables.WearablesState }
+  | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -49,6 +55,18 @@ export default function App() {
   const send = useCallback((message: NativeMessage) => {
     web.current?.injectJavaScript(`window.fitdarNative(${JSON.stringify(message)});true;`);
   }, []);
+
+  const sendWearables = useCallback(async () => {
+    send({ type: 'wearables:state', state: await wearables.readState() });
+  }, [send]);
+
+  // Someone may have just switched on Apple Health sharing in another app.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') sendWearables();
+    });
+    return () => listener.remove();
+  }, [sendWearables]);
 
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {
@@ -74,11 +92,29 @@ export default function App() {
           await savePrefs(message.prefs);
           break;
         case 'auth:logout':
-          await signOut();
+          // The next person on this phone must not see this person's workouts.
+          await Promise.all([signOut(), wearables.disconnectAll()]);
+          await sendWearables();
+          break;
+        case 'wearables:connect': {
+          const result = await wearables.connect(message.id);
+          await sendWearables();
+          send({ type: 'wearables:result', id: message.id, result });
+          break;
+        }
+        case 'wearables:disconnect':
+          await wearables.disconnect(message.id);
+          await sendWearables();
+          break;
+        case 'wearables:open':
+          await wearables.openApp(message.id);
+          break;
+        case 'wearables:refresh':
+          await sendWearables();
           break;
       }
     },
-    [send],
+    [send, sendWearables],
   );
 
   return (

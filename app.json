@@ -42,6 +42,15 @@
     "plugins": [
       "expo-apple-authentication",
       "expo-web-browser",
+      "expo-secure-store",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Fitdar קוראת אימונים, דופק ושינה כדי להציג אותם במסך הפעילות שלך. הנתונים לא מועברים לעסקים.",
+          "NSHealthUpdateUsageDescription": "Fitdar לא כותבת נתונים ל-Apple Health.",
+          "background": false
+        }
+      ],
       [
         "expo-splash-screen",
         {

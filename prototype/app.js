@@ -61,7 +61,7 @@ const PLACES=[
  {id:'omar',name:'עומר חטיב',cat:'מאמן כוח',area:'נצרת + אונליין',km:5.2,rate:4.9,n:30,price:150,ini:'עח',cls:'t-b',ver:1,x:56,y:72,tab:'online',langs:['ar']}
 ];
 const DEV=[
- {id:'apple',name:'Apple Watch',sub:'דרך Apple Health',bg:'#14161B',lbl:'',icon:'apple',gets:'אימונים, דופק, צעדים, שינה'},
+ {id:'apple',name:'Apple Watch',sub:'דרך Apple Health',bg:'#14161B',lbl:'',icon:'apple',gets:'אימונים, דופק, שינה'},
  {id:'garmin',name:'Garmin',sub:'Garmin Connect',bg:'#1868B7',lbl:'GARMIN',gets:'אימונים, מסלולים, דופק, שינה'},
  {id:'strava',name:'Strava',sub:'ריצה, רכיבה ושחייה',bg:'#FC4C02',lbl:'STRAVA',gets:'אימונים, מרחקים וקצב'},
  {id:'whoop',name:'WHOOP',sub:'התאוששות ועומס',bg:'#3A3D45',lbl:'WHOOP',gets:'התאוששות, שינה, עומס יומי'}
@@ -79,7 +79,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],blangsSet:false,query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',onb:0,sports:['פילאטיס','ריצה'],goal:'להתחזק',dev:{apple:false,garmin:true,strava:false,whoop:false},tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:'studio',modes:['own'],pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:''};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],blangsSet:false,query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',onb:0,sports:['פילאטיס','ריצה'],goal:'להתחזק',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:'studio',modes:['own'],pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:''};
 const hist=[];
 /* the signed-in person; the sample trainee is shown until someone signs in */
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -96,7 +96,23 @@ const ver=`<span class="verified">${ic('shield')}שותף מאומת</span>`;
 const langLine=p=>`<span class="small langs ${suits(p)?'':'off'}">${ic('globe')}<bdi>${langNames(p.langs)}</bdi></span>`;
 const langChips=(act,on)=>`<div class="chips wrap" role="group">${LANGS.map(([k,n])=>`<button class="chip ${on.includes(k)?'on':''}" data-act="${act}:${k}" aria-pressed="${on.includes(k)}" lang="${k}">${on.includes(k)?ic('check'):''}${n}</button>`).join('')}</div>`;
 const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small">${p.cat} · ${p.area}</span><span class="row" style="gap:8px;margin-top:4px"><span class="pill">${p.km} ק״מ</span>${rating(p)}<span class="small">(${p.n})</span>${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end"><span class="small">החל מ־</span><span class="b">${nis(p.price)}</span></span></button>`;
-const devList=()=>DEV.map(d=>{const on=S.dev[d.id];return `<div class="card dev"><span class="lg" style="background:${d.bg}">${d.icon?ic(d.icon):d.lbl}</span><span class="col grow"><span class="b">${d.name}</span><span class="small">${on?'מחובר · סונכרן לפני 5 דק׳':d.sub}</span></span>${on?`<span class="pill bl">${ic('check')}מחובר</span>`:`<button class="btn sm" data-act="dev:${d.id}">חיבור</button>`}</div>`}).join('');
+/* watch and apps: S.w is what the iPhone app really read (src/wearables.ts) */
+const isOn=id=>S.w.status[id]=='on';
+const onCount=()=>DEV.filter(d=>isOn(d.id)).length;
+const devLogo=d=>`<span class="lg" style="background:${d.bg}">${d.icon?ic(d.icon):d.lbl}</span>`;
+const hhmm=t=>new Date(t).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const devList=()=>DEV.map(d=>{const st=S.w.status[d.id];
+ const sub=st=='on'?(S.w.failed.includes(d.id)?'מחובר · לא הצלחנו לעדכן כרגע':`מחובר · עודכן ב-${hhmm(S.w.syncedAt)}`):st=='waiting'?'ממתין לנתונים ראשונים':d.sub;
+ const end=S.wbusy==d.id?'<span class="small b">מתחבר…</span>':st=='on'?`<button class="pill bl" style="min-height:44px" data-act="dev:${d.id}">${ic('check')}מחובר</button>`:`<button class="btn sm${st=='waiting'?' ghost" style="background:var(--paper)':''}" data-act="dev:${d.id}">${st=='waiting'?'פרטים':'חיבור'}</button>`;
+ return `<div class="card dev">${devLogo(d)}<span class="col grow"><span class="b">${d.name}</span><span class="small">${sub}</span></span>${end}</div>`}).join('');
+const SPORT=[[/walk|hik/i,'הליכה'],[/run/i,'ריצה'],[/cycl|ride|bik|spin/i,'רכיבה'],[/swim/i,'שחייה'],[/pilates|barre/i,'פילאטיס'],[/yoga/i,'יוגה'],[/box/i,'אגרוף'],[/martial|wrestl/i,'אומנויות לחימה'],[/interval|hiit|cross_?-?fit|functional/i,'אימון פונקציונלי'],[/strength|weight|power/i,'אימון כוח'],[/danc/i,'ריקוד'],[/surf/i,'גלישה'],[/pickleball/i,'פיקלבול'],[/tennis|padel/i,'טניס'],[/row/i,'חתירה'],[/soccer/i,'כדורגל'],[/basketball/i,'כדורסל'],[/elliptical/i,'אליפטיקל'],[/stair/i,'מדרגות']];
+const sportName=t=>(SPORT.find(([r])=>r.test(t))||[0,'אימון'])[1];
+const SRC={apple:['#14161B','AW'],garmin:['#1868B7','GRMN'],strava:['#FC4C02','STRV'],whoop:['#3A3D45','WHP'],other:['#5B5F6B','APP']};
+const LOCALE={he:'he-IL',ar:'ar-u-nu-latn',ru:'ru-RU',en:'en-GB'};
+const dayStart=t=>new Date(t).setHours(0,0,0,0);
+const dayName=t=>{const n=Math.round((dayStart(Date.now())-dayStart(t))/864e5);return n==0?'היום':n==1?'אתמול':n<7?new Date(t).toLocaleDateString(LOCALE[S.ui],{weekday:'long'}):new Date(t).toLocaleDateString(LOCALE[S.ui],{day:'numeric',month:'long'})};
+const xp=w=>Math.floor(w.minutes/10)*10;
+const watchRow=w=>{const[c,l]=SRC[w.source];return `<span class="src" style="background:${c}">${l}</span><span class="col grow"><span class="b">${sportName(w.type)}${w.km>=.1?` · ${w.km.toFixed(1)} ק״מ`:''}</span><span class="small">${dayName(w.start)} ${hhmm(w.start)} · ${w.minutes} דק׳${w.heartRate?` · דופק ממוצע ${w.heartRate}`:''}</span></span>${xp(w)?`<span class="pill">+${xp(w)} XP</span>`:''}`};
 function qr(){let s=7,o='';const r=()=>(s=(s*9301+49297)%233280)/233280,n=25;const f=(x,y)=>x<8&&y<8||x>n-9&&y<8||x<8&&y>n-9;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!f(x,y)&&r()>.5)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;const F=(x,y)=>`<rect x="${x+.5}" y="${y+.5}" width="6" height="6" fill="none" stroke="#14161B" stroke-width="1"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" role="img" aria-label="קוד QR לכניסה"><g fill="#14161B">${o}${F(0,0)}${F(n-7,0)}${F(0,n-7)}</g></svg>`}
 
 /* ---------- screens ---------- */
@@ -141,22 +157,22 @@ V['t-onb']=()=>{const st=S.onb;const sp=['פילאטיס','יוגה','קרוספ
  return `<div class="screen"><div class="body">${back('t-auth','התאמה אישית',`<button class="small b" data-go="t-home" style="min-width:44px;min-height:44px">דלגו</button>`)}<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>${body}
  <div style="margin-top:22px"><button class="btn" ${st<3?'data-act="onb:next"':'data-go="t-home"'}>${st<3?'המשך':'סיימנו, יאללה'}</button></div></div></div>${S.sheet}`};
 
-V['t-devices']=()=>{const any=Object.values(S.dev).filter(Boolean).length;return `<div class="screen"><div class="body">${back('t-profile','שעון ואפליקציות')}
+V['t-devices']=()=>{const any=onCount();return `<div class="screen"><div class="body">${back('t-profile','שעון ואפליקציות')}
  <h2 class="t">כל אימון נספר</h2><p class="sub">חברו את השעון או האפליקציה שלכם. אימונים מהם נכנסים לרצף, ל-XP ולסיכום השבועי.</p>
  ${devList()}
  <h3 class="st">מה מסונכרן</h3>
- <div class="card list">${[['pulse','אימונים','סוג, משך, מרחק וקלוריות'],['heart','דופק','דופק באימון ודופק במנוחה'],['moon','שינה והתאוששות','מ-WHOOP, Garmin ו-Apple Watch'],['trophy','XP ורצף','10 XP על כל 10 דקות אימון']].map(([i,a,b])=>`<div class="it"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic(i)}</span><span class="col"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
+ <div class="card list">${[['pulse','אימונים','סוג, משך ומרחק'],['heart','דופק','דופק באימון ודופק במנוחה'],['moon','שינה','הלילה האחרון, אם השעון מודד שינה'],['trophy','XP ורצף','10 XP על כל 10 דקות אימון']].map(([i,a,b])=>`<div class="it"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic(i)}</span><span class="col"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
  <p class="note" style="margin-top:12px">${ic('lock')} ${any} מחוברים. אפשר לנתק בכל רגע. הנתונים נשארים אצלכם ולא מועברים לעסקים בלי אישור.</p>
 </div>${tTabs('t-profile')}</div>`};
 
-V['t-home']=()=>{const g=S.dev.garmin||S.dev.apple||S.dev.strava||S.dev.whoop;return `<div class="screen"><div class="body">
+V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0];return `<div class="screen"><div class="body">
  <div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><button class="ib" aria-label="התראות">${ic('bell')}<span class="dot"></span></button><button class="av" data-go="t-profile" aria-label="פרופיל">${[...tr(myName())][0]}</button></div></div>
  <h2 class="t">בוקר טוב, <bdi>${tr(myName()).split(' ')[0]}</bdi></h2><p class="sub">יום שני, 21 בדצמבר · 14° ונעים לריצה</p>
  <div class="streak"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('fire')}</span><span class="col grow"><span class="b" style="font-size:19px">רצף של 4 שבועות</span><span style="font-size:14px">עוד אימון אחד השבוע ושומרים עליו</span></span><span class="col" style="align-items:flex-end"><span class="b">רמה 3</span><span style="font-size:13px">640/1000 XP</span></span></div>
  <div class="wk">${['א','ב','ג','ד','ה','ו','ש'].map((d,i)=>`<span class="${[0,1].includes(i)?'d':''}">${d}</span>`).join('')}</div></div>
  <h3 class="st">האימון הבא <button data-go="t-ticket">קוד כניסה</button></h3>
  <div class="next row">${thumb(PLACES[0],56)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · מחר 07:00</span><span class="small">0.8 ק״מ · 12 דק׳ הליכה</span></span><button class="ib" style="background:var(--lime)" data-go="t-ticket" aria-label="קוד כניסה">${ic('qr')}</button></div>
- ${g?`<h3 class="st">מהשעון שלך</h3><div class="card row"><span class="src" style="background:#1868B7">GRMN</span><span class="col grow"><span class="b">ריצת בוקר · 8.2 ק״מ</span><span class="small">היום 06:10 · 42 דק׳ · דופק ממוצע 148</span></span><span class="pill">+40 XP</span></div>`:''}
+ ${g?`<h3 class="st">מהשעון שלך</h3><div class="card row">${last?watchRow(last):`<span class="small">מחובר. האימון הבא שלך יופיע כאן.</span>`}</div>`:''}
  <button class="card row" data-go="t-now" style="width:100%;margin-top:16px;text-align:start;border:2px solid var(--blue)"><span class="tile t-b" style="width:48px;height:48px;border-radius:14px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:17px">פנוי עכשיו · ${NOW.filter(nowSuits).length} אימונים</span><span class="small">מתחילים בשעתיים הקרובות, עד ${S.km} ק״מ ממך</span></span>${ic('chev')}</button>
  <div class="offer" style="margin-top:16px"><span class="pct">20%</span><span class="col grow"><span class="b">הנחה על האימון הראשון</span><span style="font-size:14px;color:#DCE4FF">בכל מקום חדש, רק כשמזמינים דרך Fitdar</span></span>${ic('chev')}</div>
  <h3 class="st">לחזור לאימון <button data-go="t-activity">היסטוריה</button></h3>
@@ -273,18 +289,20 @@ V['t-ticket']=()=>`<div class="screen"><div class="body">${back('t-home','קוד
  <div class="card" style="margin-top:10px"><div class="row"><span class="col grow"><span class="b">ביטול חינם עד 8 שעות לפני</span><span class="small">אחר כך 50%. לא הגעתם: חיוב מלא.</span></span><button class="btn sm ghost" style="background:var(--paper)" data-act="cancel">ביטול</button></div></div>
 </div>${tTabs('t-home')}</div>`;
 
-V['t-activity']=()=>{const w=[[30,0],[50,42],[0,0],[45,0],[0,35],[60,0],[0,20]],mx=100,rec=S.dev.whoop||S.dev.garmin||S.dev.apple;return `<div class="screen"><div class="body">
+V['t-activity']=()=>{const w=[30,50,0,45,0,60,0].map(m=>[m,0]),rc=S.w.recovery,today=new Date(),sunday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-today.getDay()).getTime();
+ S.w.workouts.forEach(x=>{if(x.start>=sunday)w[new Date(x.start).getDay()][1]+=x.minutes});
+ const mx=Math.max(100,...w.map(([a,b])=>a+b)),sum=w.reduce((n,[a,b])=>n+a+b,0);
+ const rest=[rc.recoveryScore!=null?`התאוששות ${rc.recoveryScore}%`:'',rc.sleepMinutes?`${Math.floor(rc.sleepMinutes/60)}:${String(rc.sleepMinutes%60).padStart(2,'0')} שעות שינה`:'',rc.restingHeartRate?`דופק במנוחה ${rc.restingHeartRate}`:''].filter(Boolean);return `<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">הפעילות שלי</h2><button class="ib" data-go="t-devices" aria-label="שעון ואפליקציות">${ic('watch')}</button></div>
  <div class="lvl"><svg class="ring" viewBox="0 0 84 84" role="img" aria-label="64% לרמה הבאה"><circle cx="42" cy="42" r="34" fill="none" stroke="#EFEEE9" stroke-width="10"/><circle cx="42" cy="42" r="34" fill="none" stroke="#C8F542" stroke-width="10" stroke-dasharray="137 214" stroke-linecap="round" transform="rotate(-90 42 42)"/><text x="42" y="49" text-anchor="middle" font-weight="900" font-size="22" fill="#14161B">3</text></svg><span class="col grow"><span class="b" style="font-size:19px">רמה 3 · מתמידה</span><span class="small">עוד 360 XP לרמה 4</span><span class="row" style="gap:6px;margin-top:6px"><span class="pill">${ic('fire')}4 שבועות ברצף</span></span></span></div>
- <h3 class="st">השבוע <span class="small">302 דקות</span></h3>
+ <h3 class="st">השבוע <span class="small">${sum} דקות</span></h3>
  <div class="card"><div class="chart">${w.map(([a,b],i)=>`<div><b style="height:${b/mx*100}%;border-radius:8px 8px 0 0" class="l"></b><b style="height:${a/mx*100}%;margin-top:-6px"></b><span>${'אבגדהוש'[i]}</span></div>`).join('')}</div>
  <div class="row" style="gap:14px;margin-top:10px"><span class="small row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--blue);display:block"></i>אימונים דרך Fitdar</span><span class="small row" style="gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--lime);display:block"></i>מהשעון</span></div></div>
- ${rec?`<div class="card row" style="margin-top:10px"><span class="tile t-p" style="width:48px;height:48px;border-radius:14px">${ic('moon')}</span><span class="col grow"><span class="b">התאוששות 78% · 7:20 שעות שינה</span><span class="small">מוכנה לאימון עצים היום</span></span></div>`:''}
+ ${rest.length?`<div class="card row" style="margin-top:10px"><span class="tile t-p" style="width:48px;height:48px;border-radius:14px">${ic(rc.sleepMinutes?'moon':'heart')}</span><span class="col grow"><span class="b">${rest[0]}</span>${rest.length>1?`<span class="small">${rest.slice(1).join(' · ')}</span>`:''}</span></div>`:''}
  <h3 class="st">אחרונים</h3>
  <div class="card list">
-  <div class="it"><span class="src" style="background:#1868B7">GRMN</span><span class="col grow"><span class="b">ריצת בוקר · 8.2 ק״מ</span><span class="small">היום · 42 דק׳ · 5:07 לק״מ</span></span><span class="pill">+40</span></div>
+  ${S.w.workouts.slice(0,8).map(x=>`<div class="it">${watchRow(x)}</div>`).join('')}
   <div class="it"><span class="src" style="background:var(--blue)">${ic('bolt')}</span><span class="col grow"><span class="b">קרוספיט · בוקס האוס</span><span class="small">אתמול · נכנסת עם קוד FD</span></span>${S.rated?`<span class="pill bl">דורג</span>`:`<button class="btn sm lime" data-act="rate">לדרג</button>`}</div>
-  <div class="it"><span class="src" style="background:#FC4C02">STRV</span><span class="col grow"><span class="b">רכיבה · 31 ק״מ</span><span class="small">שבת · 1:12 שעות</span></span><span class="pill">+70</span></div>
   <div class="it"><span class="src" style="background:var(--blue)">${ic('flower')}</span><span class="col grow"><span class="b">פילאטיס · סטודיו גלים</span><span class="small">חמישי · 50 דק׳</span></span><button class="btn sm ghost" style="background:var(--paper)" data-place="galim">שוב</button></div>
  </div>
  <h3 class="st">תגים</h3>
@@ -301,7 +319,7 @@ V['t-wallet']=()=>`<div class="screen"><div class="body">
  <div class="card list">${[['+26','בוקס האוס','אתמול'],['+35','כרטיסייה 10 כניסות · סטודיו גלים','12 בדצמבר'],['−120','שימוש בהזמנה','10 בדצמבר'],['+300','חבר הביא חבר: יעל','2 בדצמבר']].map(([a,b,c])=>`<div class="it"><span class="col grow"><span class="b">${b}</span><span class="small">${c}</span></span><span class="b" style="color:${a[0]=='+'?'var(--blue)':'var(--ink)'}" dir="ltr">${a}</span></div>`).join('')}</div>
 </div>${tTabs('t-wallet')}</div>`;
 
-V['t-profile']=()=>{const n=Object.values(S.dev).filter(Boolean).length;return `<div class="screen"><div class="body">
+V['t-profile']=()=>{const n=onCount();return `<div class="screen"><div class="body">
  <div class="row" style="margin:6px 0 18px"><span class="av" style="width:72px;height:72px;font-size:28px">${[...tr(myName())][0]}</span><span class="col grow"><span class="b" style="font-size:22px">${myName()}</span><span class="small">חיפה · פילאטיס, ריצה · רמה 3</span></span><button class="ib" aria-label="עריכה">${ic('edit')}</button></div>
  <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['23','אימונים'],['6','מקומות'],['1,640','XP']].map(([a,b])=>`<div class="kpi" style="text-align:center"><div class="v" style="margin:0">${a}</div><span class="small">${b}</span></div>`).join('')}</div>
  <div class="card list" style="margin-top:14px">${[['watch','שעון ואפליקציות',`${n} מחוברים`,'t-devices'],['star2','הדירוג שלי כמתאמנת','4.9 · 0 ביטולים מאוחרים',''],['heart','מקומות שמורים','4',''],['cal','ההזמנות שלי','1 קרובה','t-ticket'],['trophy','המטרה שלי',S.goal,''],['bell','התראות','תזכורת לחזור לאימון',''],['globe','השפות שלי',`<bdi>${langNames(S.langs)}</bdi>`,'','langs'],['gear','שפת האפליקציה',langNames([S.ui]),'','uis'],['lock','פרטיות ונתונים','',''],['store','עוברים לחשבון שותף','לעסק או מאמן/ת','p-auth']].map(([i,a,b,g,act])=>`<button class="it" style="width:100%;text-align:start" ${g?`data-go="${g}"`:act?`data-act="${act}"`:''}>${ic(i)}<span class="grow b">${a}</span><span class="small">${b}</span>${ic('chev')}</button>`).join('')}</div>
@@ -386,11 +404,19 @@ V['p-money']=()=>`<div class="screen"><div class="body">
 </div>${pTabs('p-money')}</div>`;
 
 /* ---------- sheets ---------- */
-function devSheet(id){const d=DEV.find(x=>x.id==id);return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="חיבור ${d.name}"><div class="grab"></div>
- <div class="row"><span class="dev"><span class="lg" style="background:${d.bg}">${d.icon?ic(d.icon):d.lbl}</span></span><span class="col grow"><span class="b" style="font-size:19px">חיבור ${d.name}</span><span class="small">Fitdar מבקשת לקרוא:</span></span></div>
- <div class="list" style="margin:8px 0 12px">${d.gets.split(', ').map(g=>`<div class="it"><span class="grow">${g}</span>${sw(1,'')}</div>`).join('')}</div>
- <p class="note" style="margin:0 0 14px">${ic('lock')} רק קריאה. אפשר לנתק בכל רגע מהפרופיל.</p>
- <button class="btn" data-act="devok:${id}">אישור וחיבור</button></div></div>`}
+const SHARE={garmin:['Garmin Connect','More ← Settings ← Connected Apps ← Apple Health'],strava:['Strava','You ← ⚙ ← Manage Apps and Devices ← Health'],whoop:['WHOOP','More ← App Settings ← Integrations ← Apple Health']};
+function openDev(id){S.devId=id;S.sheet=S.devHtml=devSheet(id)}
+function devSheet(id){const d=DEV.find(x=>x.id==id),st=S.w.status[id],share=!S.w.direct[id]&&SHARE[id];
+ const step=(n,t,b,end='')=>`<div class="it" style="align-items:flex-start"><span class="tile t-p b" style="width:32px;height:32px;border-radius:50%">${n}</span><span class="col grow"><span class="b">${t}</span><span class="small">${b}</span>${end}</span></div>`;
+ const off=`<button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="devoff:${id}">ניתוק</button>`;
+ let body;
+ if(st=='on')body=`<p class="small" style="margin:12px 0">עודכן ב-${hhmm(S.w.syncedAt)}. אימונים חדשים נכנסים בכל פתיחה של האפליקציה.</p><button class="btn" data-act="devsync">עדכון עכשיו</button>${off}`;
+ else if(st=='waiting')body=`<p style="margin:12px 0 4px">עוד לא הגיעו נתונים מ-${d.name}.</p><div class="list" style="margin-bottom:12px">${share?step(1,`בודקים את השיתוף ב-${share[0]}`,`<span dir="ltr">${share[1].replace(/←/g,'›')}</span>`,`<button class="small b" style="color:var(--blue);min-height:44px;text-align:start" data-act="devopen:${id}">פתיחת ${share[0]}</button>`)+step(2,'מסנכרנים אימון חדש',id=='garmin'?'Garmin מעבירה רק אימונים מרגע ההפעלה והלאה.':'אימון חדש יופיע כאן אחרי הסנכרון.')+step(3,'בודקים שאישרתם ל-Fitdar','אפליקציית בריאות, בפרופיל שלכם, תחת אפליקציות.'):step(1,'בודקים שיש אימון או דופק מהשעון','באפליקציית בריאות באייפון.')+step(2,'בודקים שאישרתם ל-Fitdar','אפליקציית בריאות, בפרופיל שלכם, תחת אפליקציות.')}</div><button class="btn" data-act="devsync">בדיקה שוב</button>${off}`;
+ else body=(share?`<p class="small" style="margin:12px 0 4px">הנתונים של ${d.name} מגיעים דרך אפליקציית הבריאות של Apple.</p><div class="list" style="margin-bottom:12px">${step(1,`מפעילים את Apple Health ב-${share[0]}`,`<span dir="ltr">${share[1].replace(/←/g,'›')}</span>`,`<button class="small b" style="color:var(--blue);min-height:44px;text-align:start" data-act="devopen:${id}">פתיחת ${share[0]}</button>`)}${step(2,'חוזרים לכאן ומחברים','Apple תשאל מה Fitdar יכולה לקרוא. מסמנים הכול.')}</div>`
+  :`<p class="small" style="margin:12px 0 4px">${id=='apple'?'Apple תשאל מה Fitdar יכולה לקרוא. מסמנים הכול.':`ייפתח דף הכניסה של ${d.name}, ושם מאשרים.`}</p><div class="list" style="margin-bottom:12px">${d.gets.split(', ').map(g=>`<div class="it">${ic('check')}<span class="grow">${g}</span></div>`).join('')}</div>`)
+  +`<p class="note" style="margin:0 0 14px">${ic('lock')} רק קריאה. אפשר לנתק בכל רגע.</p><button class="btn" data-act="devok:${id}">${share?'הפעלתי, אפשר לחבר':'חיבור'}</button>`;
+ return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="${d.name}" style="max-height:88%;overflow-y:auto"><div class="grab"></div>
+ <div class="row"><span class="dev">${devLogo(d)}</span><span class="b grow" style="font-size:19px">${st=='on'?`${d.name} מחובר`:`חיבור ${d.name}`}</span></div>${body}</div></div>`}
 function rateCust(){return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="דירוג לקוחה"><div class="grab"></div>
  <div class="row"><span class="tile t-l" style="width:48px;height:48px;border-radius:50%">${ic('check')}</span><span class="col grow"><span class="b" style="font-size:19px">הכניסה אושרה</span><span class="small">נועה קיבלה 50 XP. ₪52 יועברו אליכם.</span></span></div>
  <p class="b" style="margin:16px 0 8px">איך הייתה נועה כמתאמנת?</p>
@@ -487,8 +513,15 @@ document.addEventListener('click',e=>{
  else if(k=='onb')S.onb=Math.min(3,S.onb+1);
  else if(k=='sport'){S.sports=S.sports.includes(v)?S.sports.filter(x=>x!=v):[...S.sports,v]}
  else if(k=='goal')S.goal=v;
- else if(k=='dev'){S.sheet=devSheet(v)}
- else if(k=='devok'){S.dev[v]=true;S.sheet='';const d=DEV.find(x=>x.id==v);return toast(`${d.name} מחובר. 12 אימונים יובאו`)}
+ else if(k=='dev'){openDev(v)}
+ else if(k=='devok'||k=='devoff'||k=='devopen'||k=='devsync'){
+  if(!inApp())return toast('החיבור פועל באפליקציה באייפון');
+  if(k=='devopen')return native({type:'wearables:open',id:v});
+  S.sheet='';
+  if(k=='devok'){if(S.wbusy)return;S.wbusy=v;native({type:'wearables:connect',id:v})}
+  else if(k=='devoff')native({type:'wearables:disconnect',id:v});
+  else native({type:'wearables:refresh'});
+ }
  else if(k=='tab')S.tab=v;
  else if(k=='win')S.win=+v;
  else if(k=='pset')S.sheet=psetSheet();
@@ -535,6 +568,15 @@ const LOGIN_ERRORS={not_enabled:p=>`הכניסה עם ${p} עדיין לא הו�
 window.fitdarNative=m=>{
  if(m.type=='prefs:load'){if(m.prefs)loadPrefs(S.uiPicked?{...m.prefs,ui:S.ui}:m.prefs);return render()} /* a language picked just now wins */
  if(m.type=='auth:session'){if(!m.user)return;S.user=m.user;if(S.scr=='welcome')go(m.user.onboarded?'t-home':'t-onb');return}
+ if(m.type=='wearables:state'){S.w=m.state;
+  // Arrives whenever the app is reopened, so it must not wipe text someone is typing.
+  const devOpen=S.sheet&&S.sheet==S.devHtml;
+  if(devOpen)openDev(S.devId);
+  if(devOpen||!S.sheet&&(['t-home','t-activity','t-devices','t-profile'].includes(S.scr)||S.scr=='t-onb'&&S.onb==3)){const y=phone.querySelector('.body')?.scrollTop;render();const b=phone.querySelector('.body');if(b)b.scrollTop=y}
+  return}
+ if(m.type=='wearables:result'){S.wbusy='';const n=DEV.find(d=>d.id==m.id).name;
+  if(m.result=='waiting'){openDev(m.id);return render()}
+  return toast({on:`${n} מחובר`,cancelled:'החיבור בוטל',unavailable:'Apple Health לא זמין במכשיר הזה',error:`החיבור ל-${n} לא הצליח. נסו שוב`}[m.result])}
  if(m.type!='auth:login')return;
  S.busy='';
  const r=m.result;
@@ -551,4 +593,5 @@ addEventListener('hashchange',fromHash);
 try{loadPrefs(JSON.parse(localStorage.getItem('fitdar-prefs')))}catch{}
 fromHash();
 native({type:'auth:ready'});
+native({type:'wearables:refresh'});
 }

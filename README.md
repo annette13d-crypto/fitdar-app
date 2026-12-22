@@ -23,3 +23,11 @@ Supabase settings it needs, under Authentication:
 - **Apple** provider on, with Client ID `com.fitdar.app` (native sign-in, no secret key).
 - **Google** provider on, with the ID and secret of a "Web application" client from Google Cloud. Its redirect URI is `https://rbnjexnzefwlpkawwstj.supabase.co/auth/v1/callback`.
 - **URL Configuration**: `fitdar://auth` in Redirect URLs.
+
+## Watch and app connections
+
+- `src/health.ts` reads Apple Health (read only: workouts, heart rate, resting heart rate, sleep). Garmin Connect, Strava and WHOOP can write to Apple Health, so all four buttons work through it. Garmin has no direct sign-in here: its business API needs approval and a server that receives pushed data.
+- `src/wearables.ts` holds the connections. A source shows as connected only when its data was really found.
+- `supabase/functions/wearables` (deployed on the `fitdar` project, JWT check off because Strava and WHOOP call it from a browser) does the direct sign-in for Strava and WHOOP. It is off until these secrets exist, then the buttons switch to it without a new build: `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`.
+  - Strava callback domain: `rbnjexnzefwlpkawwstj.supabase.co`
+  - WHOOP redirect URL: `https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/wearables/callback/whoop`
