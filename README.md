@@ -20,7 +20,7 @@ App Store Connect > TestFlight. Internal testing needs no Apple review.
 Supabase project `fitdar`. Apply `supabase/migrations/` in order before releasing a build that uses them.
 The screens talk to these files through messages handled in `App.tsx`:
 
-- `src/auth.ts`: Google, Apple, a code by text message, or email and password. Confirmation and password emails open the app at `fitdar://auth`.
+- `src/auth.ts`: Google, Apple, a code by email, or email and password. Nothing is sent by SMS: it costs money, so phone numbers are saved but not verified. Links in our emails open the app at `fitdar://auth`.
 - `src/account.ts`: profile (photo, name, phone, email and city are required for trainees), partner business, deletion.
   Deletion takes effect after 30 days unless the person signs in and keeps the account. A nightly job erases what is due.
 - `src/payments.ts`: saved cards (type, last 4 digits and expiry only) and invoices. Grow takes the charge, stores the card and issues the invoice; the server that writes these rows is not built yet, so real accounts see empty lists.
@@ -33,9 +33,9 @@ Supabase settings, under Authentication:
 
 - **Apple** provider on, with Client ID `com.fitdar.app` (native sign-in, no secret key).
 - **Google** provider on, with the ID and secret of a "Web application" client from Google Cloud. Its redirect URI is `https://rbnjexnzefwlpkawwstj.supabase.co/auth/v1/callback`.
-- **Phone** provider on, with an SMS company such as Twilio. Until then the app says that phone codes are not switched on yet.
+- **Phone** provider stays off.
 - **URL Configuration**: `fitdar://auth` in Redirect URLs.
-- **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here.
+- **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here. The code only shows once `{{ .Token }}` is in the "Magic link" and "Confirm sign up" templates, and those can be edited only with custom SMTP. Until then the email holds a link, which works too.
 
 Before the App Store: Apple asks that deleting an account also revokes its Sign in with Apple token. That needs an Apple key on the server and is not built.
 

@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AuthError, User } from '@supabase/supabase-js';
 
-import { isEnabled, supabase } from './supabase';
+import { supabase } from './supabase';
 
 export type Business = {
   id: string | null;
@@ -57,8 +57,7 @@ export type Details = {
 };
 export type Training = { city: string; sports: string[]; goals: string[]; km: number };
 
-/** `verify_phone`: saved, and a code was sent to confirm the new number. */
-export type Outcome = { status: 'ok' } | { status: 'verify_phone' } | { status: 'error'; reason: string };
+export type Outcome = { status: 'ok' } | { status: 'error'; reason: string };
 
 const CACHE_KEY = 'fitdar-user';
 const DAY = 24 * 60 * 60;
@@ -174,20 +173,9 @@ export function savePhoto(photo: string): Promise<Outcome> {
   return run(async () => updateProfile({ avatar_url: await uploadPhoto(await myId(), photo) }));
 }
 
-/** Without a confirmed number, signing in with it later would open a second, empty account. */
-async function confirmNumber(phone: string): Promise<boolean> {
-  const { data } = await supabase.auth.getUser();
-  if (`+${data.user?.phone}` === phone || !(await isEnabled('phone'))) return false;
-  const { error } = await supabase.auth.updateUser({ phone });
-  if (error) throw error;
-  return true;
-}
-
-export async function saveDetails(details: Details): Promise<Outcome> {
-  let codeSent = false;
-  const saved = await run(async () => {
+export function saveDetails(details: Details): Promise<Outcome> {
+  return run(async () => {
     const { first, last, phone, email, city, bio, photo, friendCode } = details;
-    codeSent = await confirmNumber(phone);
     if (friendCode) {
       const friend = await supabase.rpc('use_friend_code', { p_code: friendCode });
       if (friend.error) return friend;
@@ -196,7 +184,6 @@ export async function saveDetails(details: Details): Promise<Outcome> {
     const values = { first_name: first, last_name: last, full_name: `${first} ${last}`, phone, email, city, bio: bio || null };
     return updateProfile(photo ? { ...values, avatar_url: await uploadPhoto(await myId(), photo) } : values);
   });
-  return saved.status === 'ok' && codeSent ? { status: 'verify_phone' } : saved;
 }
 
 export function saveTraining({ city, sports, goals, km }: Training): Promise<Outcome> {

@@ -56,8 +56,8 @@ type ScreenMessage =
   | { type: 'auth:signup'; email: string; password: string }
   | { type: 'auth:password'; email: string; password: string }
   | { type: 'auth:forgot'; email: string }
-  | { type: 'auth:sendcode'; phone: string }
-  | { type: 'auth:code'; phone: string; code: string; change: boolean }
+  | { type: 'auth:sendcode'; email: string }
+  | { type: 'auth:code'; email: string; code: string }
   | { type: 'auth:newpassword'; password: string }
   | { type: 'auth:logout' }
   | { type: 'account:details'; details: Details }
@@ -212,10 +212,10 @@ export default function App() {
           await finishSignIn(await signInWithPassword(message.email, message.password));
           break;
         case 'auth:sendcode':
-          await finishSignIn(await sendCode(message.phone));
+          await finishSignIn(await sendCode(message.email));
           break;
         case 'auth:code':
-          await finishSignIn(await confirmCode(message.phone, message.code, message.change));
+          await finishSignIn(await confirmCode(message.email, message.code));
           break;
         case 'auth:forgot':
           await finishSignIn(await sendPasswordLink(message.email));

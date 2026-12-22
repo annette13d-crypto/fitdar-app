@@ -21,7 +21,7 @@ export type SignInResult =
   | { status: 'cancelled' }
   /** An email with a link is on its way. */
   | { status: 'check_email' }
-  /** A text message with a code is on its way. */
+  /** An email with a sign-in code is on its way. */
   | { status: 'code_sent' }
   /** Opened from a "forgot password" email: signed in, and a new password is needed. */
   | { status: 'new_password'; user: AppUser }
@@ -105,23 +105,24 @@ export function signIn(provider: Provider): Promise<SignInResult> {
   });
 }
 
-/** Signs in or signs up: a new number gets a new account once the code is confirmed. */
-export function sendCode(phone: string): Promise<SignInResult> {
+/**
+ * Signs in or signs up: a new address gets a new account once the code is confirmed.
+ * The email may hold a link instead of a code, or both; the link comes back through openLink().
+ */
+export function sendCode(email: string): Promise<SignInResult> {
   return attempt(async () => {
-    if (!(await isEnabled('phone'))) return { status: 'error', reason: 'phone_off' };
     const { error } = await supabase.auth.signInWithOtp({
-      phone,
-      options: { data: { terms_accepted_at: new Date().toISOString() } },
+      email,
+      options: { emailRedirectTo: REDIRECT_URL, data: { terms_accepted_at: new Date().toISOString() } },
     });
     if (error) throw error;
     return { status: 'code_sent' };
   });
 }
 
-/** `change` confirms a number added to an account that is already signed in. */
-export function confirmCode(phone: string, token: string, change: boolean): Promise<SignInResult> {
+export function confirmCode(email: string, token: string): Promise<SignInResult> {
   return attempt(async () => {
-    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: change ? 'phone_change' : 'sms' });
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
     if (error) throw error;
     if (!data.user) throw new Error('The code was accepted without a user');
     return { status: 'ok', user: await loadUser(data.user) };

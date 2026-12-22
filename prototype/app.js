@@ -154,7 +154,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',stimes:[],tday:0,tat:'18:00',role:'',saved:[],way:'phone',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cat:'pilates',hours:null},pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',stimes:[],tday:0,tat:'18:00',role:'',saved:[],way:'code',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cat:'pilates',hours:null},pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
 /* the signed-in person (AppUser in src/account.ts); without an account they are a guest */
@@ -181,7 +181,8 @@ const field=(k,label,attrs='',ltr)=>`<div class="field"><label for="f-${k}">${la
 const agree=(k,html)=>`<label class="row small" style="gap:10px;margin:4px 0 16px;color:var(--ink)"><input type="checkbox" data-ok="${k}" style="width:22px;height:22px;flex:none;accent-color:#2B5CFF"><span>${html}${S.err[k]?`<span class="ferr" style="display:block">${S.err[k]}</span>`:''}</span></label>`;
 const legal=(k,l)=>`<button class="b" style="color:var(--blue);text-decoration:underline" data-act="legal:${k}">${l}</button>`;
 const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple',ic('apple'),'Apple'],['google','<b style="color:var(--blue);font-size:19px">G</b>','Google']].map(([k,i,l])=>`<button class="btn ghost" data-act="login:${k}" ${S.busy?'disabled':''}>${S.busy==k?'מתחברים…':`${i}המשך עם ${l}`}</button>`).join('')}</div>`;
-const mailFields=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1)+field('pass',S.auth=='up'?'סיסמה (לפחות 8 תווים)':'סיסמה',`type="password" autocomplete="${S.auth=='up'?'new-password':'current-password'}"`,1);
+const mailField=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1);
+const mailFields=()=>mailField()+field('pass',S.auth=='up'?'סיסמה (לפחות 8 תווים)':'סיסמה',`type="password" autocomplete="${S.auth=='up'?'new-password':'current-password'}"`,1);
 const forgot='<p class="small" style="margin:0 0 16px"><button class="b" style="color:var(--blue);min-height:44px" data-act="forgot">שכחתי סיסמה</button></p>';
 const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small"><span>${p.cat}</span> · <span>${p.area}</span></span><span class="row" style="gap:8px;margin-top:4px">${where(p)?`<span class="pill">${where(p)}</span>`:''}${rating(p)}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
 /* watch and apps: S.w is what the iPhone app really read (src/wearables.ts) */
@@ -225,18 +226,19 @@ V.welcome=()=>`<div class="screen"><div class="body hero-w" style="padding-top:6
  <p class="small" style="text-align:center;margin:14px 0 0">כבר רשומים? <button class="b" style="color:var(--blue)" data-act="who">כניסה</button></p>
 </div></div>`;
 
-/* Apple, Google, a code to the phone, or email and password. A new phone number simply gets a new account. */
+/* Apple, Google, a code by email, or email and password. With a code, a new address simply gets a new account. */
 const authForm=()=>`${social()}
- <p class="small" style="text-align:center;margin:0 0 12px">${S.way=='phone'?'או עם קוד לטלפון':'או עם מייל וסיסמה'}</p>
- ${S.way=='phone'?`${field('tel','טלפון נייד','type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000"',1)}
- <button class="btn" data-act="sendcode" ${S.busy?'disabled':''}>${S.busy=='code'?'שולחים…':'שלחו לי קוד ב-SMS'}</button>`
+ <p class="small" style="text-align:center;margin:0 0 12px">${S.way=='code'?'או עם קוד למייל':'או עם מייל וסיסמה'}</p>
+ ${S.way=='code'?`${mailField()}
+ <button class="btn" data-act="sendcode" ${S.busy?'disabled':''}>${S.busy=='code'?'שולחים…':'שלחו לי קוד למייל'}</button>`
  :`${mailFields()}${S.auth=='in'?forgot:''}<button class="btn" data-act="mail" ${S.busy?'disabled':''}>${S.busy=='mail'?'רגע…':S.auth=='up'?'יצירת חשבון':'כניסה'}</button>`}
- <button class="small b" style="display:block;margin:10px auto 0;color:var(--blue);min-height:44px" data-act="way:${S.way=='phone'?'mail':'phone'}">${S.way=='phone'?'להמשיך עם מייל וסיסמה':'להמשיך עם קוד לטלפון'}</button>`;
+ <button class="small b" style="display:block;margin:10px auto 0;color:var(--blue);min-height:44px" data-act="way:${S.way=='code'?'mail':'code'}">${S.way=='code'?'להמשיך עם סיסמה':'להמשיך עם קוד למייל'}</button>`;
 const authSeg=(up,l)=>`<div class="seg" style="margin-bottom:16px"><button class="${up?'on':''}" data-act="auth:up">${l}</button><button class="${up?'':'on'}" data-act="auth:in">כניסה</button></div>`;
-const codeSheet=()=>sheet('הקוד בדרך אליכם',`<p class="sub" style="margin:0 0 14px"><span>שלחנו קוד בן 6 ספרות למספר</span> <bdi class="b" dir="ltr">${esc(S.code.phone)}</bdi></p>
- ${field('code','הקוד מההודעה','inputmode="numeric" autocomplete="one-time-code" maxlength="6"',1)}
+const codeSheet=()=>sheet('הקוד בדרך אליכם',`<p style="margin:0 0 4px"><bdi class="b">${esc(S.code.email)}</bdi></p><p class="sub" style="margin:0 0 14px">כתבו כאן את הקוד מהמייל. אם יש במייל קישור, אפשר פשוט ללחוץ עליו באייפון הזה.</p>
+ ${field('code','הקוד מהמייל','inputmode="numeric" autocomplete="one-time-code" maxlength="10"',1)}
  <button class="btn" data-act="codeok" ${S.busy?'disabled':''}>${S.busy=='code'?'בודקים…':'אישור'}</button>
- <button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="${S.code.change?'codelater':'sendcode'}" ${S.busy?'disabled':''}>${S.code.change?'אחר כך':'לשלוח קוד חדש'}</button>`);
+ <button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="sendcode" ${S.busy?'disabled':''}>לשלוח קוד חדש</button>
+ <p class="note" style="margin:12px 0 0">לא הגיע? בדקו גם בספאם.</p>`);
 V['t-auth']=()=>{const up=S.auth=='up';return `<div class="screen"><div class="body">${back('welcome','מתאמנים')}
  <h2 class="t">${up?'בואו נתחיל לזוז':'טוב לראות אתכם שוב'}</h2><p class="sub">${up?'חשבון אחד לכל המקומות, הנקודות וההטבות.':'כניסה לחשבון המתאמן שלכם.'}</p>
  ${authSeg(up,'הרשמה')}${authForm()}
@@ -853,7 +855,6 @@ document.addEventListener('click',e=>{
  else if(k=='way'){S.way=v;S.err={}}
  else if(k=='sendcode')return sendCode();
  else if(k=='codeok')return confirmCode();
- else if(k=='codelater'){S.code=null;return detailsDone()}
  else if(k=='mail')return mailForm();
  else if(NOTES[k]&&!(k=='invite'&&S.user))S.sheet=NOTES[k]();
  else if(k=='invite')return share(`${tr('בואו להתאמן איתי ב-Fitdar. עם הקוד שלי שנינו מקבלים ₪30 אחרי האימון הראשון שלכם.')}\n${S.user.friendCode}\nhttps://fitdar-il.vercel.app`);
@@ -985,13 +986,12 @@ function mailForm(){
  S.busy='mail';render();native({type:up?'auth:signup':'auth:password',email:val('email'),password:S.f.pass});
 }
 function sendCode(){
- const number=phoneNumber(val('tel'));
- if(S.sheet)S.sheet='';if(!check({tel:number?'':'כתבו מספר טלפון מלא'})||!needsApp())return;
- S.code={phone:number,change:false};S.f.code='';S.busy='code';render();native({type:'auth:sendcode',phone:number});
+ if(S.sheet)S.sheet='';if(!check({email:badEmail()})||!needsApp())return;
+ S.code={email:val('email')};S.f.code='';S.busy='code';render();native({type:'auth:sendcode',email:S.code.email});
 }
 function confirmCode(){
- const e=/^\d{6}$/.test(val('code'))?'':'כתבו את 6 הספרות מההודעה';S.err=e?{code:e}:{};
- if(!e){S.busy='code';native({type:'auth:code',phone:S.code.phone,code:val('code'),change:S.code.change})}
+ const e=/^\d{6,10}$/.test(val('code'))?'':'כתבו את כל הקוד מהמייל';S.err=e?{code:e}:{};
+ if(!e){S.busy='code';native({type:'auth:code',email:S.code.email,code:val('code')})}
  S.sheet=codeSheet();render();
 }
 function share(message){if(inApp())return native({type:'share',message});if(navigator.share)navigator.share({text:message}).catch(()=>{})}
@@ -1075,8 +1075,8 @@ function savePdf(i){
 }
 const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invalid_credentials:'המייל או הסיסמה לא נכונים',email_not_confirmed:'צריך לאשר קודם את המייל ששלחנו לכם',user_already_exists:'כבר יש חשבון עם המייל הזה. עברו לכניסה',
  weak_password:'הסיסמה קלה מדי לניחוש. בחרו אחרת',same_password:'זו הסיסמה הקודמת. בחרו אחרת',email_address_invalid:'כתבו כתובת מייל מלאה',email_address_not_authorized:'עוד אי אפשר לשלוח מיילים לכתובת הזו. נסו Google או Apple',
- over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. נסו להיכנס עם המייל והסיסמה',phone_off:'הכניסה עם קוד לטלפון עוד לא הופעלה. אפשר בינתיים עם מייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',sms_send_failed:'לא הצלחנו לשלוח את ההודעה. בדקו את המספר',over_sms_send_rate_limit:'נשלחו יותר מדי הודעות. נסו שוב בעוד כמה דקות',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
- phone_exists:'המספר הזה כבר שייך לחשבון אחר',friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
+ over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. בקשו קוד חדש למייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
+ friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
  staff_account:'חשבון צוות של Fitdar לא נמחק מכאן. פנו לבעלי החשבון'};
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data arrived: same screen, same place in it */
@@ -1123,8 +1123,7 @@ function signInResult(r,provider){
  if(r.status=='code_sent'){S.toast='';S.sheet=codeSheet();return render()}
  if(r.status=='error'){if(S.code&&S.sheet)S.sheet=codeSheet();if(S.reset||!provider)S.busy='';return toast(errorText(r.reason,provider=='apple'?'Apple':provider&&'Google'),true)}
  if(r.status=='cancelled')return render();
- S.f.pass='';S.f.newpass='';setUser(r.user);const change=S.code&&S.code.change;S.code=null;
- if(change){S.sheet='';return detailsDone()}
+ S.f.pass='';S.f.newpass='';setUser(r.user);S.code=null;
  if(r.status=='new_password'){S.sheet=passSheet();return render()}
  arrive();
 }
@@ -1139,7 +1138,6 @@ function accountResult({action,result,user}){
  if(action=='account:delete'){logout();return toast('החשבון יימחק תוך 30 יום. כניסה עד אז תאפשר לבטל')}
  if(user)setUser(user);
  if(action=='account:details'){
-  if(result.status=='verify_phone'){S.code={phone:phoneNumber(val('phone')),change:true};S.f.code='';S.sheet=codeSheet();return render()}
   return detailsDone()}
  if(action=='account:photo')return toast('התמונה עודכנה');
  if(action=='account:training')return S.scr=='t-onb'?go('t-home'):toast('נשמר');
