@@ -1,22 +1,40 @@
 import * as Haptics from 'expo-haptics';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
+  cancelDeletion,
   currentUser,
-  loadPrefs,
-  markOnboarded,
-  savePrefs,
-  signIn,
-  signOut,
+  registerBusiness,
+  requestDeletion,
+  saveDetails,
+  saveTraining,
   type AppUser,
+  type Details,
+  type NewBusiness,
+  type Outcome,
+  type Training,
+} from './src/account';
+import {
+  isSignInLink,
+  loadPrefs,
+  openLink,
+  savePrefs,
+  sendPasswordLink,
+  setPassword,
+  signIn,
+  signInWithPassword,
+  signOut,
+  signUp,
   type Prefs,
   type Provider,
   type SignInResult,
 } from './src/auth';
+import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
@@ -29,8 +47,20 @@ type ScreenMessage =
   | { type: 'tap' }
   | { type: 'auth:ready' }
   | { type: 'auth:login'; provider: Provider }
-  | { type: 'auth:onboarded' }
+  | { type: 'auth:signup'; email: string; password: string; business: NewBusiness | null }
+  | { type: 'auth:password'; email: string; password: string }
+  | { type: 'auth:forgot'; email: string }
+  | { type: 'auth:newpassword'; password: string }
   | { type: 'auth:logout' }
+  | { type: 'account:details'; details: Details }
+  | { type: 'account:training'; training: Training }
+  | { type: 'account:business'; business: NewBusiness }
+  | { type: 'account:delete' }
+  | { type: 'account:keep' }
+  | { type: 'pay:load' }
+  | { type: 'pay:default' | 'pay:remove'; id: string }
+  | { type: 'pay:invoice'; number: string; url: string }
+  | { type: 'open'; url: string }
   | { type: 'prefs:save'; prefs: Prefs }
   | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
   | { type: 'wearables:refresh' };
@@ -39,7 +69,10 @@ type ScreenMessage =
 type NativeMessage =
   | { type: 'prefs:load'; prefs: Prefs | null }
   | { type: 'auth:session'; user: AppUser | null }
-  | { type: 'auth:login'; provider: Provider; result: SignInResult }
+  | { type: 'auth:result'; provider?: Provider; result: SignInResult }
+  | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
+  | { type: 'pay:state'; payments: Payments }
+  | { type: 'pay:done'; ok: boolean }
   | { type: 'wearables:state'; state: wearables.WearablesState }
   | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
 
@@ -60,6 +93,44 @@ export default function App() {
     send({ type: 'wearables:state', state: await wearables.readState() });
   }, [send]);
 
+  const finishSignIn = useCallback(
+    async (result: SignInResult, provider?: Provider) => {
+      if (result.status === 'ok') send({ type: 'prefs:load', prefs: await loadPrefs() });
+      send({ type: 'auth:result', provider, result });
+    },
+    [send],
+  );
+
+  const finishAccount = useCallback(
+    async (action: string, result: Outcome) => {
+      send({ type: 'account:result', action, result, user: await currentUser() });
+    },
+    [send],
+  );
+
+  // Links in the confirmation and password emails open the app, sometimes before the screens exist.
+  const screensReady = useRef(false);
+  const waitingLink = useRef<string | null>(null);
+  const followLink = useCallback(
+    async (url: string) => {
+      if (!screensReady.current) {
+        waitingLink.current = url;
+        return;
+      }
+      waitingLink.current = null;
+      await finishSignIn(await openLink(url));
+    },
+    [finishSignIn],
+  );
+  useEffect(() => {
+    const follow = (url?: string | null) => {
+      if (url && isSignInLink(url)) followLink(url);
+    };
+    Linking.getInitialURL().then(follow);
+    const listener = Linking.addEventListener('url', ({ url }) => follow(url));
+    return () => listener.remove();
+  }, [followLink]);
+
   // Someone may have just switched on Apple Health sharing in another app.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
@@ -78,15 +149,62 @@ export default function App() {
         case 'auth:ready':
           send({ type: 'prefs:load', prefs: await loadPrefs() });
           send({ type: 'auth:session', user: await currentUser() });
+          screensReady.current = true;
+          if (waitingLink.current) await followLink(waitingLink.current);
           break;
         case 'auth:login': {
           const result = await signIn(message.provider);
-          if (result.status === 'ok') send({ type: 'prefs:load', prefs: await loadPrefs() });
-          send({ type: 'auth:login', provider: message.provider, result });
+          await finishSignIn(result, message.provider);
           break;
         }
-        case 'auth:onboarded':
-          await markOnboarded();
+        case 'auth:signup':
+          await finishSignIn(await signUp(message.email, message.password, message.business));
+          break;
+        case 'auth:password':
+          await finishSignIn(await signInWithPassword(message.email, message.password));
+          break;
+        case 'auth:forgot':
+          await finishSignIn(await sendPasswordLink(message.email));
+          break;
+        case 'auth:newpassword':
+          await finishSignIn(await setPassword(message.password));
+          break;
+        case 'account:details':
+          await finishAccount(message.type, await saveDetails(message.details));
+          break;
+        case 'account:training':
+          await finishAccount(message.type, await saveTraining(message.training));
+          break;
+        case 'account:business':
+          await finishAccount(message.type, await registerBusiness(message.business));
+          break;
+        case 'account:keep':
+          await finishAccount(message.type, await cancelDeletion());
+          break;
+        case 'account:delete': {
+          const result = await requestDeletion();
+          if (result.status === 'ok') {
+            await Promise.all([signOut(), wearables.disconnectAll()]);
+            await sendWearables();
+          }
+          send({ type: 'account:result', action: message.type, result, user: null });
+          break;
+        }
+        case 'pay:load':
+          send({ type: 'pay:state', payments: await loadPayments() });
+          break;
+        case 'pay:default':
+        case 'pay:remove': {
+          const ok = await (message.type === 'pay:default' ? setDefaultCard : removeCard)(message.id);
+          send({ type: 'pay:state', payments: await loadPayments() });
+          send({ type: 'pay:done', ok });
+          break;
+        }
+        case 'pay:invoice':
+          send({ type: 'pay:done', ok: await shareInvoice(message) });
+          break;
+        case 'open':
+          await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
           await savePrefs(message.prefs);
@@ -114,7 +232,7 @@ export default function App() {
           break;
       }
     },
-    [send, sendWearables],
+    [send, sendWearables, finishSignIn, finishAccount, followLink],
   );
 
   return (

@@ -27,6 +27,7 @@
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "he",
+        "NSCameraUsageDescription": "המצלמה משמשת לצילום תמונת הפרופיל שלך ב-Fitdar.",
         "CFBundleLocalizations": [
           "he"
         ]

@@ -212,3 +212,11 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .list button.it>.small{text-align:end;max-width:50%}
 .list button.it>.b{min-width:min-content}
 .sum .it>span:last-child{white-space:nowrap}
+.ferr{color:#B3261E;font-size:13px;font-weight:600}
+.field input[aria-invalid]{border-color:#B3261E}
+img.av{object-fit:cover}
+.face{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 18px;position:relative;color:var(--blue);font-size:15px;cursor:pointer}
+.face img,.face span{width:104px;height:104px;border-radius:50%;object-fit:cover;background:var(--blue2);display:grid;place-items:center}
+.face span svg.i{width:36px;height:36px}
+.face input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.btn:disabled{opacity:.6}
