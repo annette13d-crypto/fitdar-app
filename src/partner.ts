@@ -1,5 +1,5 @@
-import { myId, run, type Outcome } from './account';
-import { uploadPartnerPhoto } from './photos';
+import { myId, run, type Member, type Outcome } from './account';
+import { removePhoto, uploadPartnerPhoto } from './photos';
 import { supabase } from './supabase';
 
 /** `photos` are the addresses to keep, in order; `add` are new pictures as base64. At most 6 together. */
@@ -15,6 +15,23 @@ export function saveLogo(business: string, photo: string): Promise<Outcome> {
   return run(async () => {
     const url = await uploadPartnerPhoto(await myId(), photo);
     return supabase.rpc('set_business_logo', { p_id: business, p_url: url });
+  });
+}
+
+/** The whole team, in order; a new photo arrives as a data: URL. `gone` is a photo that is no longer shown. */
+export function saveTeam(business: string, team: Member[], gone: string | null): Promise<Outcome> {
+  return run(async () => {
+    const user = await myId();
+    const saved = await Promise.all(
+      team.map(async (member) =>
+        member.photo?.startsWith('data:')
+          ? { ...member, photo: await uploadPartnerPhoto(user, member.photo.split(',')[1]) }
+          : member,
+      ),
+    );
+    const result = await supabase.rpc('set_business_team', { p_id: business, p_team: saved });
+    if (!result.error && gone) await removePhoto(gone);
+    return result;
   });
 }
 

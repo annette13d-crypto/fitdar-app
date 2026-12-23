@@ -23,6 +23,9 @@ export type Business = {
   phone?: string;
 };
 
+/** Someone who works at a business. */
+export type Member = { name: string; role: string; about: string | null; photo: string | null };
+
 export type Certificate = { id: string; name: string; url: string; verified_at: string | null };
 
 /** A business as it is stored, with what is added outside the form. */
@@ -32,6 +35,8 @@ export type SavedBusiness = Business & {
   lng: number | null;
   photos: string[];
   logo: string | null;
+  /** In the order they are shown. */
+  team: Member[];
   published: boolean;
   /** Sent to us and waiting for approval. */
   submitted_at: string | null;
@@ -43,7 +48,7 @@ export type SavedBusiness = Business & {
 };
 
 export const BUSINESS_COLUMNS =
-  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {
