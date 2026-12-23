@@ -9,6 +9,7 @@ export type Listing = {
   name: string;
   price_agorot: number;
   sessions: number | null;
+  /** How long a course lasts, or how long a punch card is valid. */
   months: number | null;
   group_size: number | null;
   /** Price of a single paid trial session, if the coach offers one. */
@@ -22,10 +23,13 @@ export type Listing = {
   mode: 'place' | 'online' | 'both';
   /** Public address; a new picture arrives from the screens as a data: URL. */
   photo: string | null;
+  /** What it consists of, in the partner's words, and what is included, one thing in each entry. */
+  about: string | null;
+  includes: string[];
 };
 
 export const LISTING_COLUMNS =
-  'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, minutes, times, platform, mode, photo';
+  'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, minutes, times, platform, mode, photo, about, includes';
 
 /** null when they could not be loaded. */
 export async function loadListings(business: string): Promise<Listing[] | null> {
