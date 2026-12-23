@@ -76,7 +76,8 @@ async function load() {
     isAdmin() ? all('sales', '*', 'sold_on') : [],
   ]);
   biz.forEach(b => b.listings.sort((x, y) => x.created_at.localeCompare(y.created_at)));
-  S.biz = biz; S.signups = signups; S.sales = sales;
+  S.biz = biz; S.sales = sales;
+  S.signups = signups.filter(p => !p.email.endsWith('@example.com')); // our own test of the form
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
   S.team = people.filter(p => p.staff_role);
