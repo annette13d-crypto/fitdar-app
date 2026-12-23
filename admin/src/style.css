@@ -100,3 +100,5 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{padding:0;font
   .hr{grid-template-columns:86px 1fr 12px 1fr}#toast{bottom:84px}dialog form{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cert{width:72px;height:54px;object-fit:cover;border-radius:10px;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
