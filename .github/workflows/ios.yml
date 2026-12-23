@@ -1,0 +1,17 @@
+name: ios-compile
+on: { push: { branches: [check-ios-build] } }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild -p ios --no-install
+      - run: cd ios && pod install
+      - run: |
+          cd ios && set -o pipefail
+          xcodebuild -workspace *.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | tail -60
