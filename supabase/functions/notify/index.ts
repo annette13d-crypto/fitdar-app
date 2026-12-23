@@ -42,6 +42,24 @@ async function applePass(): Promise<string | null> {
   return `${text}.${base64url(new Uint8Array(signature))}`;
 }
 
+/**
+ * Whether Apple accepts our key, asked with a made-up phone so nobody gets anything.
+ * Apple checks the key first, so a complaint about the phone means the key is good.
+ */
+async function appleReady(): Promise<boolean> {
+  const pass = await applePass();
+  if (!pass) return false;
+  const res = await fetch(APNS + '0'.repeat(64), {
+    method: 'POST',
+    headers: { authorization: `bearer ${pass}`, 'apns-topic': TOPIC, 'apns-push-type': 'alert' },
+    body: JSON.stringify({ aps: { alert: 'Fitdar' } }),
+  });
+  const reason = (await res.json().catch(() => null))?.reason;
+  if (reason !== 'BadDeviceToken') console.error(`Apple did not accept the key: ${res.status} ${reason}`);
+  return reason === 'BadDeviceToken';
+}
+let ready: Promise<boolean> | undefined;
+
 /** Keeps the known languages that have text. */
 function texts(value: unknown, max: number): Texts {
   const given = (value ?? {}) as Record<string, unknown>;
@@ -51,6 +69,14 @@ function texts(value: unknown, max: number): Texts {
 }
 
 Deno.serve(async (req: Request) => {
+  if (req.method === 'GET') {
+    // One question to Apple per running copy, however often this is opened.
+    ready ??= appleReady().catch((error) => {
+      console.error('The Apple key could not be read', error);
+      return false;
+    });
+    return json({ apple: await ready });
+  }
   if (req.method !== 'POST') return json({ error: 'not_found' }, 404);
   const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
   const secret = keys.default ?? Object.values(keys)[0] ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
