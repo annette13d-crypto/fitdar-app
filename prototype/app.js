@@ -314,11 +314,12 @@ const BADGES=[
 ];
 const gotBadge=b=>S.badges.includes(b.id)||b.now()>=b.goal;
 function keepBadges(){const got=BADGES.filter(gotBadge).map(b=>b.id);if(S.user&&got.length>S.badges.length){S.badges=got;savePrefs()}}
-const HEX='M60 14 105 40v52l-45 26-45-26V40Z';
-function badgeArt(b,size=''){const a=FITDAR_BADGES[b.id],on=gotBadge(b);
- return `<span class="bdgart ${size} ${on?'':'off'}"><svg viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="bg-${b.id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><clipPath id="bdg-hex"><path d="${HEX}"/></clipPath></defs>
- <path d="M60 4 113.7 35v62L60 128 6.3 97V35Z" fill="#fff" stroke="${a.rim}" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#bdg-hex)"><path d="${HEX}" fill="url(#bg-${b.id})"/>${a.art}</g>
- ${a.num?`<path d="M4 71v28l56 32.5 23-13.3Z" fill="${a.tag[0]}"/><text x="36" y="104" transform="rotate(30 36 104)" dy="4" text-anchor="middle" font-size="20" font-weight="900" fill="${a.tag[1]}">${a.num}</text>`:''}</svg>${on?'':`<i role="img" aria-label="עוד לא הושג">${ic('lock')}</i>`}</span>`}
+/* a round medal with the two radar arcs of our logo, and the number on a tag that leans like the logo's f */
+function badgeArt(b,size=''){const a=FITDAR_BADGES[b.id],on=gotBadge(b),w=a.num?22+a.num.length*11:0;
+ return `<span class="bdgart ${size} ${on?'':'off'}"><svg viewBox="0 0 130 130" aria-hidden="true"><defs><linearGradient id="bg-${b.id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><clipPath id="bdg-disc"><circle cx="58" cy="72" r="45"/></clipPath></defs>
+ <circle cx="58" cy="72" r="51" fill="#fff" stroke="${a.rim}" stroke-width="4.5"/><path d="M85.2 13.7A64 64 0 0 1 116.3 44.8M91.5 4.2A76 76 0 0 1 125.8 38.5" transform="translate(-1 1)" fill="none" stroke="${a.rim}" stroke-width="6" stroke-linecap="round"/>
+ <g clip-path="url(#bdg-disc)"><path d="M10 24h96v96H10Z" fill="url(#bg-${b.id})"/><g transform="translate(1.6 10) scale(.94)">${a.art}</g></g>
+ ${a.num?`<g transform="translate(58 114) skewX(-12)"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="8" fill="${a.tag[0]}" stroke="#fff" stroke-width="3.5"/><text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="${a.tag[1]}">${a.num}</text></g>`:''}</svg>${on?'':`<i role="img" aria-label="עוד לא הושג">${ic('lock')}</i>`}</span>`}
 const badgeTile=b=>`<button class="bdg ${gotBadge(b)?'':'off'}" data-act="badge:${b.id}">${badgeArt(b)}<span>${b.name}</span></button>`;
 function badgeSheet(b){const on=gotBadge(b),n=Math.min(b.goal,Math.floor(b.now()));
  return sheet(b.name,`<div style="text-align:center">${badgeArt(b,'big')}<p class="sub" style="margin:0 0 14px">${b.how}</p>${on?`<span class="pill">${ic('check')}הושג</span>`:`<div class="meter"><b style="width:${n/b.goal*100}%"></b></div><p class="small" style="margin:8px 0 0">${n} מתוך ${b.goal}</p>`}</div><button class="btn" style="margin-top:18px" data-act="close">סגירה</button>`)}

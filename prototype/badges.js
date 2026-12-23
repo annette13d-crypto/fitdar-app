@@ -1,5 +1,5 @@
-/* The badge drawings, in Fitdar's own colours. Each is a scene inside a hexagon; badgeArt() in app.js
- * adds the frame. bg: two background colours, rim: the frame, num: the number on the ribbon. Canvas 120 × 132. */
+/* The badge drawings, in Fitdar's own colours. Each is a scene for a round medal; badgeArt() in app.js
+ * adds the frame. bg: two background colours, rim: the frame, num: the number on the tag, tag: its colours. Canvas 120 × 132. */
 window.FITDAR_BADGES={
 first:{bg:['#4F7BFF','#1B3FD1'],rim:'#2B5CFF',art:`
  <path d="M60 60 20 0H44ZM60 60 76 0h24ZM60 60-6 40v26ZM60 60 126 40v26Z" fill="#fff" opacity=".13"/>
