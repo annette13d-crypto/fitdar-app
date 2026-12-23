@@ -1,5 +1,5 @@
 /*
- * Turns the clickable prototype (index.html, app.css, app.js, i18n.js, fonts, SVGs, photos)
+ * Turns the clickable prototype (index.html, app.css, app.js, i18n.js, badges.js, fonts, SVGs)
  * into:
  *   src/screens.ts   one self-contained page the iPhone app shows offline
  *   web-preview/      the same screens as a home-screen web app (PWA)
@@ -36,6 +36,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 const css = read('app.css').toString();
 const i18n = read('i18n.js').toString();
+const badges = read('badges.js').toString();
 const js = read('app.js').toString().replace(/<\/script/gi, '<\\/script');
 const viewport =
   '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">';
@@ -58,20 +59,18 @@ ${script}
 }
 
 const svgs = [...new Set(js.match(/fitdar-[a-z-]+\.svg/g) || [])];
-const photos = [...new Set(js.match(/award-[a-z]+\.jpg/g) || [])];
 const fonts = [...new Set([...css.matchAll(/url\(([\w-]+\.(?:ttf|woff2))\)/g)].map((m) => m[1]))];
 
 // 1. iPhone app: everything inlined, works with no network.
 let nativeJs = js;
 for (const f of svgs) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/svg+xml'));
-for (const f of photos) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/jpeg'));
 let nativeCss = css;
 for (const f of fonts) nativeCss = replaceOnce(nativeCss, `url(${f})`, `url(${dataUri(f, `font/${path.extname(f).slice(1)}`)})`);
 const tapBridge = `<script>document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('{"type":"tap"}')});</script>`;
 const nativeHtml = page({
   head: '',
   style: nativeCss,
-  script: `<script>${i18n}</script><script>${nativeJs}</script>${tapBridge}`,
+  script: `<script>${i18n}</script><script>${badges}</script><script>${nativeJs}</script>${tapBridge}`,
 });
 fs.writeFileSync(
   path.join(root, 'src', 'screens.ts'),
@@ -80,10 +79,11 @@ fs.writeFileSync(
 
 // 2. Home-screen web app.
 fs.mkdirSync(webOut, { recursive: true });
-const assets = [...fonts, ...svgs, ...photos];
+const assets = [...fonts, ...svgs];
 for (const f of assets) fs.copyFileSync(path.join(src, f), path.join(webOut, f));
 fs.writeFileSync(path.join(webOut, 'app.js'), js);
 fs.writeFileSync(path.join(webOut, 'i18n.js'), i18n);
+fs.writeFileSync(path.join(webOut, 'badges.js'), badges);
 const webHead = `<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#F5F4F0">
 <meta name="mobile-web-app-capable" content="yes">
@@ -99,7 +99,7 @@ fs.writeFileSync(
   page({
     head: webHead,
     style: css,
-    script: `<script src="i18n.js"></script>\n<script src="app.js"></script>\n<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>`,
+    script: `<script src="i18n.js"></script>\n<script src="badges.js"></script>\n<script src="app.js"></script>\n<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>`,
   }),
 );
 fs.writeFileSync(
@@ -124,7 +124,7 @@ fs.writeFileSync(
 // Network first so she always sees the newest screens; cache only when offline.
 fs.writeFileSync(
   path.join(webOut, 'sw.js'),
-  `const C='fitdar-v1',F=${JSON.stringify(['./', 'app.js', 'i18n.js', ...assets])};
+  `const C='fitdar-v1',F=${JSON.stringify(['./', 'app.js', 'i18n.js', 'badges.js', ...assets])};
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const k=r.clone();if(r.ok)e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)));return r}).catch(()=>caches.match(e.request)))});
