@@ -21,12 +21,13 @@ const VAT = 0.18;
 const ICON = {
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6', biz: 'M4 9v12h16V9M2 9l2-6h16l2 6M2 9a3.3 3.3 0 0 0 6.7 0 3.3 3.3 0 0 0 6.6 0A3.3 3.3 0 0 0 22 9M10 21v-6h4v6',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.2a4 4 0 0 1 0 7.6M22 21v-1a6 6 0 0 0-4-5.6',
+  signups: 'M4 5h16v14H4zM4 7l8 6 8-6', down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   money: 'M3 6h18v13H3zM3 10h18M7 15h4', team: 'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6zM9 12l2 2 4-4', plus: 'M12 5v14M5 12h14', out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', key: 'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16 7l3 3', refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- state ---------- */
-const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], sales: [], rates: {}, team: [], q: '', st: 'all', kind: '', cat: '', city: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
+const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], signups: [], sales: [], rates: {}, team: [], q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
 const isOwner = () => S.me?.staff_role === 'owner';
 const isAdmin = () => ['owner', 'admin'].includes(S.me?.staff_role);
 
@@ -66,15 +67,16 @@ async function all(table, cols, order) {
   }
 }
 async function load() {
-  const [biz, contacts, people, rates, sales] = await Promise.all([
+  const [biz, contacts, people, rates, signups, sales] = await Promise.all([
     all('businesses', '*, listings(*)', 'created_at'),
     all('business_contacts', '*', 'business_id'),
     all('profiles', 'id, email, full_name, first_name, last_name, phone, city, sports, staff_role, active, created_at, deletion_requested_at', 'created_at'),
     all('commission_rates', '*', 'kind'),
+    all('launch_signups', '*', 'created_at'),
     isAdmin() ? all('sales', '*', 'sold_on') : [],
   ]);
   biz.forEach(b => b.listings.sort((x, y) => x.created_at.localeCompare(y.created_at)));
-  S.biz = biz; S.sales = sales;
+  S.biz = biz; S.signups = signups; S.sales = sales;
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
   S.team = people.filter(p => p.staff_role);
@@ -121,7 +123,7 @@ async function start() {
 }
 
 /* ---------- frame ---------- */
-const TABS = () => [['home', 'סקירה'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
+const TABS = () => [['home', 'סקירה'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
 function draw() {
   const tabs = TABS(); if (!tabs.some(([k]) => k === S.tab)) S.tab = 'home';
   const wait = S.biz.filter(b => !b.published).length, focus = document.activeElement?.dataset?.f, y = scrollY;
@@ -129,7 +131,7 @@ function draw() {
     <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${k === 'biz' && wait ? `<b title="ממתינים לאישור">${wait}</b>` : ''}</button>`).join('')}</nav>
     <div class="me"><div class="row who"><span class="av">${esc(initials(nameOf(S.me) || S.me.email))}</span><div><strong>${esc(nameOf(S.me) || S.me.email)}</strong><span class="small mute">${ROLES[S.me.staff_role]}</span></div></div>
     <div class="row"><button class="btn g s" data-act="pw">${ic('key')}סיסמה</button><button class="btn g s" data-act="logout">${ic('out')}יציאה</button></div></div></aside>
-    <main>${{ home: vHome, biz: vBiz, people: vPeople, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
+    <main>${{ home: vHome, biz: vBiz, people: vPeople, signups: vSignups, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
   if (focus) { const e = $(`[data-f="${focus}"]`); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } }
   scrollTo(0, y);
 }
@@ -158,6 +160,7 @@ function vHome() {
     <div class="kpis"><button class="kpi" data-act="go-biz" data-v="live"><b>${live.length}</b><span>עסקים באפליקציה</span></button>
       <button class="kpi ${wait.length ? 'hot' : ''}" data-act="go-biz" data-v="wait"><b>${wait.length}</b><span>עסקים שעדיין לא פורסמו</span></button>
       <button class="kpi" data-act="tab" data-v="people"><b>${S.people.length}</b><span>מתאמנים רשומים</span></button>
+      <button class="kpi" data-act="tab" data-v="signups"><b>${S.signups.length}</b><span>נרשמו מוקדם באתר</span></button>
       <div class="kpi"><b>${fresh}</b><span>מתאמנים חדשים בשבוע האחרון</span></div>
       ${isAdmin() ? `<button class="kpi" data-act="tab" data-v="money"><b>${nis(inc)}</b><span>העמלות שלנו החודש, לפני מע״מ</span></button>` : ''}</div>
     <div class="two"><section class="card"><h2>עסקים שמחכים לכם</h2>${wait.length ? `<div class="list">${wait.slice(0, 6).map(b => `<div><div class="t"><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(SPORTS[b.cat] || b.cat)}, ${esc(b.city)}</span></div>${status(b)}<button class="btn g s" data-act="biz-edit" data-v="${b.id}">פתיחה</button></div>`).join('')}</div>` : '<p class="empty">אין עסקים שמחכים לאישור.</p>'}</section>
@@ -273,6 +276,20 @@ function vPeople() {
   <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>עיר</th><th>מתאמנים ב</th><th>הצטרפות</th></tr></thead><tbody>${rows.map(p => `<tr><td><strong>${esc(nameOf(p) || 'לא מילאו שם')}</strong>${p.deletion_requested_at ? '<br><span class="tag bad">ביקשו למחוק את החשבון</span>' : ''}</td><td><span class="ltr">${esc(p.email)}</span></td><td class="n"><span class="ltr">${esc(p.phone)}</span></td><td>${esc(p.city)}</td><td>${esc((p.sports || []).map(s => SPORTS[s] || s).join(', '))}</td><td class="n">${day(p.created_at)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="empty">${S.people.length ? 'אין מתאמנים שמתאימים לסינון.' : 'עוד אין מתאמנים רשומים. מי שנרשם באפליקציה מופיע כאן.'}</p>`}</div>`;
 }
 
+/* ---------- early sign-ups from the website ---------- */
+const signupRows = () => { const q = S.gq.trim().toLowerCase(), d = q.replace(/\D/g, ''); return S.signups.filter(p => !q || p.email.includes(q) || (d && p.phone.includes(d))); };
+function vSignups() {
+  const rows = signupRows();
+  return `${head('הרשמה מוקדמת', S.signups.length ? `<button class="btn" data-act="signup-csv">${ic('down')}הורדה לאקסל</button>` : '')}<p class="note" style="margin-bottom:16px">מי שהשאירו נייד ומייל באתר לפני שהאפליקציה עלתה. כולם אישרו את התנאים ואת מדיניות הפרטיות.</p>
+  <div class="bar"><input type="search" data-f="gq" placeholder="חיפוש לפי מייל או נייד" aria-label="חיפוש נרשמים" value="${esc(S.gq)}"></div>
+  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>נייד</th><th>מייל</th><th>שפה</th><th>נרשמו ב</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(p => `<tr><td class="n"><a class="ltr" href="tel:${esc(p.phone)}">${esc(p.phone)}</a></td><td><a class="ltr" href="mailto:${esc(p.email)}">${esc(p.email)}</a></td><td>${esc(LANGS[p.lang])}</td><td class="n">${day(p.created_at)}</td><td>${isAdmin() ? `<div class="acts"><button class="btn gbad s" data-act="signup-del" data-v="${p.id}">מחיקה</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<p class="empty">${S.signups.length ? 'אין נרשמים שמתאימים לחיפוש.' : 'עוד אין נרשמים. מי שממלא את הטופס באתר מופיע כאן.'}</p>`}</div>`;
+}
+function signupCsv() {
+  const cell = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`; // a leading = would run as a formula in Excel
+  const csv = '\ufeff' + [['נייד', 'מייל', 'שפה', 'תאריך'], ...signupRows().map(p => ['972' + p.phone.slice(1), p.email, LANGS[p.lang], day(p.created_at)])].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `fitdar-signups-${isoDay()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 /* ---------- income ---------- */
 const PERIODS = { month: 'החודש', last: 'חודש שעבר', quarter: 'הרבעון', year: 'השנה', all: 'הכול' };
 function range() {
@@ -317,7 +334,7 @@ const sure = (title, text, act, id, btn) => ask(`<form data-form="sure" data-do=
 /* ---------- actions ---------- */
 const A = {
   google: async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } }); if (error) vLogin(why(error)); },
-  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
+  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], signups: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
   retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
   tab: v => { S.tab = v; draw(); scrollTo(0, 0); }, 'go-biz': v => { Object.assign(S, { tab: 'biz', st: v, q: '', kind: '', cat: '', city: '' }); draw(); scrollTo(0, 0); },
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
@@ -329,6 +346,7 @@ const A = {
   'time-add': (v, el) => { const s = el.closest('.svc'), t = { day: +$('[name=l_day]', s).value, at: $('[name=l_at]', s).value }; if (!t.at) return; pull(); const l = D.listings[s.dataset.i]; if (!l.times.some(x => x.day === t.day && x.at === t.at)) l.times.push(t); l.times.sort((a, b) => a.day - b.day || a.at.localeCompare(b.at)); vBizForm(); },
   'time-del': (v, el) => { pull(); D.listings[el.closest('.svc').dataset.i].times.splice(v, 1); vBizForm(); },
   'pic-del': v => { pull(); D.photos.splice(v, 1); vBizForm(); }, 'file-del': v => { pull(); D.files.splice(v, 1); vBizForm(); },
+  'signup-csv': signupCsv, 'signup-del': v => sure('למחוק מהרשימה?', 'הנייד והמייל יימחקו ולא יקבלו עדכון על ההשקה. אי אפשר לבטל.', 'signup', v, 'מחיקה'),
   'sale-new': () => vSale(), 'sale-edit': v => vSale(S.sales.find(s => s.id === v)), 'sale-del': v => sure('למחוק את המכירה?', 'היא תרד מכל הסיכומים. אי אפשר לבטל.', 'sale', v, 'מחיקה'),
   paid: async v => { const s = S.sales.find(x => x.id === v); must(await sb.from('sales').update({ collected: !s.collected }).eq('id', v)); await reload(); },
   'mate-new': vMate, 'mate-pw': async v => { const p = S.team.find(x => x.id === v); sure('להנפיק סיסמה חדשה?', `הסיסמה הנוכחית של ${esc(nameOf(p) || p.email)} תפסיק לעבוד.`, 'mate-pw', v, 'הנפקה'); },
@@ -336,6 +354,7 @@ const A = {
 };
 const DO = {
   biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = (b.photos || []).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); closeDlg(); await reload('העסק נמחק.'); },
+  signup: async id => { must(await sb.from('launch_signups').delete().eq('id', id)); closeDlg(); await reload('נמחק מהרשימה.'); },
   sale: async id => { must(await sb.from('sales').delete().eq('id', id)); closeDlg(); await reload('המכירה נמחקה.'); },
   mate: async id => { if (!must(await sb.from('profiles').update({ staff_role: null }).eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הגישה הוסרה.'); },
   'mate-pw': async id => { const p = S.team.find(x => x.id === id), r = await staffCall({ action: 'reset', id }); vPass(nameOf(p) || p.email, p.email, r.password); },
