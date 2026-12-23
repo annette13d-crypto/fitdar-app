@@ -1,0 +1,11 @@
+{
+  "name": "fitdar-founders-dashboard",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf public && mkdir public && cp src/* public/ && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js public/ && cp node_modules/@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2 node_modules/@fontsource-variable/rubik/files/rubik-hebrew-wght-normal.woff2 node_modules/@fontsource-variable/rubik/files/rubik-arabic-wght-normal.woff2 public/"
+  },
+  "dependencies": {
+    "@fontsource-variable/rubik": "5.3.1",
+    "@supabase/supabase-js": "2.121.0"
+  }
+}
