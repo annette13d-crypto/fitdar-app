@@ -1,5 +1,5 @@
 /*
- * Turns the clickable prototype (index.html, app.css, app.js, i18n.js, Rubik.ttf, SVGs)
+ * Turns the clickable prototype (index.html, app.css, app.js, i18n.js, fonts, SVGs, photos)
  * into:
  *   src/screens.ts   one self-contained page the iPhone app shows offline
  *   web-preview/      the same screens as a home-screen web app (PWA)
@@ -58,11 +58,15 @@ ${script}
 }
 
 const svgs = [...new Set(js.match(/fitdar-[a-z-]+\.svg/g) || [])];
+const photos = [...new Set(js.match(/award-[a-z]+\.jpg/g) || [])];
+const fonts = [...new Set([...css.matchAll(/url\(([\w-]+\.(?:ttf|woff2))\)/g)].map((m) => m[1]))];
 
 // 1. iPhone app: everything inlined, works with no network.
 let nativeJs = js;
 for (const f of svgs) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/svg+xml'));
-const nativeCss = replaceOnce(css, 'url(Rubik.ttf)', `url(${dataUri('Rubik.ttf', 'font/ttf')})`);
+for (const f of photos) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/jpeg'));
+let nativeCss = css;
+for (const f of fonts) nativeCss = replaceOnce(nativeCss, `url(${f})`, `url(${dataUri(f, `font/${path.extname(f).slice(1)}`)})`);
 const tapBridge = `<script>document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('{"type":"tap"}')});</script>`;
 const nativeHtml = page({
   head: '',
@@ -76,7 +80,7 @@ fs.writeFileSync(
 
 // 2. Home-screen web app.
 fs.mkdirSync(webOut, { recursive: true });
-const assets = ['Rubik.ttf', ...svgs];
+const assets = [...fonts, ...svgs, ...photos];
 for (const f of assets) fs.copyFileSync(path.join(src, f), path.join(webOut, f));
 fs.writeFileSync(path.join(webOut, 'app.js'), js);
 fs.writeFileSync(path.join(webOut, 'i18n.js'), i18n);

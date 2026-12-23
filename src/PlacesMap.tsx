@@ -15,6 +15,7 @@ export type MapRequest = {
   selected: string | null;
   center: Point;
   showMe: boolean;
+  arabic: boolean;
 };
 
 /** Zoomed out further than this (in degrees of latitude), names would cover each other, so pins show icon and price. */
@@ -83,11 +84,11 @@ export function PlacesMap({ request, onPick }: Props) {
                 {names || on || pin.label ? (
                   <View style={styles.text}>
                     {names || on ? (
-                      <Text numberOfLines={1} style={[styles.name, on && styles.textOn]}>
+                      <Text numberOfLines={1} style={[styles.name, last.arabic && styles.arabic, on && styles.textOn]}>
                         {pin.name}
                       </Text>
                     ) : null}
-                    {pin.label ? <Text style={[styles.price, on && styles.textOn]}>{pin.label}</Text> : null}
+                    {pin.label ? <Text style={[styles.price, last.arabic && styles.arabic, on && styles.textOn]}>{pin.label}</Text> : null}
                   </View>
                 ) : null}
               </View>
@@ -128,6 +129,7 @@ const styles = StyleSheet.create({
   text: { flexShrink: 1, marginRight: 7 },
   name: { fontSize: 12, fontWeight: '700', color: '#14161B' },
   price: { fontSize: 12, fontWeight: '600', color: '#5B5F6B' },
+  arabic: { fontFamily: 'Tajawal-Bold', fontWeight: 'normal' },
   textOn: { color: '#fff' },
   locate: {
     position: 'absolute',

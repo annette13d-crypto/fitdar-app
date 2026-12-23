@@ -3,7 +3,7 @@
     "name": "Fitdar",
     "slug": "fitdar",
     "scheme": "fitdar",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     "ios": {
       "bundleIdentifier": "com.fitdar.app",
       "appleTeamId": "XLYSZ463S7",
-      "buildNumber": "10",
+      "buildNumber": "11",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "icon": {
@@ -66,6 +66,20 @@
           "image": "./assets/splash.png",
           "imageWidth": 180,
           "backgroundColor": "#F5F4F0"
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Tajawal-Bold.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2B5CFF"
         }
       ]
     ]

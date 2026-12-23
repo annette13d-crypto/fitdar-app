@@ -38,6 +38,7 @@ import {
 } from './src/auth';
 import { loadListings, removeListing, saveListing, type Listing } from './src/listings';
 import * as location from './src/location';
+import * as notifications from './src/notifications';
 import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
 import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
@@ -82,8 +83,12 @@ type ScreenMessage =
   | { type: 'share'; message: string }
   | { type: 'open'; url: string }
   | { type: 'prefs:save'; prefs: Prefs }
-  | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
-  | { type: 'wearables:refresh' };
+  | { type: 'wearables:connect' | 'wearables:disconnect'; id: SourceId }
+  | { type: 'wearables:refresh' }
+  | { type: 'news:load' | 'news:on' | 'news:off'; lang: string }
+  | { type: 'news:later' }
+  | { type: 'news:seen'; at: string }
+  | { type: 'news:send'; title: notifications.Texts; body: notifications.Texts };
 
 /** Messages the screens receive in `window.fitdarNative`. */
 type NativeMessage =
@@ -100,7 +105,11 @@ type NativeMessage =
   | { type: 'location:state'; state: location.LocationState }
   | { type: 'map:pick'; id: string }
   | { type: 'wearables:state'; state: wearables.WearablesState }
-  | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
+  | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult | 'still_on' }
+  | { type: 'news:state'; state: notifications.NotificationsState }
+  | { type: 'news:result'; result: 'on' | 'off' | 'denied' | 'error' }
+  | { type: 'news:sent'; result: notifications.SendResult }
+  | { type: 'news:open' };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -174,17 +183,33 @@ export default function App() {
     return () => listener.remove();
   }, [followLink]);
 
-  // Someone may have just switched on Apple Health sharing in another app, and a new business may have joined.
+  const sendNews = useCallback(async () => {
+    send({ type: 'news:state', state: await notifications.readState() });
+  }, [send]);
+
+  // A new workout may have arrived, and a new business may have joined.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       sendWearables();
       if (!screensReady.current) return;
       sendPlaces();
+      sendNews();
       location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
     });
     return () => listener.remove();
-  }, [sendWearables, sendPlaces, sendLocation]);
+  }, [sendWearables, sendPlaces, sendNews, sendLocation]);
+
+  // Tapping a notification opens the list, once the screens exist.
+  const waitingNews = useRef(false);
+  useEffect(
+    () =>
+      notifications.onTap(() => {
+        if (screensReady.current) send({ type: 'news:open' });
+        else waitingNews.current = true;
+      }),
+    [send],
+  );
 
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {
@@ -199,6 +224,8 @@ export default function App() {
           screensReady.current = true;
           location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
           if (waitingLink.current) await followLink(waitingLink.current);
+          if (waitingNews.current) send({ type: 'news:open' });
+          waitingNews.current = false;
           break;
         case 'auth:login': {
           const result = await signIn(message.provider);
@@ -238,7 +265,9 @@ export default function App() {
         case 'account:delete': {
           const result = await requestDeletion();
           if (result.status === 'ok') {
-            await Promise.all([signOut(), wearables.disconnectAll()]);
+            // These two need the account, so before signing out.
+            await Promise.all([notifications.turnOff(), wearables.disconnect('garmin')]);
+            await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
             await sendWearables();
           }
           send({ type: 'account:result', action: message.type, result, user: null });
@@ -318,7 +347,8 @@ export default function App() {
           break;
         case 'auth:logout':
           // The next person on this phone must not see this person's workouts.
-          await Promise.all([signOut(), wearables.disconnectAll()]);
+          await notifications.turnOff();
+          await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
           await sendWearables();
           break;
         case 'wearables:connect': {
@@ -327,19 +357,44 @@ export default function App() {
           send({ type: 'wearables:result', id: message.id, result });
           break;
         }
-        case 'wearables:disconnect':
-          await wearables.disconnect(message.id);
+        case 'wearables:disconnect': {
+          const done = await wearables.disconnect(message.id);
           await sendWearables();
+          if (!done) send({ type: 'wearables:result', id: message.id, result: 'still_on' });
           break;
-        case 'wearables:open':
-          await wearables.openApp(message.id);
-          break;
+        }
         case 'wearables:refresh':
           await sendWearables();
           break;
+        case 'news:load':
+          await notifications.refresh(message.lang);
+          await sendNews();
+          break;
+        case 'news:on': {
+          const result = await notifications.turnOn(message.lang);
+          await sendNews();
+          send({ type: 'news:result', result });
+          break;
+        }
+        case 'news:off': {
+          const ok = await notifications.turnOff();
+          await sendNews();
+          send({ type: 'news:result', result: ok ? 'off' : 'error' });
+          break;
+        }
+        case 'news:later':
+          await notifications.markAsked();
+          break;
+        case 'news:seen':
+          await notifications.markSeen(message.at);
+          break;
+        case 'news:send':
+          send({ type: 'news:sent', result: await notifications.sendNews(message.title, message.body) });
+          await sendNews();
+          break;
       }
     },
-    [send, sendWearables, sendLocation, sendPlaces, sendListings, finishSignIn, finishAccount, followLink],
+    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, finishSignIn, finishAccount, followLink],
   );
 
   return (
