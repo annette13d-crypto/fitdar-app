@@ -600,12 +600,14 @@ V['t-joined']=()=>{const p=joinPlace(),online=p.kind=='online',g=p.groups&&p.gro
  ${online?`<button class="btn ghost" style="margin-top:8px" data-act="leave">ביטול הליווי</button>`:''}
 </div>${tTabs('t-home')}</div>`};
 
-const DAYS=[[1,21],[2,22],[3,23],[4,24],[5,25],[6,26],[0,27]];
+/* the week ahead, starting today */
+const DAYS=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+const longDay=d=>d.toLocaleDateString(LOCALE[S.ui],{weekday:'long',day:'numeric',month:'long'});
 const SLOTS=[['07:00','3 מקומות'],['08:15','מלא'],['09:30','5 מקומות'],['12:00','2 מקומות'],['18:00','4 מקומות'],['19:15','מקום אחרון']];
 V['t-book']=()=>{const base=80,first=16,pts=S.pts?12:0,tot=base-first-pts;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
  <div class="card row">${thumb(PLACES[0],52)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · 50 דק׳</span></span></div>
- <h3 class="st">מתי? <span class="small">דצמבר 2026</span></h3>
- <div class="days">${DAYS.map(([d,n],i)=>`<button class="day ${S.day==i?'on':''}" data-act="day:${i}"><small>${dayTag(d)}</small>${n}</button>`).join('')}</div>
+ <h3 class="st">מתי? <span class="small">${DAYS[S.day].toLocaleDateString(LOCALE[S.ui],{month:'long',year:'numeric'})}</span></h3>
+ <div class="days">${DAYS.map((d,i)=>`<button class="day ${S.day==i?'on':''}" data-act="day:${i}"><small>${dayTag(d.getDay())}</small>${d.getDate()}</button>`).join('')}</div>
  <h3 class="st">שעה</h3>
  <div class="slots">${SLOTS.map(([t,l],i)=>`<button class="slot ${S.slot==i?'on':''} ${l=='מלא'?'full':''}" ${l=='מלא'?'disabled':`data-act="slot:${i}"`}>${t}<small>${l}</small></button>`).join('')}</div>
  <h3 class="st">סיכום</h3>
@@ -621,7 +623,7 @@ V['t-book']=()=>{const base=80,first=16,pts=S.pts?12:0,tot=base-first-pts;return
 </div></div>`};
 
 V['t-ticket']=()=>`<div class="screen"><div class="body">${back('t-home','קוד כניסה')}
- <div style="text-align:center"><span class="tile t-l" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic('check')}</span><h2 class="t" style="margin-top:12px">ההזמנה אושרה</h2><p class="sub">${S.q?(()=>{const n=NOW.find(x=>x.p==S.q);return `היום ${n.start} · ${n.what} · ${PLACES.find(x=>x.id==S.q).name}`})():`${DAYS[S.day][0]==='ב'?'יום ב׳':'יום '+DAYS[S.day][0]+'׳'}, ${DAYS[S.day][1]} בדצמבר · ${SLOTS[S.slot][0]} · סטודיו גלים`}</p></div>
+ <div style="text-align:center"><span class="tile t-l" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic('check')}</span><h2 class="t" style="margin-top:12px">ההזמנה אושרה</h2><p class="sub">${S.q?(()=>{const n=NOW.find(x=>x.p==S.q);return `היום ${n.start} · ${n.what} · ${PLACES.find(x=>x.id==S.q).name}`})():`${longDay(DAYS[S.day])} · ${SLOTS[S.slot][0]} · סטודיו גלים`}</p></div>
  <div class="card" style="text-align:center;padding:22px">${qr()}<div class="code" style="margin-top:12px">FD-4827</div><p class="small" style="margin:6px 0 0">הראו את הקוד בכניסה. הסריקה מאשרת את ההנחה ומעדכנת לכם XP וקרדיט.</p></div>
  <div class="card row" style="margin-top:12px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><span class="col grow"><span class="b">שד׳ הנשיא 112, חיפה · קומה 2</span><span class="small">הכתובת והטלפון נפתחו אחרי ההזמנה · 04-000-0000</span></span></div>
  <div class="row" style="gap:10px;margin-top:10px"><button class="btn ghost">${ic('cal')}ליומן</button><button class="btn ghost">${ic('pin')}ניווט</button></div>
@@ -777,7 +779,7 @@ const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x
 const emptyCard=(a,b)=>`<div class="card"><div class="b">${a}</div><p class="small" style="margin:4px 0 0">${b}</p></div>`;
 V['p-home']=()=>{const top=`<div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><span class="pill bl" style="align-self:center">שותף</span><button class="ib" aria-label="התראות" data-act="notif">${ic('bell')}${unread()?'<span class="dot"></span>':''}</button></div></div>`;
  if(S.user)return `<div class="screen"><div class="body">${top}${partnerHome()}</div>${pTabs('p-home')}</div>${S.sheet}`;
- const D={m:[6840,14,52,0,'+18%'],l:[5790,11,44,0,'+9%'],q:[17920,37,139,0,'+24%']}[S.period];D[3]={m:1124,l:951,q:2946}[S.period];const bars=[3.1,3.9,4.4,5.2,5.8,6.8];return `<div class="screen"><div class="body">
+ const D={m:[6840,14,52,0,'+18%'],l:[5790,11,44,0,'+9%'],q:[17920,37,139,0,'+24%']}[S.period];D[3]={m:1163,l:984,q:3046}[S.period];const bars=[3.1,3.9,4.4,5.2,5.8,6.8];return `<div class="screen"><div class="body">
  ${top}
  <h2 class="t"><span>שלום,</span> <bdi>רונית</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${ver}</p>
  <div class="seg">${[['m','החודש'],['l','חודש שעבר'],['q','רבעון']].map(([k,l])=>`<button class="${S.period==k?'on':''}" data-act="period:${k}">${l}</button>`).join('')}</div>
