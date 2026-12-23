@@ -11,6 +11,13 @@ export function savePhotos(business: string, photos: string[], add: string[]): P
   });
 }
 
+export function saveLogo(business: string, photo: string): Promise<Outcome> {
+  return run(async () => {
+    const url = await uploadPartnerPhoto(await myId(), photo);
+    return supabase.rpc('set_business_logo', { p_id: business, p_url: url });
+  });
+}
+
 export function addCertificate(business: string, name: string, photo: string): Promise<Outcome> {
   return run(async () => {
     const url = await uploadPartnerPhoto(await myId(), photo);
@@ -52,7 +59,17 @@ export type Sale = {
 };
 
 export async function loadSales(): Promise<Sale[]> {
-  const { data, error } = await supabase.rpc('my_sales');
-  if (error) console.warn('Could not load the sales', error);
-  return (data as Sale[] | null) ?? [];
+  const sales: Sale[] = [];
+  const page = 1000; // the server returns no more at a time, and a year can hold more
+  for (;;) {
+    const { data, error } = await supabase
+      .rpc('my_sales')
+      .order('sold_on', { ascending: false })
+      .order('id')
+      .range(sales.length, sales.length + page - 1);
+    if (error) console.warn('Could not load the sales', error);
+    const rows = (data as Sale[] | null) ?? [];
+    sales.push(...rows);
+    if (rows.length < page) return sales;
+  }
 }

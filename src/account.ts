@@ -31,6 +31,7 @@ export type SavedBusiness = Business & {
   lat: number | null;
   lng: number | null;
   photos: string[];
+  logo: string | null;
   published: boolean;
   /** Sent to us and waiting for approval. */
   submitted_at: string | null;
@@ -42,7 +43,7 @@ export type SavedBusiness = Business & {
 };
 
 export const BUSINESS_COLUMNS =
-  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {
