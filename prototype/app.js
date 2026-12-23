@@ -164,7 +164,7 @@ const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
 /* the pages of the sign-up, see STEP */
-const JOIN={t:['name','email','phone','photo','sports','goals','where','langs','watch'],p:['name','email','phone','biz','cats','bwhere','blangs']};
+const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','biz','cats','bwhere','blangs']};
 const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
@@ -333,26 +333,27 @@ const STEP={
  photo:['מוסיפים תמונה',()=>'כך יזהו אתכם בכניסה. רק עסקים שהזמנתם אצלם יראו אותה.',faceField,()=>({photo:S.f.photo||S.user&&S.user.photo?'':'צריך להוסיף תמונה'})],
  sports:['מה בא לכם לעשות?',()=>'בחרו כמה שרוצים. נתאים לכם המלצות.',()=>sportChips()],
  goals:['מה המטרה שלכם?',()=>'אפשר לבחור עד 3.',()=>goalChips()],
- where:['איפה אתם גרים?',()=>'כותבים כתובת או משתפים מיקום, ונראה לכם מה קרוב.',()=>homeFields()+field('friend','קוד מחבר/ה (לא חובה)','autocapitalize="characters" autocomplete="off" maxlength="12"'),()=>S.share?{}:{city:badTown('city'),addr:need('addr')}],
+ where:['איפה אתם גרים?',()=>'כותבים כתובת או משתפים מיקום, ונראה לכם מה קרוב.',homeFields,()=>S.share?{}:{city:badTown('city'),addr:need('addr')}],
+ friend:['חבר/ה הזמינו אתכם?',()=>'יש לכם קוד? כתבו אותו, ושניכם תקבלו ₪20 אחרי האימון הראשון. אין קוד? פשוט ממשיכים.',()=>field('friend','קוד מחבר/ה (לא חובה)','autocapitalize="characters" autocomplete="off" maxlength="12"',1)],
  langs:['אילו שפות אתם מדברים?',()=>'סמנו את כל השפות שנוח לכם להתאמן בהן. נציע לכם מקומות שמדברים לפחות אחת מהן.',()=>langChips('lang',S.langs)],
  watch:['מתאמנים עם שעון?',()=>'חברו אותו ונספור כל אימון: גם הריצה של הבוקר נכנסת לרצף ול-XP.',()=>`${devList()}<p class="note" style="margin-top:12px">${ic('lock')} אנחנו רק קוראים נתונים ולא משתפים אותם עם עסקים בלי אישור שלכם.</p>`],
  biz:['איך קוראים לעסק?',()=>'אם אתם מאמנים לבד, כתבו את השם שלכם.',()=>bizTitle(),()=>({bname:need('bname')})],
  cats:['מה מאמנים אצלכם?',()=>'אפשר לבחור כמה.',()=>bizSports(),()=>({cats:S.biz.cats.length?'':'בחרו לפחות ענף אחד'})],
  bwhere:['איפה מתאמנים אצלכם?',()=>'כך מתאמנים ימצאו אתכם במפה.',()=>whereFields(),()=>({bcity:badTown('bcity'),baddr:need('baddr')})],
  blangs:['באילו שפות אתם נותנים שירות?',()=>'סמנו את כל השפות. נציע אתכם למתאמנים שמדברים לפחות אחת מהן.',()=>langChips('blang',S.blangs)]};
-V.join=()=>{const k=step(),[title,sub,body]=STEP[k],last=S.step==S.steps.length-1,first=k=='name'&&!S.user;return `<div class="screen"><div class="body">${back('welcome',S.role=='p'?'שותפים':'מתאמנים',langBtn())}
+V.join=()=>{const k=step(),[title,sub,body]=STEP[k],last=S.step==S.steps.length-1,first=k=='name'&&!S.user;return `<div class="screen"><div class="body ask">${back('welcome',S.role=='p'?'שותפים':'מתאמנים',langBtn())}
  <div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="${S.steps.length}" aria-valuenow="${S.step+1}">${S.steps.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>
- <h2 class="t">${title}</h2><p class="sub">${sub()}</p>${body()}
+ <div class="q"><h2 class="t">${title}</h2><p class="sub">${sub()}</p>${body()}
  <button class="btn" style="margin-top:14px" data-act="next" ${S.busy?'disabled':''}>${S.busy=='code'?'שולחים…':['details','biz','onb'].includes(S.busy)?'שומרים…':last?'סיימנו, יאללה':'המשך'}</button>
  ${first?`<p class="small" style="text-align:center;margin:18px 0 12px">או נרשמים מהר יותר עם</p>${social()}<p class="small" style="text-align:center;margin:0">כבר יש לכם חשבון? <button class="b" style="color:var(--blue);min-height:44px" data-go="${S.role}-auth">כניסה</button></p>`:''}
  ${first&&S.role=='p'?'<button class="small b" style="display:block;color:var(--blue);min-height:44px;margin:0 auto" data-act="fees">כמה זה עולה?</button>':''}
-</div></div>${S.sheet}`};
+</div></div></div>${S.sheet}`};
 /* the pages for this person, starting from the first one that is still open */
 function planJoin(){
  const u=S.user,r=S.role=S.side=S.role||'t';
  if(r=='p'&&(S.biz.id!==null||!S.bizNew)){editBiz(null);S.bizNew=true}
  if(u)for(const [k,v] of Object.entries({first:u.first,last:u.last,phone:u.phone.replace(/^\+972/,'0'),bphone:u.phone.replace(/^\+972/,'0'),email:u.email,city:(townOf(u.city)||{}).he,addr:u.address,bio:u.bio}))if(!S.f[k])S.f[k]=v||'';
- const known=u?{name:r=='t'&&complete(u),email:u.email,phone:u.phone,photo:u.photo,where:u.city&&u.address||u.shareLocation}:{};
+ const known=u?{name:r=='t'&&complete(u),friend:complete(u),email:u.email,phone:u.phone,photo:u.photo,where:u.city&&u.address||u.shareLocation}:{};
  S.steps=JOIN[r].filter(k=>!known[k]);
  S.step=u&&S.steps[0]=='name'&&val('first')&&val('last')&&S.ok[tick()]?1:0;
 }
@@ -360,7 +361,7 @@ function nextStep(){
  const k=step(),wrong=STEP[k][3];
  if(S.busy||wrong&&!check(wrong()))return;
  if(k=='email'&&!S.user)return sendCode();
- if(S.role=='p'?S.step==S.steps.length-1:k==S.steps.filter(x=>['name','email','phone','photo','where'].includes(x)).pop()){
+ if(S.role=='p'?S.step==S.steps.length-1:k==S.steps.filter(x=>['name','email','phone','photo','where','friend'].includes(x)).pop()){
   if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
   if(S.role=='p'&&!S.user.phone)S.f.phone=val('bphone');
   return postDetails()}
