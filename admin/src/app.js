@@ -207,7 +207,7 @@ const vRevs = () => { const l = S.reviews.filter(x => x.business_id === D.id); r
 const reviewer = x => { const p = [...S.people, ...S.team].find(p => p.id === x.user_id); return p ? nameOf(p) || p.email : 'חשבון שנמחק או שותף'; };
 function vBizForm() {
   const d = $('#dlg'), y = d.scrollTop, was = d.open;
-  ask(`<form data-form="biz"><h1>${D.id ? 'עריכת עסק' : 'הוספת עסק'}</h1>${vReview(S.biz.find(b => b.id === D.id))}
+  ask(`<form data-form="biz"><div class="row">${D.logo ? `<img class="cert" style="object-fit:contain" src="${esc(D.logo)}" alt="הלוגו של העסק">` : ''}<h1>${D.id ? 'עריכת עסק' : 'הוספת עסק'}</h1></div>${vReview(S.biz.find(b => b.id === D.id))}
     <div class="grid"><label>שם העסק<input name="name" required maxlength="120" value="${esc(D.name)}"></label><label>סוג עסק<select name="kind">${opts(KINDS, D.kind, D.kind ? undefined : 'בחירה')}</select></label>
       <label>עיר<input name="city" required maxlength="80" list="cities" value="${esc(D.city)}"><datalist id="cities">${TOWNS.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label><label>רחוב ומספר<input name="address" maxlength="160" value="${esc(D.address)}"></label></div>
     <label>על העסק<textarea name="bio" maxlength="1000">${esc(D.bio)}</textarea></label>
@@ -256,7 +256,7 @@ const upload = async blob => {
   must(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }));
   return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
 };
-const picsOf = b => [...(b?.photos || []), ...(b?.listings || []).map(l => l.photo), ...(b?.certificates || []).map(c => c.url)].filter(Boolean);
+const picsOf = b => [b?.logo, ...(b?.photos || []), ...(b?.listings || []).map(l => l.photo), ...(b?.certificates || []).map(c => c.url)].filter(Boolean);
 const must = r => { if (r.error) throw r.error; return r.data; };
 async function saveBiz() {
   pull();

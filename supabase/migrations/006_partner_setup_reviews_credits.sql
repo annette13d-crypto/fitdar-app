@@ -20,6 +20,7 @@ alter table public.businesses
   add column cats text[] not null default '{}' check (cardinality(cats) <= 15), -- every sport; the first is `cat`, which draws the icon
   add column submitted_at timestamptz,  -- sent to us and waiting; null while it is being filled in, and once it is public
   add column review_note text check (length(review_note) <= 500), -- what we asked to fix when we sent it back
+  add column logo text check (public.is_photo_url(logo)),
   add column rating numeric(2, 1),
   add column reviews_count int not null default 0;
 update public.businesses set cats = array[cat];
@@ -180,6 +181,12 @@ begin
   perform keep_complete(p_id, v_before);
 end $$;
 
+create or replace function public.set_business_logo(p_id uuid, p_url text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update businesses set logo = p_url, updated_by = auth.uid() where id = editable_business(p_id);
+end $$;
+
 create or replace function public.add_certificate(p_business uuid, p_name text, p_url text) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
@@ -329,7 +336,7 @@ returns table (id uuid, sold_on date, item text, kind text, customer text, amoun
 language sql stable security definer set search_path = public as $$
   select s.id, s.sold_on, s.item, s.kind, s.customer, s.amount_agorot, s.commission_agorot, s.vat_agorot, s.collected
   from sales s join businesses b on b.id = s.business_id
-  where b.owner_id = auth.uid() order by s.sold_on desc, s.created_at desc limit 500;
+  where b.owner_id = auth.uid() order by s.sold_on desc, s.created_at desc;
 $$;
 
 -- Deleting an account also takes the photos and certificates off the page. The app removes the files.
@@ -338,7 +345,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
   if exists (select 1 from profiles where id = auth.uid() and staff_role is not null) then raise exception 'staff_account'; end if;
-  update businesses set published = false, submitted_at = null, photos = '{}' where owner_id = auth.uid();
+  update businesses set published = false, submitted_at = null, photos = '{}', logo = null where owner_id = auth.uid();
   update listings set photo = null where business_id in (select id from businesses where owner_id = auth.uid());
   delete from certificates where business_id in (select id from businesses where owner_id = auth.uid());
   delete from payment_methods where user_id = auth.uid();
@@ -348,9 +355,9 @@ end $$;
 
 revoke execute on function public.business_defaults, public.listing_defaults, public.business_published, public.business_missing,
   public.editable_business, public.keep_complete, public.keep_one_listing, public.count_reviews, public.credit_purchase,
-  public.set_business_photos, public.add_certificate, public.remove_certificate, public.my_business_phone, public.submit_business,
+  public.set_business_photos, public.set_business_logo, public.add_certificate, public.remove_certificate, public.my_business_phone, public.submit_business,
   public.review_business, public.save_review, public.remove_review, public.load_reviews, public.my_sales
   from public, anon, authenticated;
-grant execute on function public.set_business_photos, public.add_certificate, public.remove_certificate, public.my_business_phone,
+grant execute on function public.set_business_photos, public.set_business_logo, public.add_certificate, public.remove_certificate, public.my_business_phone,
   public.submit_business, public.review_business, public.save_review, public.remove_review, public.load_reviews, public.my_sales
   to authenticated;
