@@ -289,8 +289,6 @@ img.tile{object-fit:cover}
 .starbtn svg{width:36px;height:36px;fill:#DAD8D0}.starbtn.on svg{fill:var(--blue)}
 
 /* money */
-.split{display:flex;height:22px;border-radius:99px;overflow:hidden;margin:12px 0 6px}
-.key{width:14px;height:14px;border-radius:5px;flex:none}
 
 .hero .pill svg.i{width:16px;height:16px}
 .sub.at{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -308,7 +306,7 @@ span.logo{background:var(--blue2);border:0}
 .logopick i{position:absolute;bottom:-2px;inset-inline-end:-4px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;border:2px solid #fff}
 .logopick svg.i{width:15px;height:15px}
 .logopick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.step{margin:12px 0;text-align:center;font-size:18px}.step .ib:disabled{opacity:.35}
 .flip{display:grid;transform:scaleX(-1)}
 .turn{display:grid;transition:transform .2s}.turn.up{transform:rotate(180deg)}
 .logo svg.i{width:42%;height:42%}
+.dates{gap:10px}.dates .field{min-width:0}.dates input{width:100%;min-width:0;-webkit-appearance:none;appearance:none;display:flex;align-items:center}

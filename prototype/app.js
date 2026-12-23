@@ -154,7 +154,7 @@ const SCREENS=[
  ['t-auth','הרשמה וכניסה','מתאמנים'],['t-details','הפרטים שלי','מתאמנים'],['t-onb','התאמה אישית','מתאמנים'],['t-devices','חיבור שעון ואפליקציות','מתאמנים'],
  ['t-home','בית','מתאמנים'],['t-search','חיפוש: רשימה','מתאמנים'],['t-map','חיפוש: מפה','מתאמנים'],['t-now','פנוי עכשיו','מתאמנים'],['t-place','עמוד מקום','מתאמנים'],
  ['t-book','הזמנת אימון','מתאמנים'],['t-ticket','קוד כניסה','מתאמנים'],['t-join','הרשמה לקורס או לליווי','מתאמנים'],['t-joined','נרשמתם','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-badges','לוח התגים','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-pay','תשלומים וחשבוניות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],['t-saved','מקומות שמורים','מתאמנים'],['t-bookings','ההזמנות שלי','מתאמנים'],
- ['p-auth','הרשמה וכניסה','שותפים'],['p-home','לוח בקרה','שותפים'],['p-customers','לקוחות','שותפים'],['p-scan','סריקת קוד כניסה','שותפים'],['p-listing','העסק שלי','שותפים'],['p-info','פרטי העסק','שותפים'],['p-where','כתובת ומיקום','שותפים'],['p-hours','שעות פעילות','שותפים'],['p-bio','על העסק','שותפים'],['p-photos','תמונות','שותפים'],['p-services','אימונים ומחירים','שותפים'],['p-certs','תעודות','שותפים'],['p-preview','תצוגה מקדימה','שותפים'],['p-profile','פרופיל','שותפים'],['p-money','עמלות ותשלומים','שותפים'],['s-list','ניהול עסקים','שותפים'],['s-edit','בדיקת עסק','שותפים']
+ ['p-auth','הרשמה וכניסה','שותפים'],['p-home','לוח בקרה','שותפים'],['p-customers','לקוחות','שותפים'],['p-scan','סריקת קוד כניסה','שותפים'],['p-listing','העסק שלי','שותפים'],['p-info','פרטי העסק','שותפים'],['p-langs','שפות השירות','שותפים'],['p-where','כתובת ומיקום','שותפים'],['p-hours','שעות פעילות','שותפים'],['p-bio','על העסק','שותפים'],['p-photos','תמונות','שותפים'],['p-services','אימונים ומחירים','שותפים'],['p-certs','תעודות','שותפים'],['p-preview','תצוגה מקדימה','שותפים'],['p-profile','פרופיל','שותפים'],['p-money','עמלות ותשלומים','שותפים'],['s-list','ניהול עסקים','שותפים'],['s-edit','בדיקת עסק','שותפים']
 ];
 /* Languages. One list for everything: the app itself, what trainees speak, what businesses serve in. */
 const LANGS=[['he','עברית'],['ar','العربية'],['ru','Русский'],['en','English']];
@@ -163,7 +163,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'in',side:'',share:false,typed:{},joining:false,credits:null,sales:null,reviews:null,mper:'month',mat:new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'in',side:'',share:false,typed:{},joining:false,credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
 /* the signed-in person (AppUser in src/account.ts); without an account they are a guest */
@@ -179,7 +179,7 @@ const traineeStart=()=>!S.user?'t-home':!complete(S.user)?'t-details':!S.user.on
 /* shared pieces */
 const back=(to,title,end='')=>`<div class="top"><button class="ib" data-act="back:${to}" aria-label="חזרה">${ic('back')}</button><div class="b" style="font-size:17px">${title}</div>${end||'<span style="width:44px"></span>'}</div>`;
 const tTabs=on=>`<nav class="tabs" aria-label="ניווט">${[['t-home','home','בית'],['t-search','search','חיפוש'],['t-activity','pulse','פעילות'],['t-wallet','wallet','ארנק'],['t-profile','user','פרופיל']].map(([s,i,l])=>`<button data-go="${s}" class="${on==s?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
-const pTabs=on=>`<nav class="tabs" aria-label="ניווט">${[['p-home','chart','לוח בקרה'],['p-customers','users','לקוחות'],['p-scan','qr','סריקה',1],['p-profile','user','פרופיל'],['p-money','coin','כספים']].map(([s,i,l,f])=>f?`<button data-go="${s}" aria-label="${l}"><span class="fab">${ic(i)}</span>${l}</button>`:`<button data-go="${s}" class="${on==s?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
+const pTabs=on=>`<nav class="tabs" aria-label="ניווט">${[['p-home','chart','לוח בקרה'],['p-customers','users','לקוחות'],['p-scan','qr','סריקה',1],['p-money','coin','כספים'],['p-profile','user','פרופיל']].map(([s,i,l,f])=>f?`<button data-go="${s}" aria-label="${l}"><span class="fab">${ic(i)}</span>${l}</button>`:`<button data-go="${s}" class="${on==s?'on':''}">${ic(i)}${l}</button>`).join('')}</nav>`;
 const sw=(on,act)=>`<button class="switch ${on?'on':''}" data-act="${act}" role="switch" aria-checked="${!!on}" aria-label="הפעלה"></button>`;
 const thumb=(p,sz=64)=>p.img?`<img class="tile" src="${esc(p.img)}" alt="" style="width:${sz}px;height:${sz}px">`:p.ini?`<span class="tile ${p.cls}" style="width:${sz}px;height:${sz}px;border-radius:50%;font-weight:900;font-size:${sz/2.8}px">${p.ini}</span>`:`<span class="tile ${p.cls}" style="width:${sz}px;height:${sz}px">${sportIc(p.sport)}</span>`;
 const rating=p=>!p.rate?'<span class="pill g">חדש</span>':`<span class="star">${starSvg}${p.rate.toFixed(1)}</span>`;
@@ -645,7 +645,7 @@ const invSheet=i=>sheet('חשבונית',`<div class="list">${invLines(i).map(([
 const goalNames=()=>S.goals.map(g=>GOALS[g]).filter(Boolean);
 const sportNames=()=>S.sports.map(k=>SPORTS[k]&&SPORTS[k].name).filter(Boolean);
 const spans=l=>l.map(x=>`<span>${x}</span>`).join(' · ');
-V['t-profile']=()=>{const n=onCount(),u=S.user,rows=[['watch','שעון ואפליקציות',`${n} מחוברים`,'t-devices'],['card','תשלומים וחשבוניות','','t-pay'],['heart','מקומות שמורים',String(savedPlaces().length),'t-saved'],['cal','ההזמנות שלי','','t-bookings'],['pulse','הספורט שלי',spans(sportNames().slice(0,2)),'','sports'],['trophy','המטרות שלי',spans(goalNames().slice(0,2)),'','goals'],['pin','מיקום ומרחק',`עד ${S.km} ק״מ`,'','area'],['bell','התראות',S.news.on?'פועלות':'','','notif'],['globe','השפות שלי',`<bdi>${langNames(S.langs)}</bdi>`,'','langs'],['gear','שפת האפליקציה',langNames([S.ui]),'','uis'],['lock','פרטיות ונתונים','','','legal:privacy'],['list','תנאי השימוש','','','legal:terms']];
+V['t-profile']=()=>{const n=onCount(),u=S.user,rows=[['watch','שעון ואפליקציות',`${n} מחוברים`,'t-devices'],['card','תשלומים וחשבוניות','','t-pay'],['heart','מקומות שמורים',String(savedPlaces().length),'t-saved'],['cal','ההזמנות שלי','','t-bookings'],['pulse','הספורט שלי',spans(sportNames().slice(0,2)),'','sports'],['trophy','המטרות שלי',spans(goalNames().slice(0,2)),'','goals'],['pin','מיקום ומרחק',`עד ${S.km} ק״מ`,'','area'],['bell','התראות',S.news.on?'פועלות':'','','notif'],['globe','השפות שלי',`<bdi>${langNames(S.langs)}</bdi>`,'','langs'],['globe','שפת האפליקציה',langNames([S.ui]),'','uis'],['lock','פרטיות ונתונים','','','legal:privacy'],['list','תנאי השימוש','','','legal:terms'],['msg','יצירת קשר עם Fitdar','','','contact']];
  return `<div class="screen"><div class="body">
  <div class="row" style="margin:6px 0 18px">${u?`<label class="facebtn">${S.busy=='photo'?'<span class="av" style="width:72px;height:72px;font-size:13px">רגע…</span>':myFace(72)}<i>${ic('cam')}</i><input type="file" accept="image/*" data-photo="now" aria-label="החלפת תמונה"></label>`:myFace(72)}<button class="col grow" data-go="${u?'t-details':'t-auth'}" style="text-align:start"><span class="b" style="font-size:22px">${myName()}</span><span class="small">${u?spans([townName(S.city),...sportNames().slice(0,3)].filter(Boolean)):'נרשמים כדי לשמור פרופיל'}</span></button><button class="ib" data-go="${u?'t-details':'t-auth'}" aria-label="עריכה">${ic('edit')}</button></div>
  ${S.bio?`<p style="margin:-6px 0 16px;white-space:pre-line">${esc(S.bio)}</p>`:''}
@@ -774,6 +774,8 @@ V['p-listing']=()=>`<div class="screen"><div class="body">${back('p-profile','ה
 </div></div>${S.sheet}`;
 const saveBtn=()=>`<button class="btn" style="margin-top:14px" data-act="bizok" ${S.busy?'disabled':''}>${S.busy=='biz'?'שומרים…':'שמירה'}</button>`;
 const section=(title,sub,body)=>`<div class="screen"><div class="body">${back('p-listing',title)}<p class="sub">${sub}</p>${body}</div></div>${S.sheet}`;
+/* the same choice as in the business details, one tap from the profile */
+V['p-langs']=()=>`<div class="screen"><div class="body">${back('p-profile','שפות השירות')}<div style="height:14px"></div>${langFields()}${saveBtn()}</div></div>${S.sheet}`;
 V['p-info']=()=>section('פרטי העסק','מה שמתאמנים רואים ראשון.',nameFields()+langFields()+saveBtn());
 V['p-where']=()=>section('כתובת ומיקום','הכתובת חובה, ומופיעה בעמוד ובמפה.',whereFields()+saveBtn());
 V['p-hours']=()=>section('שעות פעילות','מתי אפשר לבוא להתאמן.',hoursFields()+saveBtn());
@@ -798,9 +800,10 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
  <div class="top"><h2 class="t" style="margin:0">פרופיל</h2></div>
  ${b?`<div class="card bizhead"><label class="logopick ${S.busy=='logo'?'off':''}">${bizLogo(b,84)}<i>${ic('cam')}</i><input type="file" accept="image/*" data-pic="logo" aria-label="${b.logo?'החלפת הלוגו':'הוספת לוגו'}" ${S.busy?'disabled':''}></label>
  <bdi class="b" style="font-size:22px">${esc(b.name)}</bdi><span class="small">${spans([sportsText(b),townName(b.city)])}</span>${S.user?statePill(b):''}${b.logo?'':'<span class="small b" style="color:var(--blue)">לחצו על העיגול כדי להוסיף לוגו</span>'}</div>
- <button class="card row" data-go="p-listing" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('store')}</span><span class="col grow"><span class="b" style="font-size:18px">העסק שלי</span><span class="small">שעות, שפות, על העסק, תמונות ומחירים</span></span>${S.user&&S.services&&ok<all.length?`<span class="pill bl">${ok}/${all.length}</span>`:''}${ic('chev')}</button>`:''}
- ${[['החשבון שלי',[['user','פרטי בעל/ת העסק','pdetails'],['bell','התראות','notif',S.news.on?'פועלות':''],['globe','שפת האפליקציה','uis',langNames([S.ui])],['heart','עוברים לחשבון מתאמן','role:t'],...(S.user&&S.user.staff?[['users','ניהול עסקים','s-list']]:[])]],
- ['פרטיות ותנאים',[['lock','מדיניות הפרטיות','legal:privacy'],['list','תנאי השותפים','legal:partner-terms'],['msg','כתבו לנו','contact']]]].map(([t,rows])=>`<h3 class="st">${t}</h3><div class="card list" style="padding:4px 16px">${rows.map(setRow).join('')}</div>`).join('')}
+ <button class="card row" data-go="p-listing" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('store')}</span><span class="col grow"><span class="b" style="font-size:18px">העסק שלי</span><span class="small">שעות, על העסק, תמונות ומחירים</span></span>${S.user&&S.services&&ok<all.length?`<span class="pill bl">${ok}/${all.length}</span>`:''}${ic('chev')}</button>
+ <button class="card row" data-go="p-langs" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('globe')}</span><span class="col grow"><span class="b" style="font-size:18px">השפות שבהן אתם נותנים שירות</span><span class="small"><bdi>${langNames(b.langs)||'עוד לא בחרתם'}</bdi></span></span>${ic('chev')}</button>`:''}
+ ${[['החשבון שלי',[['user','פרטי בעל/ת העסק','pdetails'],['bell','התראות','notif',S.news.on?'פועלות':''],['globe','שפת האפליקציה','uis',langNames([S.ui])],...(S.user&&S.user.staff?[['users','ניהול עסקים','s-list']]:[])]],
+ ['פרטיות ותנאים',[['lock','מדיניות הפרטיות','legal:privacy'],['list','תנאי השותפים','legal:partner-terms']]],['עזרה',[['msg','יצירת קשר עם Fitdar','contact']]]].map(([t,rows])=>`<h3 class="st">${t}</h3><div class="card list" style="padding:4px 16px">${rows.map(setRow).join('')}</div>`).join('')}
  ${S.user?`<p class="note" style="margin:16px 0 8px;text-align:center"><span>מחוברים בתור</span> <bdi>${esc(S.user.email||S.user.phone)}</bdi></p>
  <button class="btn ghost" data-act="logout">${ic('out')}יציאה</button>
  <button class="small b" style="display:block;margin:10px auto 0;color:#B3261E;min-height:44px" data-act="del:p">מחיקת חשבון השותף</button>`:'<button class="btn" style="margin-top:18px" data-go="p-auth">הרשמה או כניסה</button>'}
@@ -828,43 +831,58 @@ V['s-edit']=()=>{const b=(S.places||[]).find(x=>x.id==S.biz.id);return `<div cla
 </div></div>${S.sheet}`};
 
 
-/* where every ₪100 goes, drawn to scale */
-const splitBar=()=>{const c=fee(100),v=vat(c);return `<div class="b">מתוך כל ₪100 שנמכרים</div>
- <div class="split" dir="ltr"><i style="width:${100-c-v}%;background:var(--lime)"></i><i style="width:${c}%;background:var(--blue)"></i><i style="width:${v}%;background:#B9C8FF"></i></div>
- <div class="list">${[['--lime','נשאר אצלכם',100-c-v],['--blue',`עמלת Fitdar, ${RATE.session}%`,c],['',`מע״מ על העמלה, ${VAT}%`,v]].map(([k,a,n])=>`<div class="it" style="padding:9px 0"><span class="key" style="background:${k?`var(${k})`:'#B9C8FF'}"></span><span class="grow">${a}</span><span class="b">${paid(Math.round(n*100))}</span></div>`).join('')}</div>`};
+/* what comes off a sale of ₪100 */
+const splitBar=()=>{const c=fee(100);return `<div class="b">מה יורד ממכירה של ₪100?</div>
+ <div class="list">${[[`עמלת Fitdar, ${RATE.session}%`,c],[`מע״מ על העמלה, ${VAT}%`,vat(c)]].map(([a,n])=>`<div class="it" style="padding:9px 0"><span class="grow">${a}</span><span class="b">${paid(Math.round(n*100))}</span></div>`).join('')}</div>`};
 /* closed until tapped, always last on the page */
 const howBox=()=>`<div class="card how"><button class="row" data-act="how" aria-expanded="${S.how}" style="width:100%;text-align:start;min-height:44px">${ic('alert')}<span class="grow b">איך זה עובד</span><span class="turn ${S.how?'up':''}">${ic('down')}</span></button>
  ${S.how?`<div style="margin-top:12px">${splitBar()}<p class="small" style="margin:12px 0 4px">אין דמי הצטרפות ואין מנוי. העמלה היא רק על מה שנמכר דרך Fitdar.</p>${rateList()}<p class="note" style="margin:8px 0 0">לפני עמלת הסליקה של Grow.</p>${talk()}</div>`:''}</div>`;
 /* the look-around version: the same page with made-up purchases of the last months */
 const SAMPLE_SALES=(()=>{const L=[['נועה לוי','session',8000],['דניאל מור','session',8000],['יעל ברק','pass',69000],['רועי גבאי','membership',89000],['לינה סעד','course',96000]],now=new Date(),out=[];
  for(let i=0;i<70;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i*3),[customer,kind,n]=L[(i*3+(i>>2))%5],c=Math.round(fee(n/100,kind)*100);out.push({id:'x'+i,sold_on:ymd(d),item:null,kind,customer,sample:true,amount_agorot:n,commission_agorot:c,vat_agorot:Math.round(c*VAT/100)})}return out})();
-/* the chosen month or year, or everything */
-const inPeriod=x=>S.mper=='all'||x.sold_on.startsWith(S.mper=='year'?S.mat.slice(0,4):S.mat);
-const periodName=()=>S.mper=='year'?S.mat.slice(0,4):monthName(S.mat);
-const kept=x=>x.amount_agorot-x.commission_agorot-x.vat_agorot;
-const saleRow=x=>`<div class="it"><span class="col grow"><span class="b">${x.customer?x.sample?x.customer:`<bdi>${esc(x.customer)}</bdi>`:'לקוח/ה מ-Fitdar'}</span><span class="small">${spans([x.item?`<bdi>${esc(x.item)}</bdi>`:KINDS[x.kind],longDate(x.sold_on)])}</span></span><span class="col" style="align-items:flex-end;flex:none"><span class="b">${paid(x.amount_agorot)}</span><span class="small"><span>אצלכם</span> ${paid(kept(x))}</span></span></div>`;
-V['p-money']=()=>{const loading=S.user&&S.sales===null,all=S.user?S.sales||[]:SAMPLE_SALES,L=all.filter(inPeriod),sold=saleSum(L,'amount_agorot'),com=saleSum(L,'commission_agorot')+saleSum(L,'vat_agorot'),now=ymd(new Date()).slice(0,7),last=S.mper=='year'?S.mat.slice(0,4)>=now.slice(0,4):S.mat>=now;
- const months=S.mper=='month'?[]:[...new Set(L.map(x=>x.sold_on.slice(0,7)))].sort().reverse(),tall=Math.max(1,...months.map(m=>saleSum(L.filter(x=>x.sold_on.startsWith(m)),'amount_agorot')));
+/* The period on screen, as its first and last day. S.mper: a number of days, ytd, q<year>-<quarter> or custom. */
+const daysAgo=n=>{const d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n))};
+const period=()=>{const k=S.mper,now=new Date(),today=ymd(now);
+ if(k=='custom')return S.mrange;
+ if(k=='ytd')return [`${now.getFullYear()}-01-01`,today];
+ if(k[0]=='q'){const [y,q]=k.slice(1).split('-').map(Number),end=ymd(new Date(y,q*3,0));return [ymd(new Date(y,q*3-3,1)),end>today?today:end]}
+ return [daysAgo(k-1),today]};
+/* this quarter and the three before it */
+const quarters=()=>[0,1,2,3].map(i=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth()-i*3,1);return `q${m.getFullYear()}-${Math.floor(m.getMonth()/3)+1}`});
+const PERIODS=[['1','היום'],['30','30 הימים האחרונים'],['60','60 הימים האחרונים'],['90','90 הימים האחרונים'],['ytd','מתחילת השנה']];
+const periodName=k=>k=='custom'?'תאריכים לבחירה':k[0]=='q'?`רבעון ${k.slice(-1)}, ${k.slice(1,5)}`:PERIODS.find(([id])=>id==k)[1];
+const periodDates=()=>{const [a,b]=period();return a==b?longDate(a):`${longDate(a)} – ${longDate(b)}`};
+const periodSheet=()=>{const [a,b]=period(),pick=(k,l)=>`<button class="chip ${S.mper==k?'on':''}" data-act="mper:${k}" aria-pressed="${S.mper==k}">${l}</button>`,day=(id,l,v)=>`<div class="field grow" style="margin:0"><label for="${id}">${l}</label><input id="${id}" type="date" value="${v}" max="${ymd(new Date())}"></div>`;
+ return sheet('איזו תקופה להציג?',`<div class="chips wrap" style="margin-top:12px">${PERIODS.map(([k,l])=>pick(k,l)).join('')}</div>
+ <h3 class="st">לפי רבעון</h3><div class="chips wrap">${quarters().map(k=>pick(k,periodName(k))).join('')}</div>
+ <h3 class="st">תאריכים לבחירה</h3><div class="row dates">${day('mfrom','מתאריך',a)}${day('mto','עד תאריך',b)}</div>
+ <button class="btn" style="margin-top:14px" data-act="mdates">הצגת התאריכים האלה</button>`)};
+const saleRow=x=>`<div class="it"><span class="col grow"><span class="b">${x.customer?x.sample?x.customer:`<bdi>${esc(x.customer)}</bdi>`:'לקוח/ה מ-Fitdar'}</span><span class="small">${spans([x.item?`<bdi>${esc(x.item)}</bdi>`:KINDS[x.kind],longDate(x.sold_on)])}</span></span><span class="b">${paid(x.amount_agorot)}</span></div>`;
+V['p-money']=()=>{const loading=S.user&&S.sales===null,all=S.user?S.sales||[]:SAMPLE_SALES,[from,to]=period(),L=all.filter(x=>x.sold_on>=from&&x.sold_on<=to),com=saleSum(L,'commission_agorot')+saleSum(L,'vat_agorot');
+ const inMonth=m=>saleSum(L.filter(x=>x.sold_on.startsWith(m)),'amount_agorot'),months=[...new Set(L.map(x=>x.sold_on.slice(0,7)))].sort().reverse(),tall=Math.max(1,...months.map(inMonth));
  return `<div class="screen"><div class="body"><div class="top"><h2 class="t" style="margin:0">הכסף שלי</h2></div>
- <div class="seg" role="group" aria-label="תקופה">${[['month','לפי חודש'],['year','לפי שנה'],['all','הכול']].map(([k,l])=>`<button class="${S.mper==k?'on':''}" data-act="mper:${k}" aria-pressed="${S.mper==k}">${l}</button>`).join('')}</div>
- ${S.mper=='all'?'<div style="height:12px"></div>':`<div class="row step"><button class="ib" data-act="mstep:-1" aria-label="התקופה הקודמת"><span class="flip">${ic('chev')}</span></button><b class="grow" aria-live="polite">${periodName()}</b><button class="ib" data-act="mstep:1" aria-label="התקופה הבאה" ${last?'disabled':''}>${ic('chev')}</button></div>`}
- <div class="wallet"><span style="font-size:14px;color:#DCE4FF">נשאר אצלכם</span><div class="big" style="margin-top:4px">${paid(sold-com)}</div>
- <div class="row" style="margin-top:14px;gap:20px;color:#DCE4FF;font-size:14px"><span class="col"><span>נמכר</span><b style="color:#fff;font-size:18px">${paid(sold)}</b></span><span class="col"><span>עמלה ומע״מ</span><b style="color:#fff;font-size:18px">${paid(com)}</b></span><span class="col"><span>רכישות</span><b style="color:#fff;font-size:18px">${L.length}</b></span></div></div>
- ${months.length?`<h3 class="st">חודש אחרי חודש</h3><div class="card list">${months.map(m=>{const M=L.filter(x=>x.sold_on.startsWith(m)),n=saleSum(M,'amount_agorot');return `<button class="it" data-act="mopen:${m}" style="width:100%;text-align:start"><span class="col grow" style="gap:6px"><span class="b">${monthName(m)}</span><span class="bar"><i style="width:${n/tall*100}%"></i></span></span><span class="col" style="align-items:flex-end;flex:none"><span class="b">${paid(n)}</span><span class="small"><span>אצלכם</span> ${paid(M.reduce((s,x)=>s+kept(x),0))}</span></span>${ic('chev')}</button>`}).join('')}</div>`:''}
- <h3 class="st">מי שילם, על מה ומתי</h3>${loading?'<p class="sub">טוענים…</p>':L.length?`<div class="card list">${L.slice(0,S.mmax).map(saleRow).join('')}</div>${L.length>S.mmax?'<button class="btn ghost" style="margin-top:10px" data-act="mmore">להציג עוד</button>':''}`:all.length?emptyCard('אין רכישות בתקופה הזאת','בחרו חודש או שנה אחרים.'):emptyCard('עוד אין רכישות','כל מכירה דרך Fitdar תופיע כאן, עם מה שנשאר אצלכם ממנה.')}
+ <button class="card row" data-act="mfilter" aria-haspopup="dialog" style="width:100%;text-align:start;margin-bottom:12px">${ic('filter')}<span class="col grow"><span class="b">${periodName(S.mper)}</span><span class="small">${periodDates()}</span></span>${ic('down')}</button>
+ <div class="wallet"><span style="font-size:14px;color:#DCE4FF">נכנס דרך Fitdar</span><div class="big" style="margin-top:4px">${paid(saleSum(L,'amount_agorot'))}</div>
+ <div class="row" style="margin-top:14px;gap:20px;color:#DCE4FF;font-size:14px"><span class="col"><span>רכישות</span><b style="color:#fff;font-size:18px">${L.length}</b></span><span class="col"><span>עמלה ומע״מ</span><b style="color:#fff;font-size:18px">${paid(com)}</b></span></div></div>
+ ${months.length>1?`<h3 class="st">חודש אחרי חודש</h3><div class="card list">${months.map(m=>`<div class="it"><span class="col grow" style="gap:6px"><span class="b">${monthName(m)}</span><span class="bar"><i style="width:${inMonth(m)/tall*100}%"></i></span></span><span class="b">${paid(inMonth(m))}</span></div>`).join('')}</div>`:''}
+ <h3 class="st">מי שילם, על מה ומתי</h3>${loading?'<p class="sub">טוענים…</p>':L.length?`<div class="card list">${L.slice(0,S.mmax).map(saleRow).join('')}</div>${L.length>S.mmax?'<button class="btn ghost" style="margin-top:10px" data-act="mmore">להציג עוד</button>':''}`:all.length?emptyCard('אין רכישות בתקופה הזאת','אפשר לבחור תקופה אחרת בכפתור הסינון.'):emptyCard('עוד אין רכישות','כל מכירה דרך Fitdar תופיע כאן: מי קנה, מה ומתי.')}
  ${S.user?`<h3 class="st">חשבוניות</h3>${emptyCard('עוד אין חשבוניות','חשבוניות על העמלה יופיעו כאן כל חודש.')}`:''}
  <div style="height:14px"></div>${howBox()}
 </div>${pTabs('p-money')}</div>${S.sheet}`};
 
 /* ---------- sheets ---------- */
 const example=(n,kind)=>{const c=fee(n,kind),v=vat(c);return [['המחיר ללקוח',n],[`עמלת Fitdar ${RATE[kind]}%`,-c],[`מע״מ ${VAT}% על העמלה`,-v],['אתם מקבלים',n-c-v]].map(([a,b],i)=>`<div class="it ${i==3?'tot':''}"><span>${a}</span><span dir="ltr">${b<0?'−':''}${paid(Math.round(Math.abs(b)*100))}</span></div>`).join('')};
-const talk=()=>`<p class="note" style="margin:10px 0 0"><span>קורס שעולה יותר מ-${nis(TALK)} לחודש? דברו איתנו ונקבע יחד אחוז שמתאים לשני הצדדים.</span> <button class="b" style="color:var(--blue);min-height:44px" data-act="contact">כתבו לנו</button></p>`;
+const talk=()=>`<p class="note" style="margin:10px 0 0"><span>קורס שעולה יותר מ-${nis(TALK)} לחודש? דברו איתנו ונקבע יחד אחוז שמתאים לשני הצדדים.</span> <button class="b" style="color:var(--blue);min-height:44px" data-act="mailus">כתבו לנו</button></p>`;
 const rateList=()=>`<div class="list">${[['אימון, כרטיסייה או מנוי',RATE.session],['קורס',RATE.course],['ליווי אונליין חודשי',RATE.online]].map(([a,b])=>`<div class="it"><span class="grow">${a}</span><span class="b">${b}%</span></div>`).join('')}</div>`;
 const feeInfo=()=>`<p class="small" style="margin:0 0 6px">אין דמי הצטרפות ואין מנוי. העמלה היא רק על מה שנמכר דרך Fitdar.</p>
  ${rateList()}
  <p class="small" style="margin:8px 0">המע״מ הוא על העמלה בלבד, לא על כל המחיר. דוגמה לאימון ב-₪100:</p><div class="sum">${example(100,'session')}</div>
  <p class="note" style="margin:8px 0 0">לפני עמלת הסליקה של Grow.</p>${talk()}`;
 const feeSheet=()=>sheet('כמה זה עולה?',feeInfo()+'<button class="btn" style="margin-top:14px" data-act="close">הבנתי</button>');
+/* the address is written out too, for a phone without a mail app */
+const MAIL='info@annettedemirjian.com';
+const contactSheet=()=>sheet('יצירת קשר עם Fitdar',`<p style="margin:4px 0 14px">יש לכם שאלה, משהו לא עובד או רעיון לשיפור? כתבו לנו ונחזור אליכם.</p>
+ <button class="btn" data-act="mailus">${ic('msg')}כתיבת מייל</button><p class="small" style="margin:12px 0 0;text-align:center"><bdi dir="ltr" style="user-select:text;-webkit-user-select:text">${MAIL}</bdi></p>`);
 /* what a partner sells. Signed in: src/listings.ts. Otherwise this sample. */
 const SAMPLE_SERVICES=[{id:'1',minutes:50,times:[{day:0,at:'18:00'},{day:2,at:'18:00'}],kind:'session',name:'פילאטיס מכשירים',price_agorot:8000,group_size:8},{id:'2',kind:'pass',name:'כרטיסייה 10 כניסות',price_agorot:69000,sessions:10},{id:'3',kind:'course',name:'קורס פילאטיס למתחילים',price_agorot:96000,sessions:12,months:3,group_size:8,trial_agorot:6000}];
 const MODES={place:'פנים אל פנים',online:'אונליין',both:'פנים אל פנים או אונליין'};
@@ -1047,7 +1065,7 @@ function enter(s){
  if(s=='t-pay'){if(S.user){S.pay=undefined;native({type:'pay:load'})}else S.pay??=structuredClone(SAMPLE_PAY)}
  if(s=='t-wallet'&&S.user)native({type:'credits:load'});
  if(s=='t-place'){const p=placeOf(S.place);if(p&&p.live)loadReviews(p.biz)}
- if(['p-info','p-where','p-hours','p-bio','p-certs'].includes(s)||s=='p-auth'&&S.user)editBiz(myBiz());
+ if(['p-info','p-langs','p-where','p-hours','p-bio','p-certs'].includes(s)||s=='p-auth'&&S.user)editBiz(myBiz());
  if(PARTNER_DATA.includes(s)&&myBiz()){S.biz.id=myBiz().id;loadServices()}
  if(['p-home','p-money'].includes(s)&&S.user)native({type:'sales:load'});
  if(s=='p-preview'&&myBiz().published)loadReviews(myBiz());
@@ -1165,7 +1183,8 @@ document.addEventListener('click',e=>{
  else if(k=='joinok'){if(check({join:S.ok.join?'':'צריך לאשר כדי להמשיך'})){S.ok.join=false;S.scr='t-home';hist.length=0;go('t-joined')}return}
  else if(k=='leave'){go('t-home');return toast('הליווי בוטל. לא יהיו חיובים נוספים')}
  else if(k=='fees')S.sheet=feeSheet();
- else if(k=='contact')return openPage('mailto:info@annettedemirjian.com?subject=Fitdar');
+ else if(k=='contact')S.sheet=contactSheet();
+ else if(k=='mailus')return openPage(`mailto:${MAIL}?subject=Fitdar`);
  else if(k=='svc')openService(v);
  else if(k=='svcload')loadServices();
  else if(k=='smode'){S.smode=v;S.sheet=svcSheet()}
@@ -1209,10 +1228,10 @@ document.addEventListener('click',e=>{
  else if(k=='pass')S.pass=+v;
  else if(k=='period')S.period=v;
  else if(k=='how')S.how=!S.how;
- else if(k=='mper'){S.mper=v;S.mmax=30}
+ else if(k=='mfilter')S.sheet=periodSheet();
+ else if(k=='mper')Object.assign(S,{mper:v,mmax:30,sheet:''});
+ else if(k=='mdates'){const [a,b]=['mfrom','mto'].map(id=>document.getElementById(id).value);if(!a||!b)return toast('בחרו שני תאריכים',true);Object.assign(S,{mper:'custom',mrange:[a,b].sort(),mmax:30,sheet:''})}
  else if(k=='mmore')S.mmax+=50;
- else if(k=='mopen'){Object.assign(S,{mper:'month',mat:v,mmax:30});render();phone.querySelector('.body').scrollTop=0;return}
- else if(k=='mstep'){const y=+S.mat.slice(0,4),m=S.mat.slice(5,7)-1,now=ymd(new Date()).slice(0,7),to=ymd(S.mper=='year'?new Date(y+ +v,m,1):new Date(y,m+ +v,1)).slice(0,7);S.mat=to>now?now:to;S.mmax=30}
  else if(k=='cust')S.cust=v;
  else if(k=='scan')S.scan=+v;
  else if(k=='checkin'){S.scan=0;S.sheet=rateCust();}
