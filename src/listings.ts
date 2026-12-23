@@ -1,3 +1,5 @@
+import { myId } from './account';
+import { uploadPartnerPhoto } from './photos';
 import { supabase } from './supabase';
 
 /** Something a business sells. A course is sold whole; an online program is paid by the month. */
@@ -16,10 +18,14 @@ export type Listing = {
   times: { day: number; at: string }[];
   /** Where an online program runs, such as TrainingPeaks. */
   platform: string | null;
+  /** Face to face, online, or the client's choice. */
+  mode: 'place' | 'online' | 'both';
+  /** Public address; a new picture arrives from the screens as a data: URL. */
+  photo: string | null;
 };
 
 export const LISTING_COLUMNS =
-  'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, minutes, times, platform';
+  'id, kind, name, price_agorot, sessions, months, group_size, trial_agorot, minutes, times, platform, mode, photo';
 
 /** null when they could not be loaded. */
 export async function loadListings(business: string): Promise<Listing[] | null> {
@@ -39,6 +45,9 @@ export async function loadListings(business: string): Promise<Listing[] | null> 
 
 export async function saveListing(business: string, { id, ...values }: Listing): Promise<boolean> {
   try {
+    if (values.photo?.startsWith('data:')) {
+      values.photo = await uploadPartnerPhoto(await myId(), values.photo.split(',')[1]);
+    }
     const { error } = id
       ? await supabase.from('listings').update(values).eq('id', id)
       : await supabase.from('listings').insert({ ...values, business_id: business });

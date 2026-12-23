@@ -155,24 +155,6 @@ export function signInWithPassword(email: string, password: string): Promise<Sig
   });
 }
 
-export function signUp(email: string, password: string): Promise<SignInResult> {
-  return attempt(async () => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: REDIRECT_URL,
-        data: { terms_accepted_at: new Date().toISOString() },
-      },
-    });
-    if (error) throw error;
-    // Supabase hides that an address is taken by returning a user without identities.
-    if (data.user && !data.user.identities?.length) return { status: 'error', reason: 'user_already_exists' };
-    if (data.session && data.user) return { status: 'ok', user: await loadUser(data.user) };
-    return { status: 'check_email' };
-  });
-}
-
 export function sendPasswordLink(email: string): Promise<SignInResult> {
   return attempt(async () => {
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: REDIRECT_URL });

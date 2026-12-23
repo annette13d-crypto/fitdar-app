@@ -114,13 +114,13 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
 
 /* specials */
-.hero-w{display:flex;flex-direction:column;height:100%}
-.welcome-art{flex:1;position:relative;display:grid;place-items:center}
+.hero-w{display:flex;flex-direction:column;height:100%;padding-bottom:64px}
+.welcome-art{flex:1;min-height:250px;position:relative;display:grid;place-items:center}
 .radar{position:absolute;border-radius:50%;border:2px solid #D9E2FF}
 .wpin{position:absolute;background:#fff;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 6px 16px -8px rgba(20,22,27,.35);display:flex;gap:6px;align-items:center}
 .wpin i{width:10px;height:10px;border-radius:50%;background:var(--lime);display:block}
 /* the sweep turns once in 4 s; each pin lights up when it passes (--at) */
-.sweep{position:absolute;width:300px;height:300px;border-radius:50%;background:conic-gradient(rgba(43,92,255,0) 62%,rgba(43,92,255,.32));animation:sweep 4s linear infinite}
+.sweep{position:absolute;width:236px;height:236px;border-radius:50%;background:conic-gradient(rgba(43,92,255,0) 62%,rgba(43,92,255,.32));animation:sweep 4s linear infinite}
 .sweep::after{content:"";position:absolute;left:50%;top:0;width:2px;height:50%;margin-left:-1px;background:var(--blue);border-radius:2px}
 .wpin{animation:ping 4s ease-out var(--at) infinite}
 .wpin i{animation:blip 4s ease-out var(--at) infinite}
@@ -221,7 +221,9 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 
 /* languages */
 [dir=ltr] svg.dir{transform:scaleX(-1)}
-.uil{margin-bottom:22px}.uil button{font-size:14px}
+.langbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:99px;background:#fff;font-size:15px;direction:ltr}
+.langbtn svg.i{width:19px;height:19px}
+.langcode{width:44px;height:34px;border-radius:10px;background:var(--paper);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
 .langs{display:inline-flex;align-items:center;gap:5px;margin-top:3px}.langs svg.i{width:14px;height:14px}
 .far .tile{opacity:.55}
 .list button.it>.small{text-align:end;max-width:50%}
@@ -250,3 +252,51 @@ svg.i.f{fill:currentColor;stroke:none}
 
 /* Arabic: the whole app in Tajawal; Rubik only fills in the few signs it lacks, such as ₪ */
 :root:lang(ar) body{font-family:Tajawal,Rubik,system-ui,sans-serif}
+
+
+/* towns: only from the list */
+.field input[data-town]{background:#fff}
+.towns{display:grid;gap:2px;background:#fff;border-radius:14px}
+.towns:not(:empty){border:1.5px solid var(--line);padding:4px}
+.towns button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 10px;border-radius:10px;text-align:start;font-weight:600}
+.towns button:active{background:var(--blue2)}
+.towns svg.i{width:18px;height:18px;color:var(--blue)}
+.towns p{margin:10px}
+
+/* photos of a business and its services */
+img.tile{object-fit:cover}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover>img{position:absolute;inset:0}
+.gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal img{flex:0 0 100%;scroll-snap-align:center}
+.slotph{position:relative;overflow:hidden}
+.slotph input,.svcph input,.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.slotph.full{border:0}
+.slotph img{width:100%;height:100%;object-fit:cover}
+.slotph .pill{position:absolute;bottom:6px;inset-inline-start:6px;color:var(--ink)}
+.svcph{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--blue);font-size:15px}
+.svcph img,.svcph span{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--blue2);display:grid;place-items:center;flex:none}
+.filebtn{position:relative}.filebtn.off{opacity:.6}
+.certpic{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--paper);flex:none;display:block}
+.done{width:28px;height:28px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:none}
+.done svg.i{width:16px;height:16px}
+.foot{background:#fff;padding:12px 18px max(20px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+
+/* ratings */
+.stars{display:inline-flex;gap:2px;flex:none}
+.stars svg{width:16px;height:16px;fill:var(--blue)}.stars svg.off{fill:#DAD8D0}
+.starbtn{width:48px;height:48px;display:grid;place-items:center}
+.starbtn svg{width:36px;height:36px;fill:#DAD8D0}.starbtn.on svg{fill:var(--blue)}
+
+/* money */
+.split{display:flex;height:22px;border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.key{width:14px;height:14px;border-radius:5px;flex:none}
+
+.hero .pill svg.i{width:16px;height:16px}
+.sub.at{margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub.at svg.i{width:18px;height:18px;flex:none}
+.hrs{min-height:60px;flex-wrap:wrap}
+.hrt{order:3;flex:0 0 100%;gap:8px;padding-bottom:10px}
+.hrt .hr{flex:1;width:auto;min-width:0}
+.field.town{scroll-margin-top:12px}
+.pill{white-space:nowrap;flex:none}

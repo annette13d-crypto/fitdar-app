@@ -31,7 +31,6 @@ import {
   signIn,
   signInWithPassword,
   signOut,
-  signUp,
   type Prefs,
   type Provider,
   type SignInResult,
@@ -39,9 +38,11 @@ import {
 import { loadListings, removeListing, saveListing, type Listing } from './src/listings';
 import * as location from './src/location';
 import * as notifications from './src/notifications';
-import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
+import * as partner from './src/partner';
+import { loadCredits, loadPayments, removeCard, setDefaultCard, shareInvoice, type Credit, type Payments } from './src/payments';
 import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
+import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
@@ -54,7 +55,6 @@ type ScreenMessage =
   | { type: 'tap' }
   | { type: 'auth:ready' }
   | { type: 'auth:login'; provider: Provider }
-  | { type: 'auth:signup'; email: string; password: string }
   | { type: 'auth:password'; email: string; password: string }
   | { type: 'auth:forgot'; email: string }
   | { type: 'auth:sendcode'; email: string }
@@ -69,7 +69,16 @@ type ScreenMessage =
   | { type: 'pay:load' }
   | { type: 'pay:default' | 'pay:remove'; id: string }
   | { type: 'pay:invoice'; number: string; url: string }
-  | { type: 'business:save'; business: Business }
+  | { type: 'credits:load' }
+  | { type: 'business:save'; business: Business; point: location.Point | null }
+  | { type: 'business:photos'; id: string; photos: string[]; add: string[] }
+  | { type: 'business:submit' }
+  | { type: 'business:review'; id: string; ok: boolean; note: string }
+  | { type: 'cert:add'; business: string; name: string; photo: string }
+  | { type: 'cert:remove' | 'cert:verify'; id: string }
+  | { type: 'sales:load' }
+  | { type: 'reviews:load' | 'reviews:remove'; business: string }
+  | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
   | { type: 'listings:load'; business: string }
   | { type: 'listings:save'; business: string; listing: Listing }
@@ -78,6 +87,7 @@ type ScreenMessage =
   | { type: 'places:center'; city: string }
   | { type: 'location:mode'; mode: location.LocationMode }
   | { type: 'location:settings' }
+  | { type: 'location:pin' }
   | { type: 'map:show'; map: MapRequest }
   | { type: 'map:hide' }
   | { type: 'share'; message: string }
@@ -99,6 +109,17 @@ type NativeMessage =
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
   | { type: 'business:saved'; result: Outcome; id: string | null; user: AppUser | null }
+  | { type: 'credits:state'; credits: Credit[] }
+  | { type: 'partner:result'; action: string; result: Outcome; user: AppUser | null }
+  | { type: 'sales:state'; sales: partner.Sale[] }
+  | {
+      type: 'reviews:state';
+      business: string;
+      reviews: Review[] | null;
+      result: Outcome;
+      saved?: 'saved' | 'removed';
+    }
+  | { type: 'location:pin'; point: location.Point | null }
   | { type: 'listings:state'; business: string; listings: Listing[] | null; ok: boolean; saved?: 'saved' | 'removed' }
   | { type: 'places:state'; places: Place[] | null }
   | { type: 'places:center'; city: string; point: location.Point | null }
@@ -158,6 +179,22 @@ export default function App() {
       send({ type: 'account:result', action, result, user: await currentUser() });
     },
     [send],
+  );
+
+  const finishPartner = useCallback(
+    async (action: string, result: Outcome) => {
+      await sendPlaces();
+      send({ type: 'partner:result', action, result, user: await currentUser() });
+    },
+    [send, sendPlaces],
+  );
+
+  const sendReviews = useCallback(
+    async (business: string, result: Outcome, saved?: 'saved' | 'removed') => {
+      if (saved && result.status === 'ok') await sendPlaces();
+      send({ type: 'reviews:state', business, reviews: await loadReviews(business), result, saved });
+    },
+    [send, sendPlaces],
   );
 
   // Links in the confirmation and password emails open the app, sometimes before the screens exist.
@@ -232,9 +269,6 @@ export default function App() {
           await finishSignIn(result, message.provider);
           break;
         }
-        case 'auth:signup':
-          await finishSignIn(await signUp(message.email, message.password));
-          break;
         case 'auth:password':
           await finishSignIn(await signInWithPassword(message.email, message.password));
           break;
@@ -287,11 +321,44 @@ export default function App() {
           send({ type: 'pay:done', ok: await shareInvoice(message) });
           break;
         case 'business:save': {
-          const { outcome, id } = await saveBusiness(message.business);
+          const { outcome, id } = await saveBusiness(message.business, message.point);
           if (outcome.status === 'ok') await sendPlaces();
           send({ type: 'business:saved', result: outcome, id, user: await currentUser() });
           break;
         }
+        case 'business:photos':
+          await finishPartner(message.type, await partner.savePhotos(message.id, message.photos, message.add));
+          break;
+        case 'business:submit':
+          await finishPartner(message.type, await partner.submitBusiness());
+          break;
+        case 'business:review':
+          await finishPartner(message.type, await partner.reviewBusiness(message.id, message.ok, message.note));
+          break;
+        case 'cert:add':
+          await finishPartner(message.type, await partner.addCertificate(message.business, message.name, message.photo));
+          break;
+        case 'cert:remove':
+          await finishPartner(message.type, await partner.removeCertificate(message.id));
+          break;
+        case 'cert:verify':
+          await finishPartner(message.type, await partner.verifyCertificate(message.id));
+          break;
+        case 'sales:load':
+          send({ type: 'sales:state', sales: await partner.loadSales() });
+          break;
+        case 'credits:load':
+          send({ type: 'credits:state', credits: await loadCredits() });
+          break;
+        case 'reviews:load':
+          await sendReviews(message.business, { status: 'ok' });
+          break;
+        case 'reviews:save':
+          await sendReviews(message.business, await saveReview(message.business, message.stars, message.body), 'saved');
+          break;
+        case 'reviews:remove':
+          await sendReviews(message.business, await removeReview(message.business), 'removed');
+          break;
         case 'business:publish': {
           const ok = await publishBusiness(message.id, message.published);
           await sendPlaces();
@@ -327,6 +394,9 @@ export default function App() {
           break;
         case 'location:settings':
           await Linking.openSettings();
+          break;
+        case 'location:pin':
+          send({ type: 'location:pin', point: await location.exact() });
           break;
         case 'map:show':
           setMap(message.map);
@@ -394,7 +464,7 @@ export default function App() {
           break;
       }
     },
-    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, finishSignIn, finishAccount, followLink],
+    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, sendReviews, finishSignIn, finishAccount, finishPartner, followLink],
   );
 
   return (

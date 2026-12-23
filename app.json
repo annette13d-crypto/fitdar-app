@@ -3,7 +3,7 @@
     "name": "Fitdar",
     "slug": "fitdar",
     "scheme": "fitdar",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     "ios": {
       "bundleIdentifier": "com.fitdar.app",
       "appleTeamId": "XLYSZ463S7",
-      "buildNumber": "11",
+      "buildNumber": "12",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "icon": {
@@ -27,7 +27,7 @@
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "he",
-        "NSCameraUsageDescription": "המצלמה משמשת לצילום תמונת הפרופיל שלך ב-Fitdar.",
+        "NSCameraUsageDescription": "המצלמה משמשת לצילום תמונת פרופיל, תמונות של העסק ותעודות ב-Fitdar.",
         "CFBundleLocalizations": [
           "he"
         ]

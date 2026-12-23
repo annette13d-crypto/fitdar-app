@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AuthError, User } from '@supabase/supabase-js';
 
+import { bytes, removePartnerPhotos } from './photos';
 import { supabase } from './supabase';
 
 export type Business = {
@@ -10,16 +11,38 @@ export type Business = {
   kind: string;
   /** Sport, one of SPORTS in prototype/app.js. It decides the icon on the map. */
   cat: string;
+  /** Every sport they coach; the first one is `cat`. */
+  cats: string[];
   city: string;
   address: string | null;
   bio: string | null;
   langs: string[];
   /** Seven days from Sunday; null when closed. */
   open_hours: ([string, string] | null)[] | null;
-  published?: boolean;
+  /** For Fitdar's team only. Known for one's own business. */
+  phone?: string;
 };
 
-export const BUSINESS_COLUMNS = 'id, name, kind, cat, city, address, bio, langs, open_hours, published';
+export type Certificate = { id: string; name: string; url: string; verified_at: string | null };
+
+/** A business as it is stored, with what is added outside the form. */
+export type SavedBusiness = Business & {
+  id: string;
+  lat: number | null;
+  lng: number | null;
+  photos: string[];
+  published: boolean;
+  /** Sent to us and waiting for approval. */
+  submitted_at: string | null;
+  /** What we asked to fix. */
+  review_note: string | null;
+  rating: number | null;
+  reviews_count: number;
+  certificates: Certificate[];
+};
+
+export const BUSINESS_COLUMNS =
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {
@@ -32,6 +55,9 @@ export type AppUser = {
   /** Address the photo can be shown from, or '' when there is none. */
   photo: string;
   city: string;
+  address: string;
+  /** Chose to share the phone's location instead of an address. The position itself stays on the phone. */
+  shareLocation: boolean;
   bio: string;
   sports: string[];
   goals: string[];
@@ -40,7 +66,7 @@ export type AppUser = {
   onboarded: boolean;
   /** Works for Fitdar: adds and publishes businesses. */
   staff: boolean;
-  business: Business | null;
+  business: SavedBusiness | null;
   /** When the account will be erased, if deletion was requested. */
   deletion: string | null;
 };
@@ -51,6 +77,8 @@ export type Details = {
   phone: string;
   email: string;
   city: string;
+  address: string;
+  shareLocation: boolean;
   bio: string;
   photo: string | null;
   friendCode: string;
@@ -69,7 +97,7 @@ export function reasonOf(error: unknown): string {
   return code === 'P0001' ? message : (code ?? 'unknown');
 }
 
-async function run(action: () => Promise<{ error: unknown }>): Promise<Outcome> {
+export async function run(action: () => Promise<{ error: unknown }>): Promise<Outcome> {
   try {
     const { error } = await action();
     if (error) throw error;
@@ -89,12 +117,14 @@ async function photoAddress(stored: string | null): Promise<string> {
 export async function loadUser(user: User): Promise<AppUser> {
   const meta = user.user_metadata;
 
-  const [profile, business] = await Promise.all([
+  const [profile, business, phone] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
-    supabase.from('businesses').select(BUSINESS_COLUMNS).eq('owner_id', user.id).limit(1).maybeSingle(),
+    supabase.from('businesses').select(BUSINESS_COLUMNS).eq('owner_id', user.id).order('created_at').limit(1).maybeSingle(),
+    supabase.rpc('my_business_phone'),
   ]);
   if (profile.error) throw profile.error;
   if (business.error) throw business.error;
+  if (phone.error) throw phone.error;
 
   const p = profile.data;
   const [first = '', ...rest] = String(p.full_name ?? '').split(' ');
@@ -106,6 +136,8 @@ export async function loadUser(user: User): Promise<AppUser> {
     phone: p.phone ?? '',
     photo: await photoAddress(p.avatar_url),
     city: p.city ?? '',
+    address: p.address ?? '',
+    shareLocation: p.share_location,
     bio: p.bio ?? '',
     sports: p.sports,
     goals: p.goals,
@@ -113,7 +145,7 @@ export async function loadUser(user: User): Promise<AppUser> {
     friendCode: p.friend_code,
     onboarded: meta.onboarded === true,
     staff: p.staff_role !== null,
-    business: business.data,
+    business: business.data && ({ ...business.data, phone: phone.data ?? '' } as unknown as SavedBusiness),
     deletion: p.deletion_requested_at
       ? new Date(new Date(p.deletion_requested_at).getTime() + 30 * DAY * 1000).toISOString()
       : null,
@@ -135,7 +167,7 @@ export async function currentUser(): Promise<AppUser | null> {
   }
 }
 
-async function myId(): Promise<string> {
+export async function myId(): Promise<string> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('Not signed in');
   return data.session.user.id;
@@ -154,8 +186,7 @@ async function removePhotos(id: string, except?: string): Promise<void> {
 /** Returns where the new photo is stored. */
 async function uploadPhoto(id: string, photo: string): Promise<string> {
   const path = `${id}/${Date.now()}.jpg`;
-  const bytes = Uint8Array.from(atob(photo), (c) => c.charCodeAt(0));
-  const { error } = await supabase.storage.from('avatars').upload(path, bytes.buffer, { contentType: 'image/jpeg' });
+  const { error } = await supabase.storage.from('avatars').upload(path, bytes(photo), { contentType: 'image/jpeg' });
   if (error) throw error;
   return path;
 }
@@ -175,13 +206,23 @@ export function savePhoto(photo: string): Promise<Outcome> {
 
 export function saveDetails(details: Details): Promise<Outcome> {
   return run(async () => {
-    const { first, last, phone, email, city, bio, photo, friendCode } = details;
+    const { first, last, phone, email, city, address, shareLocation, bio, photo, friendCode } = details;
     if (friendCode) {
       const friend = await supabase.rpc('use_friend_code', { p_code: friendCode });
       if (friend.error) return friend;
       if (!friend.data) return { error: { code: 'friend_code' } };
     }
-    const values = { first_name: first, last_name: last, full_name: `${first} ${last}`, phone, email, city, bio: bio || null };
+    const values = {
+      first_name: first,
+      last_name: last,
+      full_name: `${first} ${last}`,
+      phone,
+      email,
+      city,
+      address: address || null,
+      share_location: shareLocation,
+      bio: bio || null,
+    };
     return updateProfile(photo ? { ...values, avatar_url: await uploadPhoto(await myId(), photo) } : values);
   });
 }
@@ -197,7 +238,10 @@ export function saveTraining({ city, sports, goals, km }: Training): Promise<Out
 export function requestDeletion(): Promise<Outcome> {
   return run(async () => {
     const requested = await supabase.rpc('request_account_deletion');
-    if (!requested.error) await removePhotos(await myId());
+    if (!requested.error) {
+      const id = await myId();
+      await Promise.all([removePhotos(id), removePartnerPhotos(id)]);
+    }
     return requested;
   });
 }
