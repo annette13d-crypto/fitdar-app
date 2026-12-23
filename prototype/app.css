@@ -316,3 +316,6 @@ span.logo{background:var(--blue2);border:0}
 .week i{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--paper)}.week i b{background:var(--blue)}.week i .l{background:var(--lime)}
 .legal{font-size:15px;line-height:1.6;user-select:text;-webkit-user-select:text}.legal p{margin:0 0 10px}.legal h3{font-size:17px;margin:20px 0 6px}
 .legal .li{padding-inline-start:16px;position:relative}.legal .li::before{content:"";position:absolute;inset-inline-start:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+/* a Latin name on a Hebrew or Arabic screen still starts on the right */
+.who{min-width:0;gap:2px}
+[dir=rtl] .who bdi{text-align:right}

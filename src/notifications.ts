@@ -10,6 +10,8 @@ export type News = { id: string; title: Texts; body: Texts; created_at: string }
 
 export type NotificationsState = {
   on: boolean;
+  /** The phone may show notifications from Fitdar. Bookings need only this; news and deals also need `on`. */
+  allowed: boolean;
   /** Switched off for Fitdar in the phone's settings: only the person can change it there. */
   denied: boolean;
   /** Fitdar has already asked on this phone whether to send news. */
@@ -53,8 +55,9 @@ async function phoneToken(): Promise<string> {
   return String((await Notifications.getDevicePushTokenAsync()).data);
 }
 
-async function register(lang: string): Promise<void> {
-  const { error } = await supabase.rpc('register_push', {
+/** `news`: also for news and deals, and not only for this person's bookings. */
+async function register(lang: string, news: boolean): Promise<void> {
+  const { error } = await supabase.rpc(news ? 'register_push' : 'register_phone', {
     p_token: await phoneToken(),
     p_platform: Platform.OS,
     p_lang: lang,
@@ -67,7 +70,7 @@ export async function turnOn(lang: string): Promise<'on' | 'denied' | 'error'> {
     const id = await userId();
     if (!id) return 'error';
     if (!allowed(await Notifications.requestPermissionsAsync())) return 'denied';
-    await register(lang);
+    await register(lang, true);
     await AsyncStorage.setItem(ON_KEY, id);
     return 'on';
   } catch (error) {
@@ -76,12 +79,34 @@ export async function turnOn(lang: string): Promise<'on' | 'denied' | 'error'> {
   }
 }
 
-/** Also before signing out, so the next person on this phone gets nothing meant for this one. */
-export async function turnOff(): Promise<boolean> {
+/** Asks for permission the first time a booking makes it useful. News and deals stay as they were. */
+export async function allowBookings(lang: string): Promise<void> {
   try {
-    if (!(await AsyncStorage.getItem(ON_KEY))) return true;
-    const { error } = await supabase.rpc('unregister_push', { p_token: await phoneToken() });
-    if (error) throw error;
+    if (allowed(await Notifications.requestPermissionsAsync())) await refresh(lang);
+  } catch (error) {
+    console.warn('Notifications were not allowed', error);
+  }
+}
+
+/** Stops news and deals. Bookings still notify. */
+export async function turnOff(lang: string): Promise<boolean> {
+  try {
+    if (allowed(await Notifications.getPermissionsAsync())) await register(lang, false);
+    await AsyncStorage.removeItem(ON_KEY);
+    return true;
+  } catch (error) {
+    console.warn('News was not switched off', error);
+    return false;
+  }
+}
+
+/** Before signing out, so the next person on this phone gets nothing meant for this one. */
+export async function forgetPhone(): Promise<boolean> {
+  try {
+    if (allowed(await Notifications.getPermissionsAsync())) {
+      const { error } = await supabase.rpc('unregister_push', { p_token: await phoneToken() });
+      if (error) throw error;
+    }
     await AsyncStorage.removeItem(ON_KEY);
     return true;
   } catch (error) {
@@ -94,8 +119,8 @@ export async function turnOff(): Promise<boolean> {
 export async function refresh(lang: string): Promise<void> {
   try {
     const id = await userId();
-    if (!id || (await AsyncStorage.getItem(ON_KEY)) !== id) return;
-    if (allowed(await Notifications.getPermissionsAsync())) await register(lang);
+    if (!id || !allowed(await Notifications.getPermissionsAsync())) return;
+    await register(lang, (await AsyncStorage.getItem(ON_KEY)) === id);
   } catch (error) {
     console.warn('Notifications were not refreshed', error);
   }
@@ -115,6 +140,7 @@ export async function readState(): Promise<NotificationsState> {
   if (news.error) console.warn('News did not load', news.error);
   return {
     on: allowed(permission) && !!id && on === id,
+    allowed: allowed(permission),
     denied: !allowed(permission) && !permission.canAskAgain,
     asked: asked === id,
     news: news.error ? null : (news.data as News[]),
@@ -145,15 +171,32 @@ export async function sendNews(title: Texts, body: Texts): Promise<SendResult> {
   }
 }
 
+/** The booking a notification is about, or null for news. */
+export type Tapped = { booking: string; side: string } | null;
+
+function tapped({ notification }: Notifications.NotificationResponse): Tapped {
+  // What our server sends beside the text arrives in the trigger on an iPhone.
+  const { trigger, content } = notification.request;
+  const payload = (trigger && 'payload' in trigger ? trigger.payload : null) ?? content.data;
+  return typeof payload?.booking === 'string' ? { booking: payload.booking, side: String(payload.side) } : null;
+}
+
 /** Calls back when someone taps one of our notifications, also when that tap opened the app. */
-export function onTap(open: () => void): () => void {
-  if (Notifications.getLastNotificationResponse()) {
+export function onTap(open: (about: Tapped) => void): () => void {
+  const last = Notifications.getLastNotificationResponse();
+  if (last) {
     Notifications.clearLastNotificationResponse();
-    open();
+    open(tapped(last));
   }
-  const listener = Notifications.addNotificationResponseReceivedListener(() => {
+  const listener = Notifications.addNotificationResponseReceivedListener((response) => {
     Notifications.clearLastNotificationResponse();
-    open();
+    open(tapped(response));
   });
+  return () => listener.remove();
+}
+
+/** Calls back when a notification arrives while the app is open. */
+export function onArrive(arrived: () => void): () => void {
+  const listener = Notifications.addNotificationReceivedListener(arrived);
   return () => listener.remove();
 }

@@ -45,7 +45,8 @@ const P={
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/>',
  card:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
- phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>'
+ phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+ call:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'
 };
 const DIRECTIONAL=['back','chev','out','list']; /* mirrored in left-to-right languages */
 const ic=(n,c='')=>`<svg class="i ${c} ${DIRECTIONAL.includes(n)?'dir':''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
@@ -156,7 +157,7 @@ const SCREENS=[
  ['welcome','מסך פתיחה','בחירה: מתאמן או שותף'],
  ['t-auth','כניסה','מתאמנים'],['join','הרשמה, צעד אחר צעד','מתאמנים'],['t-details','הפרטים שלי','מתאמנים'],['t-devices','חיבור שעון ואפליקציות','מתאמנים'],
  ['t-home','בית','מתאמנים'],['t-search','חיפוש: רשימה','מתאמנים'],['t-map','חיפוש: מפה','מתאמנים'],['t-now','פנוי עכשיו','מתאמנים'],['t-place','עמוד מקום','מתאמנים'],['t-service','עמוד שירות','מתאמנים'],
- ['t-book','הזמנת אימון','מתאמנים'],['t-ticket','קוד כניסה','מתאמנים'],['t-join','הרשמה לקורס או לליווי','מתאמנים'],['t-joined','נרשמתם','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-badges','לוח התגים','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-pay','תשלומים וחשבוניות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],['t-saved','מקומות שמורים','מתאמנים'],['t-bookings','ההזמנות שלי','מתאמנים'],
+ ['t-book','הזמנת אימון','מתאמנים'],['t-ask','בקשת הזמנה','מתאמנים'],['t-ticket','ההזמנה שלי','מתאמנים'],['t-join','הרשמה לקורס או לליווי','מתאמנים'],['t-joined','נרשמתם','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-badges','לוח התגים','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-pay','תשלומים וחשבוניות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],['t-saved','מקומות שמורים','מתאמנים'],['t-bookings','ההזמנות שלי','מתאמנים'],
  ['p-auth','כניסה','שותפים'],['p-home','לוח בקרה','שותפים'],['p-customers','לקוחות','שותפים'],['p-scan','סריקת קוד כניסה','שותפים'],['p-listing','העסק שלי','שותפים'],['p-info','פרטי העסק','שותפים'],['p-langs','שפות השירות','שותפים'],['p-team','הצוות','שותפים'],['p-where','כתובת ומיקום','שותפים'],['p-hours','שעות פעילות','שותפים'],['p-bio','על העסק','שותפים'],['p-photos','תמונות','שותפים'],['p-services','אימונים ומחירים','שותפים'],['p-certs','תעודות','שותפים'],['p-preview','תצוגה מקדימה','שותפים'],['p-service','תצוגה מקדימה: שירות','שותפים'],['p-profile','פרופיל','שותפים'],['p-money','עמלות ותשלומים','שותפים'],['s-list','ניהול עסקים','שותפים'],['s-edit','בדיקת עסק','שותפים']
 ];
 /* Languages. One list for everything: the app itself, what trainees speak, what businesses serve in. */
@@ -167,7 +168,7 @@ const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 /* the pages of the sign-up, see STEP */
 const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','biz','cats','bwhere','blangs']};
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0,book:{},bk:'',ask:{day:0,at:'18:00',slot:0}};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
 /* the signed-in person (AppUser in src/account.ts); without an account they are a guest */
@@ -331,7 +332,7 @@ const mobile=()=>S.role=='p'?'bphone':'phone';
 const STEP={
  name:['איך קוראים לכם?',()=>S.role=='p'?'השם שלכם. את שם העסק נכתוב עוד רגע.':'השם שהעסק יראה כשתגיעו.',()=>nameField()+agreeTerms(),()=>({first:need('first'),last:need('last'),...mustAgree()})],
  email:['מה המייל שלכם?',()=>'נשלח קוד למייל כדי לוודא שהוא שלכם. אין צורך בסיסמה.',emailField,()=>({email:badEmail()})],
- phone:['מה מספר הנייד שלכם?',()=>S.role=='p'?'רק לצוות Fitdar, כדי שנוכל להתקשר אליכם.':'רק עסקים שהזמנתם אצלם יראו אותו.',()=>S.role=='p'?bizPhone('טלפון נייד'):phoneField(),()=>({[mobile()]:phoneNumber(val(mobile()))?'':'כתבו מספר טלפון מלא'})],
+ phone:['מה מספר הנייד שלכם?',()=>S.role=='p'?'לצוות Fitdar, ולמי שמזמינים אצלכם ורוצים להתקשר. הוא לא מופיע בעמוד שלכם.':'רק עסקים שהזמנתם אצלם יראו אותו.',()=>S.role=='p'?bizPhone('טלפון נייד'):phoneField(),()=>({[mobile()]:phoneNumber(val(mobile()))?'':'כתבו מספר טלפון מלא'})],
  photo:['מוסיפים תמונה',()=>'כך יזהו אתכם בכניסה. רק עסקים שהזמנתם אצלם יראו אותה.',faceField,()=>({photo:S.f.photo||S.user&&S.user.photo?'':'צריך להוסיף תמונה'})],
  sports:['מה בא לכם לעשות?',()=>'בחרו כמה שרוצים. נתאים לכם המלצות.',()=>sportChips()],
  goals:['מה המטרה שלכם?',()=>'אפשר לבחור עד 3.',()=>goalChips()],
@@ -428,11 +429,12 @@ V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0],n=streak(),days=daysDone
  <div class="streak"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('fire')}</span><span class="col grow"><span class="b" style="font-size:19px">${n==1?'רצף של שבוע אחד':`רצף של ${n} שבועות`}</span><span style="font-size:14px">${n?days.size?'התאמנתם השבוע, הרצף נשמר':'אימון אחד השבוע שומר עליו':'האימון הראשון שלכם יתחיל אותו'}</span></span><span class="b">${totalXp()} XP</span></div>
  <div class="wk">${DAY_NAMES.map((_,i)=>`<span class="${days.has(i)?'d':''}">${dayTag(i)}</span>`).join('')}</div></div>
  ${g?`<h3 class="st">מהשעון שלך</h3><div class="card row">${last?watchRow(last):`<span class="small">מחובר. האימון הבא שלך יופיע כאן.</span>`}</div>`:''}
+ ${homeBooking()}
  <button class="card row" data-go="t-now" style="width:100%;margin-top:16px;text-align:start;border:2px solid var(--blue)"><span class="tile t-b" style="width:48px;height:48px;border-radius:14px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:17px">פנוי עכשיו</span></span>${ic('chev')}</button>
  <h3 class="st">מתאים לכם, וקרוב <button data-go="t-map" style="min-height:44px">למפה</button></h3>
  ${S.user&&!allPlaces().length?placesState():!fits.length?noMatch():!near.length?farAway():`<div class="hs">${near.slice(0,8).map(p=>`<button class="pc" data-place="${p.id}" style="text-align:start"><span class="cover ${p.cls}" style="display:grid">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b style="font-size:34px">${p.ini}</b>`:sportIc(p.sport)}${kmText(p)?`<span class="pill w">${kmText(p)}</span>`:''}</span><span class="in col"><span class="b">${p.name}</span><span class="small">${p.cat}</span><span class="row" style="gap:6px;margin-top:4px">${rating(p)}${p.price?`<span class="small">מ־${nis(p.price)}</span>`:''}</span></span></button>`).join('')}</div>`}
  ${long.length?`<h3 class="st">קורסים וליווי לאורך זמן</h3>${long.map(placeRow).join('')}`:''}
-</div>${tTabs('t-home')}</div>`};
+</div>${tTabs('t-home')}</div>${S.sheet}`};
 
 const searchTop=map=>`<div class="field" style="margin:0 0 10px;position:relative" ${map?'data-go="t-search"':''}><input id="sq" aria-label="חיפוש" value="${esc(S.query)}" ${map?'readonly':''} placeholder="מה בא לכם? פילאטיס, מאמן, שחייה…" style="padding-inline-start:46px;border:0"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
  <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול'],['pt','מאמנים אישיים'],['gym','חדרי כושר וסטודיו'],['course','קורסים'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${places().filter(p=>k=='all'||p.tab==k).length}</span></button>`).join('')}</div>`;
@@ -507,7 +509,7 @@ function quickSheet(id){const n=NOW.find(x=>x.p==id),p=PLACES.find(x=>x.id==id);
  <div class="card sum" style="background:var(--paper);margin-top:14px"><div class="it"><span>אימון</span><span>${nis(n.price)}</span></div><div class="it"><span>כרטיס שמור •••• 4821</span><span class="small">Grow · חיוב אחרי האימון</span></div><div class="it tot"><span>לתשלום</span><span>${nis(n.price)}</span></div></div>
  <p class="note" style="margin:10px 0 8px">האימון מתחיל בפחות מ-8 שעות: ביטול חינם רק ב-30 הדקות הראשונות אחרי ההזמנה. אחר כך 50%, לא מגיעים: 100%.</p>
  <label class="row small" style="gap:10px;margin:0 0 14px;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול וההחזרים</button></span></label>
- <button class="btn lime" data-act="quickok">הזמנה בלחיצה · ${nis(n.price)}</button></div></div>`}
+ <button class="btn lime" data-act="quickok">שליחת בקשה · ${nis(n.price)}</button></div></div>`}
 const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 /* a weekday in a narrow column: the whole name in Hebrew and Arabic, where it fits; the usual short form in Russian and English */
 const dayTag=i=>rtl()?DAY_NAMES[i]:new Date(2026,1,1+i).toLocaleDateString(LOCALE[S.ui],{weekday:'short'});
@@ -533,7 +535,7 @@ const svcRow=(id,photo,name,lines,price,extra='')=>`<button class="card row" dat
 const memberFace=(m,px)=>m.photo?`<img class="av" src="${esc(m.photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="av b" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.38)}px">${esc([...tr(m.name)][0])}</span>`;
 const memberText=m=>`<span class="col grow" style="overflow-wrap:anywhere;min-width:0;text-align:${rtl()?'right':'left'}"><bdi class="b" style="text-align:inherit">${esc(m.name)}</bdi><bdi class="small">${esc(m.role)}</bdi>${m.about?`<bdi style="font-size:14px;margin-top:4px;white-space:pre-line">${esc(m.about)}</bdi>`:''}</span>`;
 const teamCards=L=>L&&L.length?`<h3 class="st">הצוות</h3><div class="card list">${L.map(m=>`<div class="it" style="align-items:flex-start">${memberFace(m,64)}${memberText(m)}</div>`).join('')}</div>`:'';
-/* a real business: only what it told us. Booking opens together with payments. */
+/* a real business: only what it told us */
 const livePlace=p=>{const b=p.biz,L=p.item?[p.item]:b.listings,open=openUntil(b),certs=b.certificates||[],pt=b.kind=='pt';return `<div class="screen"><div class="body" style="padding:0">${placeTop(p)}
  <div style="padding:18px">
   <div class="row" style="gap:8px;flex-wrap:wrap">${b.cats.map(k=>`<span class="pill g">${sportOf(k).name}</span>`).join('')}${b.open_hours?open!=null?`<span class="pill">פתוח עד ${clock(open)}</span>`:'<span class="pill g">סגור עכשיו</span>':''}</div>
@@ -568,7 +570,7 @@ V['t-place']=()=>{const p=placeOf(S.place);if(!p)return `<div class="screen"><di
   ${p.tab=='pt'?safetyCard():''}
   <h3 class="st">מה אומרים מתאמנים</h3>
   <div class="card"><div class="row"><span class="av s b">מש</span><span class="col grow"><span class="b">מיכל ש.</span><span class="verified">${ic('check')}הזמינה דרך Fitdar</span></span><span class="star">${starSvg}5</span></div><p style="margin:10px 0 0;font-size:15px">קבוצות קטנות באמת, מתייחסים לכל אחת. הגעתי פעם ראשונה עם ההנחה ונשארתי.</p></div>
-  <div class="card row" style="margin-top:16px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('lock')}</span><span class="col grow"><span class="b">טלפון וכתובת מדויקת</span><span class="small">ייפתחו אחרי ההזמנה הראשונה ששולמה. עד אז מדברים בצ׳אט של Fitdar.</span></span></div>
+  <div class="card row" style="margin-top:16px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('lock')}</span><span class="col grow"><span class="b">טלפון של העסק</span><span class="small">אפשר להתקשר ברגע ששולחים בקשת הזמנה.</span></span></div>
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div>
  </div></div>
  <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s></span></span><button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button></div>
@@ -605,7 +607,7 @@ const servicePage=(p,l,preview)=>{if(!p||!l)return `<div class="screen"><div cla
   ${pt?safetyCard():''}
   <div class="warn" style="margin-top:14px">${pt?NO_LIABILITY:'Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק.'} <span>מומלץ להתייעץ עם רופא לפני שמתחילים.</span></div>
  </div></div>
- <div class="foot row"><span class="col grow"><span class="b" style="font-size:20px">${paid(l.price_agorot)}</span><span class="small">${PRICE_FOR[l.kind]}</span></span><button class="btn" style="width:auto" ${p.live?`data-act="${pt?'bookpt':'soon'}"`:'data-go="t-book"'}>${BUY[l.kind]}</button></div></div>${S.sheet}`};
+ <div class="foot row"><span class="col grow"><span class="b" style="font-size:20px">${paid(l.price_agorot)}</span><span class="small">${PRICE_FOR[l.kind]}</span></span><button class="btn" style="width:auto" ${p.live?`data-act="${pt?'bookpt':'ask'}"`:'data-go="t-book"'}>${BUY[l.kind]}</button></div></div>${S.sheet}`};
 V['t-service']=()=>{const p=placeOf(S.place)||(S.user?null:PLACES[0]);return servicePage(p,p&&(p.live?p.biz.listings:SAMPLE_OFFERS).find(l=>l.id==S.svc)||(!S.user&&SAMPLE_OFFERS[0]))};
 V['p-service']=()=>{const L=S.services||[];return servicePage(mainRow({...myBiz(),listings:L}),L.find(l=>l.id==S.svc)||(!S.user&&L[0]),true)};
 
@@ -662,17 +664,8 @@ V['t-book']=()=>{const base=80,first=16,pts=S.pts?12:0,tot=base-first-pts;return
  <div class="card list">${[['clock','ביטול חינם','עד 8 שעות לפני האימון'],['cal','ביטול מאוחר','פחות מ-8 שעות: 50% מהמחיר'],['user','לא הגעתם','100% מהמחיר, בלי קוד בכניסה']].map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
  <label class="row small" style="gap:10px;margin:12px 0 0;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>קראתי ואני מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול וההחזרים</button></span></label>
  <p class="small" style="margin:12px 0">תקבלו ${paid(Math.round(tot*CREDIT))} קרדיט ו-50 XP אחרי הכניסה. התשלום מאובטח על ידי Grow, נשמר ומועבר לסטודיו רק אחרי שהקוד נסרק.</p>
- <button class="btn lime" data-go="t-ticket">אישור הזמנה · ${nis(tot)}</button>
+ <button class="btn lime" data-act="booksample:${tot}">שליחת בקשה · ${nis(tot)}</button>
 </div></div>`};
-
-V['t-ticket']=()=>`<div class="screen"><div class="body">${back('t-home','קוד כניסה')}
- <div style="text-align:center"><span class="tile t-l" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic('check')}</span><h2 class="t" style="margin-top:12px">ההזמנה אושרה</h2><p class="sub">${S.q?(()=>{const n=NOW.find(x=>x.p==S.q);return `היום ${n.start} · ${n.what} · ${PLACES.find(x=>x.id==S.q).name}`})():`${longDay(DAYS[S.day])} · ${SLOTS[S.slot][0]} · סטודיו גלים`}</p></div>
- <div class="card" style="text-align:center;padding:22px">${qr()}<div class="code" style="margin-top:12px">FD-4827</div><p class="small" style="margin:6px 0 0">הראו את הקוד בכניסה. הסריקה מאשרת את ההנחה ומעדכנת לכם XP וקרדיט.</p></div>
- <div class="card row" style="margin-top:12px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><span class="col grow"><span class="b">שד׳ הנשיא 112, חיפה · קומה 2</span><span class="small">הכתובת והטלפון נפתחו אחרי ההזמנה · 04-000-0000</span></span></div>
- <div class="row" style="gap:10px;margin-top:10px"><button class="btn ghost">${ic('cal')}ליומן</button><button class="btn ghost">${ic('pin')}ניווט</button></div>
- <div class="card row" style="margin-top:12px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('msg')}</span><span class="col grow"><span class="b">שאלה לסטודיו?</span><span class="small">צ׳אט בתוך האפליקציה</span></span>${ic('chev')}</div>
- <div class="card" style="margin-top:10px"><div class="row"><span class="col grow"><span class="b">ביטול חינם עד 8 שעות לפני</span><span class="small">אחר כך 50%. לא הגעתם: חיוב מלא.</span></span><button class="btn sm ghost" style="background:var(--paper)" data-act="cancel">ביטול</button></div></div>
-</div>${tTabs('t-home')}</div>`;
 
 V['t-activity']=()=>{const w=Array.from({length:7},()=>[0,0]),n=streak(),x0=totalXp(),rc=S.w.recovery,today=new Date(),sunday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-today.getDay()).getTime();
  S.w.workouts.forEach(x=>{if(x.start>=sunday)w[new Date(x.start).getDay()][1]+=x.minutes});
@@ -758,9 +751,130 @@ const savedPlaces=()=>S.saved.map(placeOf).filter(p=>p&&suits(p));
 V['t-saved']=()=>`<div class="screen"><div class="body">${back('t-profile','מקומות שמורים')}
  ${savedPlaces().map(placeRow).join('')||`<div class="card"><div class="b">עוד לא שמרתם מקומות</div><p class="small" style="margin:4px 0 12px">לחצו על הלב בעמוד של מקום, והוא יחכה לכם כאן.</p><button class="btn sm" data-go="t-search">לחיפוש</button></div>`}
 </div>${tTabs('t-profile')}</div>`;
-V['t-bookings']=()=>`<div class="screen"><div class="body">${back('t-profile','ההזמנות שלי')}
- <div class="card"><div class="b">עוד אין הזמנות</div><p class="small" style="margin:4px 0 12px">אימון שתזמינו יופיע כאן, עם קוד הכניסה שלו.</p><button class="btn sm" data-go="t-now">מה פתוח עכשיו?</button></div>
-</div>${tTabs('t-profile')}</div>`;
+
+/* ---------- bookings (src/bookings.ts): the business approves every one, within 20 minutes and never later than 30 ----------
+   S.book holds one list per side: 't' what I booked, 'p' what was booked with me, 's' our staff for businesses without an owner.
+   A list is undefined while loading and null when it could not be loaded. S.bk is the booking on screen. */
+const ZONE='Asia/Jerusalem',MIN=6e4,DAY_MS=864e5;
+/* Lessons happen in Israel, also when the phone is somewhere else. A "wall" is what the clock there shows, kept as if it were UTC. */
+const wallOf=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:ZONE,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(t).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)};
+const timeOf=wall=>{const t=wall-(wallOf(wall)-wall);return t-(wallOf(t)-wall)};
+const today=()=>Math.floor(wallOf(Date.now())/DAY_MS)*DAY_MS;
+const wallDay=(wall,o={weekday:'long',day:'numeric',month:'long'})=>new Date(wall).toLocaleDateString(LOCALE[S.ui],{timeZone:'UTC',...o});
+const wallClock=wall=>new Date(wall).toISOString().slice(11,16);
+const whenText=b=>{if(!b.starts_at)return `<span>${KINDS[b.kind]}</span>`;const w=wallOf(Date.parse(b.starts_at));return `<span>${wallDay(w)}</span> · <span>${wallClock(w)}</span>`};
+/* our server closes late requests once a minute; here they close on time */
+const stateOf=b=>b.status=='pending'&&Date.parse(b.expires_at)<=Date.now()?'expired':b.status;
+const minsLeft=b=>Math.max(1,Math.ceil((Date.parse(b.expires_at)-Date.now())/MIN));
+const leftText=b=>minsLeft(b)==1?'נשארה דקה אחרונה':`נשארו ${minsLeft(b)} דקות`;
+const isNext=b=>stateOf(b)=='approved'&&(!b.starts_at||Date.parse(b.starts_at)+(b.minutes||60)*MIN>Date.now());
+const byStart=(a,b)=>Date.parse(a.starts_at||a.created_at)-Date.parse(b.starts_at||b.created_at);
+const waitingOf=L=>(L||[]).filter(b=>stateOf(b)=='pending').sort((a,b)=>Date.parse(a.expires_at)-Date.parse(b.expires_at));
+const nextOf=L=>(L||[]).filter(isNext).sort(byStart);
+const BSTATE={pending:['ממתינה לאישור','bl'],approved:['אושרה',''],declined:['לא אושרה','g'],expired:['לא נענתה בזמן','g'],cancelled:['בוטלה','g']};
+const bookPill=b=>{const [t,c]=BSTATE[stateOf(b)];return `<span class="pill ${c}">${t}</span>`};
+const bookPic=(b,px)=>b.photo?`<img class="tile" src="${esc(b.photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="tile t-p" style="width:${px}px;height:${px}px">${ic('cal')}</span>`;
+const bookRow=b=>`<button class="card row" data-act="booking:${b.id}" style="width:100%;text-align:start">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi><span class="small">${whenText(b)}</span><span style="margin-top:4px">${bookPill(b)}</span></span>${ic('chev')}</button>`;
+const callBtn=b=>b.phone?`<button class="btn ghost" data-act="call:${esc(b.phone)}">${ic('call')}להתקשר</button>`:'';
+
+/* asking for one service: a class at one of its times, a session at a time of one's choice, or a pass, course or membership without a time */
+const SOON=15*MIN; /* our server refuses anything that starts within 10 minutes */
+const slotsOf=l=>Array.from({length:15},(_,i)=>today()+i*DAY_MS).flatMap(d=>(l.times||[]).filter(t=>t.day==new Date(d).getUTCDay()).map(t=>d+mins(t.at)*MIN)).filter(w=>timeOf(w)>Date.now()+SOON).sort((a,b)=>a-b).slice(0,8);
+const askedService=()=>{const p=placeOf(S.place);return p&&p.live?{p,l:p.biz.listings.find(l=>l.id==S.svc)}:{}};
+/* the chosen time, or null while there is none */
+function askedAt(l){
+ if((l.times||[]).length)return slotsOf(l).includes(S.ask.slot)?timeOf(S.ask.slot):null;
+ return S.ask.at?timeOf(today()+S.ask.day*DAY_MS+mins(S.ask.at)*MIN):null;
+}
+const hoursThatDay=b=>{if(!b.open_hours)return '';const h=b.open_hours[new Date(today()+S.ask.day*DAY_MS).getUTCDay()];return h?`<span>שעות הפעילות ביום הזה:</span> <span dir="ltr">${h[0]} – ${h[1]}</span>`:'<span>לפי שעות הפעילות סגור ביום הזה. אפשר לבקש, והעסק יחליט.</span>'};
+const askTime=(b,l)=>(l.times||[]).length?`<h3 class="st">באיזה מועד?</h3><div class="card list">${slotsOf(l).map(w=>`<button class="it" data-act="askslot:${w}" role="radio" aria-checked="${S.ask.slot==w}" style="width:100%;text-align:start;min-height:52px">${ic('cal')}<span class="grow ${S.ask.slot==w?'b':''}">${wallDay(w)}</span><span class="b">${wallClock(w)}</span>${S.ask.slot==w?`<span class="done">${ic('check')}</span>`:''}</button>`).join('')}</div>`
+ :`<h3 class="st">באיזה יום?</h3><div class="days">${Array.from({length:7},(_,i)=>today()+i*DAY_MS).map((d,i)=>`<button class="day ${S.ask.day==i?'on':''}" data-act="askday:${i}" aria-pressed="${S.ask.day==i}"><small>${dayTag(new Date(d).getUTCDay())}</small>${new Date(d).getUTCDate()}</button>`).join('')}</div>
+ <h3 class="st">באיזו שעה?</h3><div class="field" style="margin:0"><input id="askat" type="time" step="300" value="${S.ask.at}" aria-label="שעה" style="border:0"></div>${hoursThatDay(b)?`<p class="note" style="margin:8px 0 0">${hoursThatDay(b)}</p>`:''}`;
+const HOW_BOOKING=[['msg','הבקשה נשלחת לעסק','הוא צריך לענות תוך 20 דקות, ולכל היותר 30.'],['check','העסק מאשר','מקבלים התראה וקוד להזמנה.'],['clock','לא ענו בזמן?','הבקשה מתבטלת לבד, ואפשר לבחור מועד או מקום אחר.'],['wallet','עכשיו לא מחייבים אתכם','אחרי האישור משלמים ישירות לעסק.']];
+V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><div class="body">${back('t-search','')}${S.user&&S.places===undefined?placesState():emptyCard('השירות הזה כבר לא מוצע','')}</div></div>`;
+ return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}
+ <div class="card row">${bookPic({photo:l.photo||p.img},52)}<span class="col grow" style="min-width:0"><bdi class="b">${esc(l.name)}</bdi><bdi class="small">${p.name}</bdi></span><span class="b">${paid(l.price_agorot)}</span></div>
+ ${l.kind=='session'?askTime(p.biz,l):''}
+ <h3 class="st">מה קורה עכשיו?</h3>${infoList(HOW_BOOKING)}
+</div><div class="foot"><button class="btn lime" data-act="asksend" ${S.busy?'disabled':''}>${S.busy=='ask'?'שולחים…':'שליחת בקשה'}</button></div></div>${S.sheet}`};
+function sendAsk(){
+ const {p,l}=askedService();if(S.busy||!l)return;
+ const at=l.kind=='session'?askedAt(l):null;
+ if(l.kind=='session'){if(!at)return toast('בחרו מועד',true);if(at<Date.now()+SOON)return toast(ERRORS.too_soon,true)}
+ if(S.user.business&&S.user.business.id==p.biz.id)return toast('זה העסק שלכם',true);
+ S.busy='ask';render();native({type:'booking:new',listing:l.id,startsAt:at&&new Date(at).toISOString(),lang:S.ui});
+}
+
+/* one booking, from the customer's side */
+const HEAD={pending:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של העסק'],approved:['check','t-l','ההזמנה אושרה','מחכים לכם שם'],declined:['alert','t-k','ההזמנה לא אושרה','העסק לא יכול לקבל אתכם במועד הזה. לא חויבתם.'],expired:['clock','t-k','העסק לא ענה בזמן','הבקשה בוטלה ולא חויבתם. אפשר לבחור מועד אחר או להתקשר.'],cancelled:['alert','t-k','ההזמנה בוטלה','לא חויבתם.']};
+const bookingPage=b=>{const st=stateOf(b),[i,cls,title,sub]=HEAD[st],open=st=='pending'||isNext(b);return `
+ <div style="text-align:center"><span class="tile ${cls}" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic(i)}</span><h2 class="t" style="margin-top:12px">${title}</h2><p class="sub">${sub}</p></div>
+ ${st=='pending'?`<div class="card" style="background:var(--blue2)"><div class="b" style="font-size:20px;color:var(--blue)">${leftText(b)}</div><p style="margin:4px 0 0;font-size:15px">אם העסק לא עונה עד אז, הבקשה מתבטלת לבד ולא מחייבים אתכם. נעדכן בהתראה.</p></div>`:''}
+ ${st=='approved'?`<div class="card" style="text-align:center;padding:22px">${S.user?'':qr()}<div class="code" style="margin-top:12px" dir="ltr">${esc(b.code)}</div><p class="small" style="margin:6px 0 0">מראים את הקוד כשמגיעים.</p></div>`:''}
+ <div class="card row" style="margin-top:12px">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi><span class="small">${whenText(b)}</span></span><span class="b">${paid(b.price_agorot)}</span></div>
+ ${b.kind!='online'&&b.address?`<div class="card row" style="margin-top:10px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><bdi class="b grow">${areaOf(b)}</bdi></div>`:''}
+ <div class="row" style="gap:10px;margin-top:10px">${callBtn(b)}${b.lat!=null&&b.kind!='online'?`<button class="btn ghost" data-act="route:${b.lat},${b.lng}">${ic('pin')}ניווט</button>`:''}</div>
+ ${open?`<button class="small b" style="display:block;margin:14px auto 0;color:#B3261E;min-height:44px" data-act="bkcancel">${st=='pending'?'ביטול הבקשה':'ביטול ההזמנה'}</button>`:`<button class="btn" style="margin-top:12px" data-go="t-search">לחפש משהו אחר</button>`}`};
+const bookingOnPage=()=>(S.book.t||[]).find(b=>b.id==S.bk)||(S.user?null:sampleBooking('galim','approved'));
+V['t-ticket']=()=>{const b=bookingOnPage();return `<div class="screen"><div class="body">${back('t-home','ההזמנה שלי')}${b?bookingPage(b):bookState('t','ההזמנה הזו לא נמצאה','')}</div>${tTabs('t-home')}</div>${S.sheet}`};
+const bookState=(side,title,text)=>S.book[side]===undefined?'<p class="sub">טוענים…</p>':S.book[side]===null?'<div class="card"><div class="b">לא הצלחנו לטעון את ההזמנות</div><button class="btn sm" style="margin-top:12px" data-act="bkload">לנסות שוב</button></div>':emptyCard(title,text);
+V['t-bookings']=()=>{const L=S.book.t||[],up=[...waitingOf(L),...nextOf(L)],old=L.filter(b=>!up.includes(b));return `<div class="screen"><div class="body">${back('t-profile','ההזמנות שלי')}
+ ${up.map(bookRow).join('')}
+ ${old.length?`<h3 class="st">הזמנות קודמות</h3>${old.map(bookRow).join('')}`:''}
+ ${L.length?'':S.user&&!S.book.t?bookState('t'):`<div class="card"><div class="b">עוד אין הזמנות</div><p class="small" style="margin:4px 0 12px">אימון שתזמינו יופיע כאן, עם קוד הכניסה שלו.</p><button class="btn sm" data-go="t-now">מה פתוח עכשיו?</button></div>`}
+</div>${tTabs('t-profile')}</div>${S.sheet}`};
+/* on the home page: what is waiting for an answer, or else the next one */
+const homeBooking=()=>{const b=waitingOf(S.book.t)[0]||nextOf(S.book.t).find(b=>b.starts_at);return b?`<h3 class="st">ההזמנה שלי <button data-go="t-bookings" style="min-height:44px">כל ההזמנות</button></h3>${bookRow(b)}`:''};
+const cancelSheet=(title,text,act,yes)=>sheet(title,`<p style="margin:0 0 16px">${text}</p><button class="btn" style="background:#B3261E" data-act="${act}">${yes}</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">חזרה</button>`);
+
+/* the business's side: who is asking, and two buttons */
+const customerFace=(b,px)=>b.customer_photo?`<img class="av" src="${esc(b.customer_photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="av b" style="width:${px}px;height:${px}px">${esc([...tr(b.customer||'?')][0])}</span>`;
+const customerRow=(b,side,px)=>`${customerFace(b,px)}<span class="col grow who"><bdi class="b" style="font-size:17px">${esc(b.customer||'')}</bdi>${side=='s'?`<bdi class="small b">${esc(b.business)}</bdi>`:''}<bdi class="small">${esc(b.service)}</bdi><span class="small">${whenText(b)}</span></span><span class="b">${paid(b.price_agorot)}</span>`;
+const askCard=(b,side)=>`<div class="card" style="border:2px solid var(--blue)"><div class="row">${customerRow(b,side,56)}</div>
+ <div class="row" style="gap:6px;margin-top:10px;color:var(--blue)">${ic('clock')}<span class="b">${leftText(b)}</span></div>
+ <div class="row" style="gap:10px;margin-top:10px"><button class="btn lime" data-act="bkyes:${b.id}" ${S.busy?'disabled':''}>${ic('check')}אישור</button><button class="btn ghost" style="background:var(--paper)" data-act="bkno:${b.id}" ${S.busy?'disabled':''}>דחייה</button></div></div>`;
+const comingRow=(b,side)=>`<div class="card"><div class="row">${customerRow(b,side,44)}</div><div class="row" style="margin-top:8px"><span class="pill" dir="ltr">${esc(b.code||'')}</span><span class="grow"></span>${isNext(b)?`<button class="small b" style="color:#B3261E;min-height:44px" data-act="bkoff:${b.id}">ביטול</button>`:''}</div></div>`;
+const alertsCard=()=>S.user&&inApp()&&S.news.allowed===false?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:17px">כדי לא לפספס הזמנות</div><p style="margin:4px 0 12px;font-size:15px">מפעילים התראות, ויודעים מיד כשמישהו מבקש להזמין. יש 30 דקות לענות.</p><button class="btn sm" style="background:var(--ink)" data-act="${S.news.denied?'locset':'pushon'}">${S.news.denied?'פתיחת ההגדרות':'הפעלת התראות'}</button></div>`:'';
+/* what needs an answer always comes first; `between` is what the page shows before the upcoming ones */
+const bookingsPart=(side,between='')=>{const L=S.book[side],wait=waitingOf(L),next=nextOf(L);return `${wait.length?`<h3 class="st">מחכים לתשובה שלכם <span class="small">${wait.length}</span></h3>${wait.map(b=>askCard(b,side)).join('')}`:''}${between}${next.length?`<h3 class="st">הזמנות קרובות <span class="small">${next.length}</span></h3>${next.slice(0,20).map(b=>comingRow(b,side)).join('')}`:''}`};
+const answer=(id,ok)=>{const side=bookSide();if(S.busy)return;
+ if(!S.user){S.book.p.find(b=>b.id==id).status=ok?'approved':'declined';return toast(ok?'ההזמנה אושרה':'ההזמנה נדחתה')}
+ S.busy='answer';render();native({type:'booking:answer',id,ok,side})};
+
+/* which list the screen needs. A partner's is kept fresh on all their screens, so a new request is noticed at once. */
+const bookSide=()=>S.scr=='s-list'?'s':S.scr[0]=='p'?S.user&&!S.user.business?'':'p':['t-home','t-bookings','t-ticket'].includes(S.scr)?'t':'';
+const loadBookings=()=>{const side=bookSide();if(S.user&&side)native({type:'bookings:load',side})};
+const SHOWS_BOOKINGS=['t-home','t-bookings','t-ticket','p-home','p-customers','s-list'];
+function gotBookings({side,bookings}){
+ const old=S.book[side],fresh=old&&(bookings||[]).some(b=>stateOf(b)=='pending'&&!old.some(o=>o.id==b.id));
+ if(bookings||!old)S.book[side]=bookings;
+ if(side!=bookSide()||S.sheet||S.busy||typing())return;
+ if(SHOWS_BOOKINGS.includes(S.scr)){if(JSON.stringify(old)!=JSON.stringify(S.book[side])||waitingOf(S.book[side]).length)render()}
+ else if(fresh&&side=='p')toast('בקשת הזמנה חדשה מחכה לכם בלוח הבקרה');
+}
+function bookingResult({action,result,id}){
+ S.busy='';S.sheet='';
+ if(result.status=='error')return toast(errorText(result.reason),true);
+ if(action=='booking:new'){S.bk=id;S.scr='t-home';hist.length=0;return go('t-ticket')} /* back never returns to a request that was sent */
+ toast({approve:'ההזמנה אושרה',decline:'ההזמנה נדחתה','booking:cancel':'ההזמנה בוטלה'}[action]);
+}
+function openBooking({booking,side}){
+ if(!S.user)return;
+ if(side=='t'){S.role='t';S.bk=booking;return go('t-ticket')}
+ if(side=='s')return S.user.staff?go('s-list'):undefined;
+ S.role='p';go('p-home');
+}
+setInterval(()=>{if(document.visibilityState=='visible')loadBookings()},15e3);
+
+/* without an account: the same screens with a made-up business that says yes after a few seconds */
+function sampleBooking(place,status,o={}){
+ const p=PLACES.find(x=>x.id==place),now=Date.now();
+ return {id:'sample',business:p.name,address:tr('שד׳ הנשיא 112'),city:'חיפה',lat:SAMPLE_BIZ.lat,lng:SAMPLE_BIZ.lng,photo:null,phone:SAMPLE_BIZ.phone,service:p.cat,kind:'session',minutes:50,price_agorot:p.price*100,starts_at:new Date(timeOf(today()+DAY_MS+18*60*MIN)).toISOString(),code:'FD-482703',created_at:new Date(now).toISOString(),expires_at:new Date(now+30*MIN).toISOString(),status,...o};
+}
+function askSample(place,o){
+ const b=sampleBooking(place,'pending',o);S.book.t=[b];S.bk=b.id;S.scr='t-home';hist.length=0;go('t-ticket');
+ setTimeout(()=>{if(S.user||b.status!='pending')return;b.status='approved';if(S.scr=='t-ticket'&&!S.sheet)toast('ההזמנה אושרה')},5e3);
+}
 
 /* ---------- partner ---------- */
 const KIND=[['gym','חדר כושר'],['studio','סטודיו'],['pt','מאמן/ת אישי/ת'],['group','קבוצת אימון'],['center','מרכז ספורט']];
@@ -772,7 +886,7 @@ const bizTitle=()=>`${field('bname','שם העסק או המאמן/ת','maxlengt
 const bizSports=()=>`<div class="chips wrap" style="margin-bottom:8px">${Object.entries(SPORTS).map(([k,x])=>`<button class="chip ${S.biz.cats.includes(k)?'on':''}" data-act="cat:${k}" aria-pressed="${S.biz.cats.includes(k)}">${sportIc(k)}${x.name}</button>`).join('')}</div>
  ${S.biz.cats.length?`<p class="note" style="margin:0 0 14px"><span>האייקון במפה:</span> <span>${sportOf(S.biz.cats[0]).name}</span>. <span>זה הענף הראשון שבחרתם.</span></p>`:ferr('cats')||'<div style="height:6px"></div>'}`;
 const bizPhone=l=>field('bphone',l,'type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000"',1);
-const nameFields=()=>`${bizTitle()}${lbl('מה מאמנים אצלכם? אפשר לבחור כמה')}${bizSports()}${bizPhone('טלפון, רק לצוות Fitdar')}`;
+const nameFields=()=>`${bizTitle()}${lbl('מה מאמנים אצלכם? אפשר לבחור כמה')}${bizSports()}${bizPhone('טלפון, לצוות Fitdar ולמי שמזמינים אצלכם')}`;
 const whereFields=()=>`${townField('bcity','עיר')}
  ${field('baddr','רחוב ומספר','maxlength="160"')}
  ${S.biz.kind=='pt'?'<p class="note" style="margin:-4px 0 12px">כתבו את המקום שבו אתם מאמנים: סטודיו, חדר כושר או פארק. לא את הבית.</p>':''}
@@ -814,18 +928,20 @@ const saleSum=(L,k)=>L.reduce((n,x)=>n+x[k],0);
 const thisMonth=()=>(S.sales||[]).filter(x=>x.sold_on.startsWith(ymd(new Date()).slice(0,7)));
 const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x.ok).length,st=bizState(b),M=thisMonth();return `
  <h2 class="t"><span>שלום,</span> <bdi>${esc(S.user.first)||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}
+ ${bookingsPart('p',st=='live'?alertsCard()+(b.phone?'':`<div class="card"><div class="b">חסר מספר טלפון</div><p class="small" style="margin:4px 0 12px">מי שמזמין אצלכם צריך דרך להתקשר אליכם.</p><button class="btn sm" data-go="p-info">הוספת טלפון</button></div>`):'')}${st=='live'&&(S.book.p||[]).length?'<h3 class="st">החודש</h3>':'<div style="height:10px"></div>'}
  ${st=='live'?`<div class="kpis">${[['מכירות החודש',paid(saleSum(M,'amount_agorot'))],['רכישות החודש',M.length],['דירוג',b.reviews_count?b.rating.toFixed(1):'–'],['ביקורות',b.reviews_count]].map(([a,v],i)=>`<div class="kpi ${i?'':'hl'}"><span class="small" ${i?'':'style="color:var(--ink)"'}>${a}</span><div class="v">${v}</div></div>`).join('')}</div>`
  :`<div class="card"><div class="row"><span class="b grow">העמוד שלכם</span><span class="b">${ok}/${all.length}</span></div><div class="bar" style="margin-top:10px"><i style="width:${ok/all.length*100}%"></i></div></div>`}
  ${st=='waiting'?sendPart():''}
  ${st=='live'?'<h3 class="st">העמוד שלכם</h3>':'<div style="height:10px"></div>'}${sectionRows()}${previewBtn()}
  ${st=='waiting'?'':sendPart()}
- <p class="note" style="margin-top:14px">ההזמנות באפליקציה ייפתחו יחד עם התשלומים. עד אז מתאמנים רואים אתכם בחיפוש ובמפה.</p>`};
+ <p class="note" style="margin-top:14px">כל הזמנה מחכה לאישור שלכם. עונים תוך 20 דקות, ואחרי 30 דקות היא מתבטלת לבד. הלקוח משלם ישירות לכם, עד שהתשלום באפליקציה ייפתח.</p>`};
 const emptyCard=(a,b)=>`<div class="card"><div class="b">${a}</div><p class="small" style="margin:4px 0 0">${b}</p></div>`;
 V['p-home']=()=>{const top=`<div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><span class="pill bl" style="align-self:center">שותף</span><button class="ib" aria-label="התראות" data-act="notif">${ic('bell')}${unread()?'<span class="dot"></span>':''}</button></div></div>`;
  if(S.user)return `<div class="screen"><div class="body">${top}${partnerHome()}</div>${pTabs('p-home')}</div>${S.sheet}`;
  const D={m:[6840,14,52,0,'+18%'],l:[5790,11,44,0,'+9%'],q:[17920,37,139,0,'+24%']}[S.period];D[3]={m:1163,l:984,q:3046}[S.period];const bars=[3.1,3.9,4.4,5.2,5.8,6.8];return `<div class="screen"><div class="body">
  ${top}
  <h2 class="t"><span>שלום,</span> <bdi>רונית</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${ver}</p>
+ ${bookingsPart('p')}<div style="height:14px"></div>
  <div class="seg">${[['m','החודש'],['l','חודש שעבר'],['q','רבעון']].map(([k,l])=>`<button class="${S.period==k?'on':''}" data-act="period:${k}">${l}</button>`).join('')}</div>
  <div class="kpis" style="margin-top:12px"><div class="kpi hl"><span class="small" style="color:var(--ink)">הכנסות מלקוחות Fitdar</span><div class="v">${nis(D[0])}</div><span class="d" style="color:var(--ink)">${D[4]} מהתקופה הקודמת</span></div><div class="kpi"><span class="small">לקוחות חדשים</span><div class="v">${D[1]}</div><span class="d">+3</span></div><div class="kpi"><span class="small">כניסות</span><div class="v">${D[2]}</div><span class="d">+8</span></div><div class="kpi"><span class="small">עמלה לתשלום</span><div class="v">${nis(D[3])}</div><span class="small">לפני מע״מ</span></div></div>
  <h3 class="st">הכנסות לפי חודש <span class="small">באלפי ₪</span></h3>
@@ -837,7 +953,7 @@ V['p-home']=()=>{const top=`<div class="top"><img class="wm" src="fitdar-wordmar
 </div>${pTabs('p-home')}</div>`};
 
 const CUST=[['נל','נועה לוי','חדשה','לקוחה חדשה · 21.12',1,80,'new','4.9'],['יב','יעל ברק','פעילה','מאז 2.11 · 9 כניסות',9,690,'act','5.0'],['אח','אמל חורי','פעילה','מאז 14.11 · 5 כניסות',5,349,'act','4.2 · אי-הגעה אחת'],['דמ','דניאל מור','חדש','לקוח חדש · 18.12',1,80,'new','חדש'],['סע','סמאח עודה','לא חזרה','כניסה אחרונה 20.11',2,160,'gone','4.7'],['רג','רועי גבאי','פעיל','מאז 30.10 · 11 כניסות',11,890,'act','4.8']];
-V['p-customers']=()=>{if(S.user)return `<div class="screen"><div class="body"><div class="top"><h2 class="t" style="margin:0">לקוחות מ-Fitdar</h2><span class="pill">0</span></div>${emptyCard('עוד אין לקוחות','מי שיזמין אצלכם דרך Fitdar יופיע כאן.')}</div>${pTabs('p-customers')}</div>`;
+V['p-customers']=()=>{if(S.user){const L=(S.book.p||[]).filter(b=>b.status=='approved').sort(byStart).reverse();return `<div class="screen"><div class="body"><div class="top"><h2 class="t" style="margin:0">לקוחות מ-Fitdar</h2><span class="pill">${L.length}</span></div>${L.map(b=>comingRow(b,'p')).join('')||bookState('p','עוד אין לקוחות','מי שיזמין אצלכם דרך Fitdar יופיע כאן.')}</div>${pTabs('p-customers')}</div>${S.sheet}`}
  const L=CUST.filter(c=>S.cust=='all'||c[6]==S.cust);return `<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">לקוחות מ-Fitdar</h2><span class="pill">14 החודש</span></div>
  <div class="field" style="margin-bottom:10px;position:relative"><input aria-label="חיפוש לקוח" placeholder="חיפוש לפי שם או קוד" style="border:0;padding-inline-start:46px"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
@@ -847,7 +963,7 @@ V['p-customers']=()=>{if(S.user)return `<div class="screen"><div class="body"><d
  <p class="note" style="margin-top:12px">פרטי הקשר נשארים באפליקציה. הודעות ללקוחות נשלחות דרך הצ׳אט של Fitdar.</p>
 </div>${pTabs('p-customers')}</div>`};
 
-V['p-scan']=()=>S.user?`<div class="screen"><div class="body">${back('p-home','סריקת קוד כניסה')}${emptyCard('הסריקה תיפתח עם ההזמנות','כל הזמנה תגיע עם קוד, וכאן תסרקו אותו בכניסה.')}</div>${pTabs('')}</div>`:`<div class="screen"><div class="body">${back('p-home','סריקת קוד כניסה')}
+V['p-scan']=()=>S.user?`<div class="screen"><div class="body">${back('p-home','סריקת קוד כניסה')}${emptyCard('הסריקה תיפתח בהמשך','בינתיים מבקשים מהלקוח להראות את הקוד, ומשווים אותו לקוד שליד ההזמנה בלוח הבקרה.')}</div>${pTabs('')}</div>`:`<div class="screen"><div class="body">${back('p-home','סריקת קוד כניסה')}
  ${S.scan?`<div class="card" style="text-align:center;padding:22px"><span class="tile t-l" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic('check')}</span><h2 class="t" style="margin-top:12px">קוד תקין</h2><div class="code" style="font-size:28px">FD-4827</div></div>
  <div class="card list" style="margin-top:10px">${[['לקוחה','נועה לוי'],['אימון','פילאטיס מכשירים · היום 07:00'],['הטבה','אימון ראשון דרך Fitdar, 20%'],['תשלום','₪51 שמור אצל Fitdar, יועבר אליכם אחרי הסריקה'],['דירוג','4.9 · 0 ביטולים מאוחרים'],['עמלת Fitdar',`${paid(fee(80)*100)} (${COM}%) + מע״מ ${paid(vat(fee(80))*100)}`]].map(([a,b])=>`<div class="it"><span class="small" style="width:80px">${a}</span><span class="b grow">${b}</span></div>`).join('')}</div>
  <button class="btn lime" style="margin-top:14px" data-act="checkin">${ic('check')}אישור כניסה</button><button class="btn ghost" style="margin-top:8px" data-act="scan:0">סריקה נוספת</button>`
@@ -908,6 +1024,7 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
 V['s-list']=()=>{const L=S.places||[],wait=L.filter(b=>!b.published&&b.submitted_at),draft=L.filter(b=>!b.published&&!b.submitted_at),live=L.filter(b=>b.published),row=b=>`<div class="card row">${thumb(mainRow(b),52)}<span class="col grow"><span class="b">${esc(b.name)}</span><span class="small">${spans([sportsText(b),townName(b.city)])}</span>${b.lat==null?'<span class="small" style="color:#B3261E">בלי מיקום, לא במפה</span>':''}${!b.published&&b.submitted_at?`<button class="btn sm lime" style="margin-top:8px;align-self:flex-start" data-act="editbiz:${b.id}">בדיקה ואישור</button>`:''}</span><button class="ib" style="background:var(--paper)" data-act="editbiz:${b.id}" aria-label="עריכה">${ic('edit')}</button></div>`;return `<div class="screen"><div class="body">${back('p-profile','ניהול עסקים')}
  <button class="btn" data-act="editbiz:new">${ic('plus')}הוספת עסק</button><p class="note" style="margin:10px 0 0">עסק שמוסיפים מכאן מופיע מיד בחיפוש ובמפה.</p>
  <button class="btn ghost" style="margin-top:12px" data-act="newswrite">${ic('bell')}שליחת חדשות או מבצע</button>
+ <div style="height:12px"></div>${bookingsPart('s',alertsCard())}
  ${wait.length?`<h3 class="st">ממתינים לאישור <span class="small">${wait.length}</span></h3>${wait.map(row).join('')}`:''}
  <h3 class="st">מופיעים באפליקציה <span class="small">${live.length}</span></h3>${live.map(row).join('')||placesState()}
  ${draft.length?`<h3 class="st">עוד לא נשלחו <span class="small">${draft.length}</span></h3>${draft.map(row).join('')}`:''}
@@ -1115,8 +1232,7 @@ function sendNews(){
  const pick=p=>Object.fromEntries(written().map(k=>[k,val(p+k)]));
  native({type:'news:send',title:pick('nt_'),body:pick('nb_')});
 }
-const NOTES={soon:()=>note('ההזמנות ייפתחו בקרוב','אפשר כבר לראות מקומות, שעות ומחירים. ההזמנה באפליקציה תיפתח יחד עם התשלום המאובטח.'),
- invite:()=>note('חבר מביא חבר','נרשמים, ומקבלים קוד אישי לשלוח לחברים.')};
+const NOTES={invite:()=>note('חבר מביא חבר','נרשמים, ומקבלים קוד אישי לשלוח לחברים.')};
 const langSheet=()=>`<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="השפות שלי"><div class="grab"></div>
  <div class="b" style="font-size:20px">אילו שפות אתם מדברים?</div><p class="small" style="margin:4px 0 14px">סמנו את כל השפות שאתם מדברים. תראו רק מקומות שנותנים שירות לפחות באחת מהן.</p>
  ${langChips('lang',S.langs)}
@@ -1173,7 +1289,8 @@ function go(s,isBack){
 /* only the message goes away afterwards: redrawing would close the keyboard on someone typing */
 let tt;function toast(m,bad){S.toast=m;S.toastBad=bad;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast='';phone.querySelector('.toast')?.remove()},bad?4500:2600)}
 function enter(s){
- S.typed={};
+ S.typed={};loadBookings();
+ if(s=='t-ask')S.ask={day:0,at:'18:00',slot:0};
  if(s=='join')planJoin();
  if(s=='t-details'){const u=S.user,town=u&&townOf(u.city);Object.assign(S.f,u?{first:u.first,last:u.last,phone:u.phone.replace(/^\+972/,'0'),email:u.email,city:town?town.he:'',addr:u.address,bio:u.bio,friend:'',photo:''}:{first:'',last:'',phone:'',email:'',city:'',addr:'',photo:''})}
  if(s=='t-pay'){if(S.user){S.pay=undefined;native({type:'pay:load'})}else S.pay??=structuredClone(SAMPLE_PAY)}
@@ -1233,9 +1350,9 @@ function saveMember(){
 }
 document.addEventListener('click',e=>{
  const st=e.target.closest('[data-stop]'),a=e.target.closest('[data-act],[data-go],[data-place]');if(!a)return;
- if(['p-preview','p-service'].includes(S.scr)&&['soon','bookpt','rate','save1','shareplace','onmap'].includes((a.dataset.act||'').split(':')[0]))return toast('זו תצוגה מקדימה. אצל המתאמנים הכפתור עובד');
+ if(['p-preview','p-service'].includes(S.scr)&&['ask','bookpt','rate','save1','shareplace','onmap'].includes((a.dataset.act||'').split(':')[0]))return toast('זו תצוגה מקדימה. אצל המתאמנים הכפתור עובד');
  if(a.dataset.place){S.place=a.dataset.place;S.group=0;return go('t-place')}
- if(a.dataset.go){if(/auth$/.test(a.dataset.go))S.role=S.side=a.dataset.go[0];if(a.dataset.go=='t-ticket'&&S.scr=='t-book'){S.q='';S.scr='t-home';hist.length=0}/* never back into a paid booking */const to=a.dataset.go;return go(S.user&&/auth$/.test(to)?S.role=='p'?partnerStart():traineeStart():to)}
+ if(a.dataset.go){if(/auth$/.test(a.dataset.go))S.role=S.side=a.dataset.go[0];const to=a.dataset.go;return go(S.user&&/auth$/.test(to)?S.role=='p'?partnerStart():traineeStart():to)}
  if(st&&a.dataset.act=='close'&&a.contains(st))return;
  const[k,v,w]=a.dataset.act.split(':');
  if(k=='close'){S.sheet=''}
@@ -1292,7 +1409,21 @@ document.addEventListener('click',e=>{
  else if(k=='safety')S.sheet=safetySheet(false);
  else if(k=='service'){S.svc=v;return go(S.scr=='p-preview'?'p-service':'t-service')}
  else if(k=='bookpt'){S.ok.safe=false;S.err={};S.sheet=safetySheet(true)}
- else if(k=='safeok'){S.err=S.ok.safe?{}:{safe:'צריך לאשר כדי להמשיך'};S.sheet=S.ok.safe?NOTES.soon():safetySheet(true)}
+ else if(k=='safeok'){S.err=S.ok.safe?{}:{safe:'צריך לאשר כדי להמשיך'};if(S.ok.safe)return go('t-ask');S.sheet=safetySheet(true)}
+ else if(k=='ask')return go('t-ask');
+ else if(k=='askday')S.ask.day=+v;
+ else if(k=='askslot')S.ask.slot=+v;
+ else if(k=='asksend')return sendAsk();
+ else if(k=='booking'){S.bk=v;return go('t-ticket')}
+ else if(k=='bkload'){S.book[bookSide()]=undefined;loadBookings()}
+ else if(k=='call')return S.user?openPage(`tel:${v}`):toast('זה עסק לדוגמה. בעסק אמיתי הכפתור מתקשר');
+ else if(k=='bkcancel')S.sheet=stateOf(bookingOnPage())=='pending'?cancelSheet('לבטל את הבקשה?','העסק יקבל על כך הודעה.','bkcancelok','ביטול הבקשה'):cancelSheet('לבטל את ההזמנה?','העסק יקבל על כך הודעה. ביטול פחות מ-8 שעות לפני האימון נחשב ביטול מאוחר.','bkcancelok','ביטול ההזמנה');
+ else if(k=='bkcancelok'){const b=bookingOnPage();S.sheet='';if(!S.user){S.book.t=[{...b,status:'cancelled'}];S.bk=b.id;return toast('ההזמנה בוטלה')}S.busy='cancel';native({type:'booking:cancel',id:b.id})}
+ else if(k=='bkyes')return answer(v,true);
+ else if(k=='bkno')return answer(v,false);
+ else if(k=='bkoff')S.sheet=cancelSheet('לבטל את ההזמנה?','הלקוח יקבל הודעה שההזמנה בוטלה.',`bkoffok:${v}`,'ביטול ההזמנה');
+ else if(k=='bkoffok'){S.sheet='';return answer(v,false)}
+ else if(k=='pushon')return native({type:'push:allow',lang:S.ui});
  else if(k=='rate'){const mine=((S.reviews||{}).list||[]).find(x=>x.mine);S.stars=mine?mine.stars:0;S.f.rtext=mine&&mine.body||'';S.ok.trained=!!mine;S.err={};S.sheet=rateSheet()}
  else if(k=='stars'){S.stars=+v;delete S.err.stars;S.sheet=rateSheet()}
  else if(k=='rateok'){
@@ -1353,7 +1484,8 @@ document.addEventListener('click',e=>{
  else if(k=='terms'){S.prev=S.sheet;S.sheet=termsSheet()}
  else if(k=='close2'){S.sheet=S.prev||'';S.prev=''}
  else if(k=='quick'){S.q=v;S.sheet=quickSheet(v)}
- else if(k=='quickok'){S.sheet='';const q=S.q;go('t-ticket');S.q=q;render();return}
+ else if(k=='quickok'){const n=NOW.find(x=>x.p==S.q);return askSample(n.p,{service:n.what,price_agorot:n.price*100,starts_at:new Date(timeOf(today()+mins(n.start)*MIN)).toISOString()})}
+ else if(k=='booksample')return askSample('galim',{price_agorot:v*100,starts_at:new Date(timeOf(today()+S.day*DAY_MS+mins(SLOTS[S.slot][0])*MIN)).toISOString()});
  else if(k=='pick')S.place=v;
  else if(k=='day')S.day=+v;
  else if(k=='slot')S.slot=+v;
@@ -1370,7 +1502,6 @@ document.addEventListener('click',e=>{
  else if(k=='checkin'){S.scan=0;S.sheet=rateCust();}
  else if(k=='custrated'){S.sheet='';return toast('תודה. הדירוג נשמר בפרופיל של נועה')}
  else if(k=='noshow'){S.noshow=true;return toast('סומן לא הגיע. אמל חויב ₪220, ₪176 (80%) יועברו אליכם')}
- else if(k=='cancel'){return toast('ביטול חינם: הכרטיס לא חויב')}
  else if(k=='biz')S.biz.kind=v;
 render();
 });
@@ -1378,6 +1509,7 @@ document.addEventListener('input',e=>{
  if(e.target.id=='rd'){S.km=+e.target.value;document.getElementById('km').textContent=S.km}
  if(e.target.id=='sq'){S.query=e.target.value;const r=document.getElementById('res');r.innerHTML=results();translate(r)}
  if(e.target.dataset.town){const k=e.target.dataset.town,t=TOWNS.find((_,i)=>TOWN_KEYS[i].includes(plain(e.target.value)));S.typed[k]=e.target.value;setTown(k,t?t.he:'');showTowns(e.target)}
+ if(e.target.id=='askat')S.ask.at=e.target.value;
  if(e.target.id=='tday')S.tday=+e.target.value;
  if(e.target.id=='tat')S.tat=e.target.value;
  if(e.target.id=='until'){S.until=e.target.value;const n=document.getElementById('now');n.innerHTML=S.places&&S.places.length?nowResults():placesState();translate(n)}
@@ -1487,7 +1619,7 @@ function finishOnb(){
 }
 function setUser(u){
  const same=u&&S.user;S.user=u;
- if(!same){S.pay=S.credits=S.sales=S.reviews=null;S.services=null;S.places=undefined}
+ if(!same){S.book=u?{}:{p:[sampleBooking('galim','pending',{id:'ask1',customer:'נועה לוי'})]};S.bk='';S.pay=S.credits=S.sales=S.reviews=null;S.services=null;S.places=undefined}
  if(!u)S.news={on:false,denied:false,asked:true,news:[],seen:null};
  else if(!same)native({type:'news:load',lang:S.ui});
  if(u)Object.assign(S,{sports:u.sports,goals:u.goals,city:u.city,bio:u.bio,km:u.km||5,share:u.shareLocation});
@@ -1537,7 +1669,7 @@ const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invali
  weak_password:'הסיסמה קלה מדי לניחוש. בחרו אחרת',same_password:'זו הסיסמה הקודמת. בחרו אחרת',email_address_invalid:'כתבו כתובת מייל מלאה',email_address_not_authorized:'עוד אי אפשר לשלוח מיילים לכתובת הזו. נסו Google או Apple',
  over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. בקשו קוד חדש למייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
  friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
- incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
+ incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
  staff_account:'חשבון צוות של Fitdar לא נמחק מכאן. פנו לבעלי החשבון'};
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data must not wipe what someone is typing */
@@ -1561,8 +1693,12 @@ function partnerResult({action,result,user}){
 }
 window.fitdarNative=m=>{
  if(m.type=='prefs:load'){if(m.prefs)loadPrefs(S.uiPicked?{...m.prefs,ui:S.ui}:m.prefs);return render()} /* a language picked just now wins */
+ if(m.type=='bookings:state')return gotBookings(m);
+ if(m.type=='booking:result')return bookingResult(m);
+ if(m.type=='booking:open')return openBooking(m);
+ if(m.type=='booking:ping')return loadBookings();
  if(m.type=='news:open'){if(S.user&&!typing()){openNews();render()}return}
- if(m.type=='news:state'){const open=S.sheet&&S.sheet==S.newsHtml;S.news=m.state;if(open){openNews();return render()}if(S.sheet||typing())return;if(['t-home','p-home','t-profile'].includes(S.scr))render();return askNews()}
+ if(m.type=='news:state'){const open=S.sheet&&S.sheet==S.newsHtml;S.news=m.state;if(open){openNews();return render()}if(S.sheet||typing())return;if(['t-home','p-home','t-profile','s-list'].includes(S.scr))render();return askNews()}
  if(m.type=='news:result'){if(S.sheet!=S.newsHtml)S.sheet='';if(m.result=='denied'&&S.sheet!=S.newsHtml)openNews();return m.result=='denied'?render():toast({on:'ההתראות פועלות',off:'ההתראות כבויות',error:'משהו השתבש. נסו שוב'}[m.result],m.result=='error')}
  if(m.type=='news:sent'){S.busy='';if(!m.result.ok){S.sheet=sendSheet();return toast('ההודעה לא נשלחה. נסו שוב',true)}S.sheet='';for(const[k]of LANGS)S.f['nt_'+k]=S.f['nb_'+k]='';return toast(m.result.push?`נשלח ל-${m.result.phones} טלפונים, ומופיע באפליקציה`:'ההודעה מופיעה באפליקציה. התראות לטלפון עוד לא הופעלו',!m.result.push||!!m.result.failed)}
  if(m.type=='auth:session'){if(!m.user)return;setUser(m.user);if(S.scr=='welcome')arrive();return}
@@ -1632,6 +1768,7 @@ function fromHash(){const h=location.hash.slice(1);S.scr=V[h]?h:'welcome';S.shee
 addEventListener('hashchange',fromHash);
 addEventListener('resize',syncMap);
 try{loadPrefs(JSON.parse(localStorage.getItem('fitdar-prefs')))}catch{}
+S.book.p=[sampleBooking('galim','pending',{id:'ask1',customer:'נועה לוי'})];
 fromHash();
 native({type:'auth:ready'});
 native({type:'wearables:refresh'});

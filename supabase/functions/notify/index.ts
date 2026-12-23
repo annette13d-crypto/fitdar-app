@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
 
   let after = '';
   while (true) {
-    const page = await db.from('push_devices').select('token, lang').eq('platform', 'ios').gt('token', after).order('token').limit(PAGE);
+    const page = await db.from('push_devices').select('token, lang').eq('platform', 'ios').eq('news', true).gt('token', after).order('token').limit(PAGE);
     if (page.error) {
       console.error(page.error);
       failed++;

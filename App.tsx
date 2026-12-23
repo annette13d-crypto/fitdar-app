@@ -41,6 +41,7 @@ import * as location from './src/location';
 import * as notifications from './src/notifications';
 import * as partner from './src/partner';
 import { loadCredits, loadPayments, removeCard, setDefaultCard, shareInvoice, type Credit, type Payments } from './src/payments';
+import * as bookings from './src/bookings';
 import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
 import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
@@ -83,6 +84,11 @@ type ScreenMessage =
   | { type: 'reviews:load' | 'reviews:remove'; business: string }
   | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
+  | { type: 'bookings:load'; side: bookings.Side }
+  | { type: 'booking:new'; listing: string; startsAt: string | null; lang: string }
+  | { type: 'booking:answer'; id: string; ok: boolean; side: bookings.Side }
+  | { type: 'booking:cancel'; id: string }
+  | { type: 'push:allow'; lang: string }
   | { type: 'listings:load'; business: string }
   | { type: 'listings:save'; business: string; listing: Listing }
   | { type: 'listings:remove'; business: string; id: string }
@@ -133,7 +139,11 @@ type NativeMessage =
   | { type: 'news:state'; state: notifications.NotificationsState }
   | { type: 'news:result'; result: 'on' | 'off' | 'denied' | 'error' }
   | { type: 'news:sent'; result: notifications.SendResult }
-  | { type: 'news:open' };
+  | { type: 'news:open' }
+  | { type: 'bookings:state'; side: bookings.Side; bookings: bookings.Booking[] | null }
+  | { type: 'booking:result'; action: string; result: Outcome; id: string | null }
+  | { type: 'booking:open'; booking: string; side: string }
+  | { type: 'booking:ping' };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -235,19 +245,29 @@ export default function App() {
       if (!screensReady.current) return;
       sendPlaces();
       sendNews();
+      send({ type: 'booking:ping' });
       location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
     });
     return () => listener.remove();
-  }, [sendWearables, sendPlaces, sendNews, sendLocation]);
+  }, [send, sendWearables, sendPlaces, sendNews, sendLocation]);
 
-  // Tapping a notification opens the list, once the screens exist.
-  const waitingNews = useRef(false);
+  // Tapping a notification opens what it is about, once the screens exist.
+  const waitingTap = useRef<NativeMessage | null>(null);
   useEffect(
     () =>
-      notifications.onTap(() => {
-        if (screensReady.current) send({ type: 'news:open' });
-        else waitingNews.current = true;
+      notifications.onTap((about) => {
+        const message: NativeMessage = about ? { type: 'booking:open', ...about } : { type: 'news:open' };
+        if (screensReady.current) send(message);
+        else waitingTap.current = message;
       }),
+    [send],
+  );
+  useEffect(() => notifications.onArrive(() => send({ type: 'booking:ping' })), [send]);
+
+  const sendBookings = useCallback(
+    async (side: bookings.Side) => {
+      send({ type: 'bookings:state', side, bookings: await bookings.loadBookings(side) });
+    },
     [send],
   );
 
@@ -264,8 +284,8 @@ export default function App() {
           screensReady.current = true;
           location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
           if (waitingLink.current) await followLink(waitingLink.current);
-          if (waitingNews.current) send({ type: 'news:open' });
-          waitingNews.current = false;
+          if (waitingTap.current) send(waitingTap.current);
+          waitingTap.current = null;
           break;
         case 'auth:login': {
           const result = await signIn(message.provider);
@@ -303,7 +323,7 @@ export default function App() {
           const result = await requestDeletion();
           if (result.status === 'ok') {
             // These two need the account, so before signing out.
-            await Promise.all([notifications.turnOff(), wearables.disconnect('garmin')]);
+            await Promise.all([notifications.forgetPhone(), wearables.disconnect('garmin')]);
             await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
             await sendWearables();
           }
@@ -375,6 +395,33 @@ export default function App() {
           send({ type: 'business:saved', result, id: message.id, user: null });
           break;
         }
+        case 'bookings:load':
+          await sendBookings(message.side);
+          break;
+        case 'booking:new': {
+          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt);
+          await sendBookings('t');
+          send({ type: 'booking:result', action: message.type, result, id });
+          // Now there is an answer to wait for, so this is when the phone asks about notifications.
+          if (result.status === 'ok') await notifications.allowBookings(message.lang);
+          break;
+        }
+        case 'booking:answer': {
+          const result = await bookings.answerBooking(message.id, message.ok);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.ok ? 'approve' : 'decline', result, id: message.id });
+          break;
+        }
+        case 'booking:cancel': {
+          const result = await bookings.cancelBooking(message.id);
+          await sendBookings('t');
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
+          break;
+        }
+        case 'push:allow':
+          await notifications.allowBookings(message.lang);
+          await sendNews();
+          break;
         case 'listings:load':
           await sendListings(message.business, true);
           break;
@@ -418,7 +465,7 @@ export default function App() {
           break;
         case 'open':
           // The in-app browser only shows web pages; mail and directions open in their own apps.
-          if (/^mailto:|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
+          if (/^mailto:|^tel:\+?\d+$|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
           else await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
@@ -426,7 +473,7 @@ export default function App() {
           break;
         case 'auth:logout':
           // The next person on this phone must not see this person's workouts.
-          await notifications.turnOff();
+          await notifications.forgetPhone();
           await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
           await sendWearables();
           break;
@@ -456,7 +503,7 @@ export default function App() {
           break;
         }
         case 'news:off': {
-          const ok = await notifications.turnOff();
+          const ok = await notifications.turnOff(message.lang);
           await sendNews();
           send({ type: 'news:result', result: ok ? 'off' : 'error' });
           break;
@@ -473,7 +520,7 @@ export default function App() {
           break;
       }
     },
-    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, sendReviews, finishSignIn, finishAccount, finishPartner, followLink],
+    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, sendReviews, sendBookings, finishSignIn, finishAccount, finishPartner, followLink],
   );
 
   return (
