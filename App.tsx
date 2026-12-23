@@ -85,8 +85,9 @@ type ScreenMessage =
   | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
   | { type: 'bookings:load'; side: bookings.Side }
-  | { type: 'booking:new'; listing: string; startsAt: string | null; lang: string }
+  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; lang: string }
   | { type: 'booking:answer'; id: string; ok: boolean; side: bookings.Side }
+  | { type: 'booking:withdraw'; id: string; offer: bookings.Offer | null; side: bookings.Side }
   | { type: 'booking:cancel'; id: string }
   | { type: 'push:allow'; lang: string }
   | { type: 'listings:load'; business: string }
@@ -399,7 +400,7 @@ export default function App() {
           await sendBookings(message.side);
           break;
         case 'booking:new': {
-          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt);
+          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift);
           await sendBookings('t');
           send({ type: 'booking:result', action: message.type, result, id });
           // Now there is an answer to wait for, so this is when the phone asks about notifications.
@@ -410,6 +411,12 @@ export default function App() {
           const result = await bookings.answerBooking(message.id, message.ok);
           await sendBookings(message.side);
           send({ type: 'booking:result', action: message.ok ? 'approve' : 'decline', result, id: message.id });
+          break;
+        }
+        case 'booking:withdraw': {
+          const result = await bookings.withdrawBooking(message.id, message.offer);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
           break;
         }
         case 'booking:cancel': {

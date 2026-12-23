@@ -4,6 +4,9 @@ import { supabase } from './supabase';
 /** 't': what this person booked. 'p': what was booked with their business. 's': our staff, for businesses without an owner. */
 export type Side = 't' | 'p' | 's';
 
+/** A free session, or one at half price. */
+export type Offer = 'free' | 'half';
+
 export type Booking = {
   id: string;
   business_id: string;
@@ -22,12 +25,18 @@ export type Booking = {
   price_agorot: number;
   /** Single sessions only. */
   starts_at: string | null;
-  status: 'pending' | 'approved' | 'declined' | 'expired' | 'cancelled';
+  status: 'pending' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn';
   /** Once approved. */
   code: string | null;
   created_at: string;
   /** Without an answer by then, the request closes by itself. */
   expires_at: string;
+  /** What the business gave for cancelling something it had approved, and whether it can still be used. */
+  offer: Offer | null;
+  offer_until: string | null;
+  offer_open: boolean;
+  /** The cancelled booking whose offer paid for this one. */
+  gift: string | null;
   customer: string | null;
   customer_photo: string | null;
 };
@@ -61,10 +70,14 @@ export async function loadBookings(side: Side): Promise<Booking[] | null> {
   );
 }
 
-export async function requestBooking(listing: string, startsAt: string | null): Promise<{ result: Outcome; id: string | null }> {
+export async function requestBooking(
+  listing: string,
+  startsAt: string | null,
+  gift: string | null,
+): Promise<{ result: Outcome; id: string | null }> {
   let id: string | null = null;
   const result = await run(async () => {
-    const asked = await supabase.rpc('request_booking', { p_listing: listing, p_starts_at: startsAt });
+    const asked = await supabase.rpc('request_booking', { p_listing: listing, p_starts_at: startsAt, p_gift: gift });
     id = asked.data as string | null;
     return asked;
   });
@@ -73,6 +86,11 @@ export async function requestBooking(listing: string, startsAt: string | null): 
 
 export function answerBooking(id: string, ok: boolean): Promise<Outcome> {
   return run(async () => supabase.rpc('answer_booking', { p_id: id, p_ok: ok }));
+}
+
+/** The business cancels something it approved. */
+export function withdrawBooking(id: string, offer: Offer | null): Promise<Outcome> {
+  return run(async () => supabase.rpc('withdraw_booking', { p_id: id, p_offer: offer }));
 }
 
 export function cancelBooking(id: string): Promise<Outcome> {

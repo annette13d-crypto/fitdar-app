@@ -12,7 +12,8 @@ const APNS = 'https://api.push.apple.com/3/device/';
 
 type Lang = 'he' | 'ar' | 'ru' | 'en';
 type Push = {
-  event: 'request' | 'remind' | 'approved' | 'declined' | 'expired' | 'cancelled';
+  event: 'request' | 'remind' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn';
+  offer: 'free' | 'half' | null;
   booking: string;
   side: 't' | 'p' | 's';
   service: string;
@@ -33,6 +34,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       })
     : '';
   const what = [p.service, when].filter(Boolean).join(' · ');
+  const gift = (free: string, half: string) => (p.offer ? ` ${p.offer === 'free' ? free : half}.` : '');
   const texts: Record<Lang, Record<Push['event'], [string, string]>> = {
     he: {
       request: [`בקשת הזמנה: ${p.customer}`, `${what}. צריך לאשר תוך ${Math.min(n, 20)} דקות.`],
@@ -41,6 +43,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       declined: [`ההזמנה לא אושרה: ${p.business}`, `${what}. לא חויבתם.`],
       expired: [`לא התקבלה תשובה: ${p.business}`, `${what}. ההזמנה בוטלה ולא חויבתם.`],
       cancelled: [`ההזמנה בוטלה: ${p.customer}`, what],
+      withdrawn: [`העסק ביטל את ההזמנה: ${p.business}`, `${what}. מגיע לכם החזר מלא.${gift('קיבלתם אימון חינם', 'קיבלתם 50% הנחה על אימון אחר')}`],
     },
     ar: {
       request: [`طلب حجز: ${p.customer}`, `${what}. يجب الرد خلال ${Math.min(n, 20)} دقيقة.`],
@@ -49,6 +52,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       declined: [`لم يتم تأكيد الحجز: ${p.business}`, `${what}. لم يتم خصم أي مبلغ.`],
       expired: [`لم يصل رد: ${p.business}`, `${what}. أُلغي الحجز ولم يتم خصم أي مبلغ.`],
       cancelled: [`أُلغي الحجز: ${p.customer}`, what],
+      withdrawn: [`ألغى المكان الحجز: ${p.business}`, `${what}. يحق لكم استرداد كامل المبلغ.${gift('حصلتم على تدريب مجاني', 'حصلتم على خصم 50% على تدريب آخر')}`],
     },
     ru: {
       request: [`Запрос на запись: ${p.customer}`, `${what}. Ответьте в течение ${Math.min(n, 20)} мин.`],
@@ -57,6 +61,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       declined: [`Запись не подтверждена: ${p.business}`, `${what}. Деньги не списаны.`],
       expired: [`Ответа не было: ${p.business}`, `${what}. Запись отменена, деньги не списаны.`],
       cancelled: [`Запись отменена: ${p.customer}`, what],
+      withdrawn: [`Заведение отменило запись: ${p.business}`, `${what}. Вам полагается полный возврат.${gift('Вам подарили бесплатную тренировку', 'Вам дали скидку 50% на другую тренировку')}`],
     },
     en: {
       request: [`Booking request: ${p.customer}`, `${what}. Please answer within ${Math.min(n, 20)} minutes.`],
@@ -65,6 +70,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       declined: [`Booking not approved: ${p.business}`, `${what}. You weren't charged.`],
       expired: [`No answer: ${p.business}`, `${what}. The booking was cancelled and you weren't charged.`],
       cancelled: [`Booking cancelled: ${p.customer}`, what],
+      withdrawn: [`The business cancelled: ${p.business}`, `${what}. You get a full refund.${gift('They gave you a free session', 'They gave you 50% off another session')}`],
     },
   };
   return (texts[lang] ?? texts.he)[p.event];

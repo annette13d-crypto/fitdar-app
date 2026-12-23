@@ -9,6 +9,8 @@ export type Review = {
   body: string | null;
   created_at: string;
   mine: boolean;
+  /** Their booking was cancelled by the business. */
+  withdrawn: boolean;
 };
 
 /** null when they could not be loaded. */
