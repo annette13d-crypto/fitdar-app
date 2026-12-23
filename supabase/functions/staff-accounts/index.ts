@@ -1,8 +1,9 @@
 // Creates sign-ins for the founders' dashboard and issues new passwords. Only an active owner may call it.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
+// Only the dashboard's own page may call this from a browser.
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': 'https://fitdar-admin.vercel.app',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const reply = (status: number, body: unknown) =>
@@ -27,6 +28,8 @@ Deno.serve(async (req) => {
   if (!caller) return reply(401, { error: 'not_signed_in' });
   const me = await admin.from('profiles').select('staff_role, active').eq('id', caller.id).single();
   if (me.data?.staff_role !== 'owner' || !me.data.active) return reply(403, { error: 'not_allowed' });
+  const within = await admin.rpc('within_limit', { p_key: `staff:${caller.id}`, p_max: 20, p_window: '1 hour' });
+  if (within.data === false) return reply(429, { error: 'too_many' });
 
   const body = await req.json().catch(() => ({}));
 
