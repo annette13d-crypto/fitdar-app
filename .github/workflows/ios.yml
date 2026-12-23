@@ -2,7 +2,8 @@ name: ios-compile
 on: { push: { branches: [check-ios-030] } }
 jobs:
   build:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
