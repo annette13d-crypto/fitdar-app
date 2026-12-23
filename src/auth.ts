@@ -12,7 +12,15 @@ const REDIRECT_URL = 'fitdar://auth';
 export type Provider = 'apple' | 'google';
 
 /** App language, the languages the person speaks (he, ar, ru, en), which side of the app they use, saved places. */
-export type Prefs = { ui: string; languages: string[]; chosen: boolean; role?: 't' | 'p'; saved?: string[] };
+export type Prefs = {
+  ui: string;
+  languages: string[];
+  chosen: boolean;
+  role?: 't' | 'p';
+  saved?: string[];
+  /** Badges already earned (ids from prototype/app.js). */
+  badges?: string[];
+};
 
 const PREFS_KEY = 'fitdar-prefs';
 

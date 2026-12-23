@@ -145,7 +145,7 @@ const SCREENS=[
  ['welcome','מסך פתיחה','בחירה: מתאמן או שותף'],
  ['t-auth','הרשמה וכניסה','מתאמנים'],['t-details','הפרטים שלי','מתאמנים'],['t-onb','התאמה אישית','מתאמנים'],['t-devices','חיבור שעון ואפליקציות','מתאמנים'],
  ['t-home','בית','מתאמנים'],['t-search','חיפוש: רשימה','מתאמנים'],['t-map','חיפוש: מפה','מתאמנים'],['t-now','פנוי עכשיו','מתאמנים'],['t-place','עמוד מקום','מתאמנים'],
- ['t-book','הזמנת אימון','מתאמנים'],['t-ticket','קוד כניסה','מתאמנים'],['t-join','הרשמה לקורס או לליווי','מתאמנים'],['t-joined','נרשמתם','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-pay','תשלומים וחשבוניות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],['t-saved','מקומות שמורים','מתאמנים'],['t-bookings','ההזמנות שלי','מתאמנים'],
+ ['t-book','הזמנת אימון','מתאמנים'],['t-ticket','קוד כניסה','מתאמנים'],['t-join','הרשמה לקורס או לליווי','מתאמנים'],['t-joined','נרשמתם','מתאמנים'],['t-activity','הפעילות שלי','מתאמנים'],['t-badges','לוח התגים','מתאמנים'],['t-wallet','ארנק והטבות','מתאמנים'],['t-pay','תשלומים וחשבוניות','מתאמנים'],['t-profile','פרופיל','מתאמנים'],['t-saved','מקומות שמורים','מתאמנים'],['t-bookings','ההזמנות שלי','מתאמנים'],
  ['p-auth','הרשמה וכניסה','שותפים'],['p-home','לוח בקרה','שותפים'],['p-customers','לקוחות','שותפים'],['p-scan','סריקת קוד כניסה','שותפים'],['p-listing','העסק שלי','שותפים'],['p-money','עמלות ותשלומים','שותפים'],['s-list','ניהול עסקים','שותפים'],['s-edit','פרטי העסק','שותפים']
 ];
 /* Languages. One list for everything: the app itself, what trainees speak, what businesses serve in. */
@@ -154,7 +154,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',stimes:[],tday:0,tat:'18:00',role:'',saved:[],way:'code',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cat:'pilates',hours:null},pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',auth:'up',stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,onb:0,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cat:'pilates',hours:null},pass:8,rated:false,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
 /* the signed-in person (AppUser in src/account.ts); without an account they are a guest */
@@ -293,6 +293,35 @@ function streak(){
  let i=did(0)?0:1,n=0;while(did(i)){n++;i++}return n;
 }
 const totalXp=()=>S.w.workouts.reduce((n,x)=>n+xp(x),0);
+/* badges: counted from the workouts we have (the last 4 weeks). Once earned, a badge stays: its id is kept in the prefs */
+const kmOf=t=>()=>S.w.workouts.filter(x=>sportName(x.type)==t).reduce((n,x)=>n+(x.km||0),0);
+const countOf=(...t)=>()=>S.w.workouts.filter(x=>t.includes(sportName(x.type))).length;
+const startsAt=ok=>()=>S.w.workouts.filter(x=>ok(new Date(x.start).getHours())).length;
+function bestWeek(){const w={};for(const x of S.w.workouts){const d=new Date(x.start),k=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()).getTime();(w[k]??=new Set()).add(d.getDay())}return Math.max(0,...Object.values(w).map(s=>s.size))}
+const BADGES=[
+ {id:'first',name:'אימון ראשון',how:'מסיימים אימון אחד, מכל סוג.',goal:1,now:()=>S.w.workouts.length},
+ {id:'streak',name:'4 שבועות ברצף',how:'אימון אחד לפחות בכל שבוע, 4 שבועות ברצף.',goal:4,now:streak},
+ {id:'places',name:'3 מקומות שונים',how:'מתאמנים ב-3 מקומות שונים דרך Fitdar.',goal:3,now:()=>0}, /* counts once booking opens */
+ {id:'run',name:'50 ק״מ ריצה',how:'רצים 50 ק״מ בסך הכול ב-4 שבועות.',goal:50,now:kmOf('ריצה')},
+ {id:'dawn',name:'אימון זריחה',how:'מתחילים אימון בין 4:00 ל-7:00 בבוקר.',goal:1,now:startsAt(h=>h>=4&&h<7)},
+ {id:'night',name:'אימון לילה',how:'מתחילים אימון אחרי 21:00.',goal:1,now:startsAt(h=>h>=21)},
+ {id:'week',name:'5 ימים בשבוע',how:'מתאמנים ב-5 ימים שונים באותו שבוע.',goal:5,now:bestWeek},
+ {id:'strength',name:'10 אימוני כוח',how:'10 אימוני כוח ב-4 שבועות.',goal:10,now:countOf('אימון כוח')},
+ {id:'swim',name:'5 אימוני שחייה',how:'5 אימוני שחייה ב-4 שבועות.',goal:5,now:countOf('שחייה')},
+ {id:'ride',name:'100 ק״מ רכיבה',how:'רוכבים 100 ק״מ בסך הכול ב-4 שבועות.',goal:100,now:kmOf('רכיבה')},
+ {id:'calm',name:'5 יוגה או פילאטיס',how:'5 אימוני יוגה או פילאטיס ב-4 שבועות.',goal:5,now:countOf('יוגה','פילאטיס')},
+ {id:'mix',name:'3 ענפי ספורט',how:'3 סוגי אימון שונים ב-4 שבועות.',goal:3,now:()=>new Set(S.w.workouts.map(x=>sportName(x.type)).filter(n=>n!='אימון')).size},
+];
+const gotBadge=b=>S.badges.includes(b.id)||b.now()>=b.goal;
+function keepBadges(){const got=BADGES.filter(gotBadge).map(b=>b.id);if(S.user&&got.length>S.badges.length){S.badges=got;savePrefs()}}
+const HEX='M60 14 105 40v52l-45 26-45-26V40Z';
+function badgeArt(b,size=''){const a=FITDAR_BADGES[b.id],on=gotBadge(b);
+ return `<span class="bdgart ${size} ${on?'':'off'}"><svg viewBox="0 0 120 132" aria-hidden="true"><defs><linearGradient id="bg-${b.id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><clipPath id="bdg-hex"><path d="${HEX}"/></clipPath></defs>
+ <path d="M60 4 113.7 35v62L60 128 6.3 97V35Z" fill="#fff" stroke="${a.rim}" stroke-width="4" stroke-linejoin="round"/><g clip-path="url(#bdg-hex)"><path d="${HEX}" fill="url(#bg-${b.id})"/>${a.art}</g>
+ ${a.num?`<path d="M4 71v28l56 32.5 23-13.3Z" fill="${a.tag[0]}"/><text x="36" y="104" transform="rotate(30 36 104)" dy="4" text-anchor="middle" font-size="20" font-weight="900" fill="${a.tag[1]}">${a.num}</text>`:''}</svg>${on?'':`<i role="img" aria-label="עוד לא הושג">${ic('lock')}</i>`}</span>`}
+const badgeTile=b=>`<button class="bdg ${gotBadge(b)?'':'off'}" data-act="badge:${b.id}">${badgeArt(b)}<span>${b.name}</span></button>`;
+function badgeSheet(b){const on=gotBadge(b),n=Math.min(b.goal,Math.floor(b.now()));
+ return sheet(b.name,`<div style="text-align:center">${badgeArt(b,'big')}<p class="sub" style="margin:0 0 14px">${b.how}</p>${on?`<span class="pill">${ic('check')}הושג</span>`:`<div class="meter"><b style="width:${n/b.goal*100}%"></b></div><p class="small" style="margin:8px 0 0">${n} מתוך ${b.goal}</p>`}</div><button class="btn" style="margin-top:18px" data-act="close">סגירה</button>`)}
 const daysDone=()=>{const d=new Date(),sunday=new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()).getTime();return new Set(S.w.workouts.filter(x=>x.start>=sunday).map(x=>new Date(x.start).getDay()))};
 const greeting=()=>{const h=new Date().getHours();return h<5?'לילה טוב':h<12?'בוקר טוב':h<18?'צהריים טובים':'ערב טוב'};
 const placesState=()=>S.places===undefined?'<p class="sub">טוענים…</p>':S.places===null?'<div class="card"><div class="b">לא הצלחנו לטעון את המקומות</div><button class="btn sm" style="margin-top:12px" data-act="reload">לנסות שוב</button></div>':'<div class="card"><div class="b">עוד אין כאן מקומות</div><p class="small" style="margin:4px 0 0">עסק חדש יופיע כאן ובמפה ברגע שהוא מצטרף.</p></div>';
@@ -489,7 +518,7 @@ V['t-ticket']=()=>`<div class="screen"><div class="body">${back('t-home','קוד
  <div class="card" style="margin-top:10px"><div class="row"><span class="col grow"><span class="b">ביטול חינם עד 8 שעות לפני</span><span class="small">אחר כך 50%. לא הגעתם: חיוב מלא.</span></span><button class="btn sm ghost" style="background:var(--paper)" data-act="cancel">ביטול</button></div></div>
 </div>${tTabs('t-home')}</div>`;
 
-V['t-activity']=()=>{const w=Array.from({length:7},()=>[0,0]),n=streak(),x0=totalXp(),ran=S.w.workouts.filter(x=>sportName(x.type)=='ריצה').reduce((k,x)=>k+(x.km||0),0),rc=S.w.recovery,today=new Date(),sunday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-today.getDay()).getTime();
+V['t-activity']=()=>{const w=Array.from({length:7},()=>[0,0]),n=streak(),x0=totalXp(),rc=S.w.recovery,today=new Date(),sunday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-today.getDay()).getTime();
  S.w.workouts.forEach(x=>{if(x.start>=sunday)w[new Date(x.start).getDay()][1]+=x.minutes});
  const mx=Math.max(100,...w.map(([a,b])=>a+b)),sum=w.reduce((n,[a,b])=>n+a+b,0);
  const rest=[rc.recoveryScore!=null?`התאוששות ${rc.recoveryScore}%`:'',rc.sleepMinutes?`${Math.floor(rc.sleepMinutes/60)}:${String(rc.sleepMinutes%60).padStart(2,'0')} שעות שינה`:'',rc.restingHeartRate?`דופק במנוחה ${rc.restingHeartRate}`:''].filter(Boolean);return `<div class="screen"><div class="body">
@@ -504,8 +533,13 @@ V['t-activity']=()=>{const w=Array.from({length:7},()=>[0,0]),n=streak(),x0=tota
   ${S.w.workouts.slice(0,8).map(x=>`<div class="it">${watchRow(x)}</div>`).join('')}
   ${S.w.workouts.length?'':`<div class="it"><span class="col grow"><span class="b">עוד אין אימונים</span><span class="small">חברו שעון, או הזמינו את האימון הראשון.</span></span><button class="btn sm" data-go="t-devices">חיבור שעון</button></div>`}
  </div>
- <h3 class="st">תגים</h3>
- <div class="awards">${[['award-first.jpg','אימון ראשון',S.w.workouts.length],['award-streak.jpg','4 שבועות ברצף',n>=4],['award-places.jpg','3 מקומות שונים',0],['award-run.jpg','50 ק״מ ריצה',ran>=50]].map(([src,l,on])=>`<figure class="award ${on?'':'off'}"><span class="ph"><img src="${src}" alt="">${on?'':`<i role="img" aria-label="עוד לא הושג">${ic('lock')}</i>`}</span><figcaption>${l}</figcaption></figure>`).join('')}</div>
+ <h3 class="st">תגים <button class="small b" style="color:var(--blue);min-height:44px" data-go="t-badges">לכל התגים</button></h3>
+ <div class="badges">${BADGES.slice(0,4).map(badgeTile).join('')}</div>
+</div>${tTabs('t-activity')}</div>${S.sheet}`};
+
+V['t-badges']=()=>{const n=BADGES.filter(gotBadge).length;return `<div class="screen"><div class="body">${back('t-activity','לוח התגים')}
+ <div class="card" style="margin-bottom:22px"><div class="b" style="font-size:19px">הושגו ${n} מתוך ${BADGES.length}</div><p class="small" style="margin:2px 0 12px">כל אימון מקרב לתג הבא. לחיצה על תג מראה איך משיגים אותו.</p><div class="meter"><b style="width:${n/BADGES.length*100}%"></b></div></div>
+ <div class="badges board">${BADGES.map(badgeTile).join('')}</div>
 </div>${tTabs('t-activity')}</div>${S.sheet}`};
 
 V['t-wallet']=()=>`<div class="screen"><div class="body">
@@ -825,8 +859,8 @@ function translate(root){
  });
 }
 /* remembered on the phone, and on the account when signed in (App.tsx) */
-function savePrefs(){const p={ui:S.ui,languages:S.langs,chosen:S.langsSet,role:S.role||undefined,saved:S.saved};try{localStorage.setItem('fitdar-prefs',JSON.stringify(p))}catch{}native({type:'prefs:save',prefs:p})}
-function loadPrefs(p){if(!p||!LANGS.some(([k])=>k==p.ui))return;const l=(p.languages||[]).filter(x=>LANGS.some(([k])=>k==x));S.ui=p.ui;S.langs=l.length?l:[p.ui];S.langsSet=!!p.chosen;S.role=p.role||S.role;S.saved=p.saved||[]}
+function savePrefs(){const p={ui:S.ui,languages:S.langs,chosen:S.langsSet,role:S.role||undefined,saved:S.saved,badges:S.badges};try{localStorage.setItem('fitdar-prefs',JSON.stringify(p))}catch{}native({type:'prefs:save',prefs:p})}
+function loadPrefs(p){if(!p||!LANGS.some(([k])=>k==p.ui))return;const l=(p.languages||[]).filter(x=>LANGS.some(([k])=>k==x));S.ui=p.ui;S.langs=l.length?l:[p.ui];S.langsSet=!!p.chosen;S.role=p.role||S.role;S.saved=p.saved||[];S.badges=[...new Set([...S.badges,...(p.badges||[])])]}
 const toggle=(list,v)=>{const n=list.includes(v)?list.filter(x=>x!=v):[...list,v];return n.length?n:list}; /* never empty */
 
 /* ---------- render + events ---------- */
@@ -887,6 +921,7 @@ document.addEventListener('click',e=>{
  else if(k=='newscheck')return checkNews();
  else if(k=='newssend')return sendNews();
  else if(k=='langs')S.sheet=langSheet();
+ else if(k=='badge')S.sheet=badgeSheet(BADGES.find(b=>b.id==v));
  else if(k=='lang'){S.langs=toggle(S.langs,v);S.langsSet=true;savePrefs();if(S.sheet)S.sheet=langSheet()}
  else if(k=='blang')S.blangs=toggle(S.blangs,v);
  else if(k=='back'){if(S.scr=='t-onb'&&S.onb)S.onb--;else if(S.scr=='t-details'&&S.user&&!complete(S.user)||S.scr=='p-auth'&&S.user&&!hist.length)return logout();else return go(hist.pop()||v,true)}
@@ -1076,7 +1111,7 @@ function setUser(u){
  else if(!same)native({type:'news:load',lang:S.ui});
  if(u)Object.assign(S,{sports:u.sports,goals:u.goals,city:u.city,bio:u.bio,km:u.km||5});
 }
-function logout(){native({type:'auth:logout'});setUser(null);S.f={};S.ok={};S.busy='';S.code=null;S.saved=[];S.role='';S.bio='';Object.assign(S,SAMPLE_TRAINEE);savePrefs();go('welcome')}
+function logout(){native({type:'auth:logout'});setUser(null);S.f={};S.ok={};S.busy='';S.code=null;S.saved=[];S.badges=[];S.role='';S.bio='';Object.assign(S,SAMPLE_TRAINEE);savePrefs();go('welcome')}
 /* where someone lands once we know who they are */
 function arrive(){
  if(S.user.deletion){go('welcome');S.sheet=keepSheet();return render()}
@@ -1147,11 +1182,11 @@ window.fitdarNative=m=>{
  if(m.type=='places:center'){S.center[m.city]=m.point;if(!S.sheet&&['t-home','t-search','t-map','t-now','t-saved'].includes(S.scr)&&!typing())redraw();return}
  if(m.type=='map:pick'){S.place=m.id;return S.scr=='t-map'?render():undefined}
  if(m.type=='business:saved')return businessSaved(m);
- if(m.type=='wearables:state'){S.w=m.state;
+ if(m.type=='wearables:state'){S.w=m.state;keepBadges();
   // Arrives whenever the app is reopened, so it must not wipe text someone is typing.
   const devOpen=S.sheet&&S.sheet==S.devHtml;
   if(devOpen)openDev(S.devId);
-  if(devOpen||!S.sheet&&(['t-home','t-activity','t-devices','t-profile'].includes(S.scr)||S.scr=='t-onb'&&S.onb==3))redraw();
+  if(devOpen||!S.sheet&&(['t-home','t-activity','t-badges','t-devices','t-profile'].includes(S.scr)||S.scr=='t-onb'&&S.onb==3))redraw();
   return}
  if(m.type=='wearables:result'){S.wbusy='';const n=DEV.find(d=>d.id==m.id).name;
   if(m.result=='waiting'){openDev(m.id);return render()}
