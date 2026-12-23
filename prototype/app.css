@@ -195,12 +195,12 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .badges.board{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 12px}
 .bdg{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;line-height:1.3;font-weight:600;text-align:center}
 .board .bdg{font-size:14px}
-.bdgart{display:block;position:relative;width:64px}
-.board .bdgart{width:92px}
+.bdgart{display:block;position:relative;width:70px;direction:ltr}
+.board .bdgart{width:98px}
 .bdgart.big{width:168px;margin:14px auto 12px}
 .bdgart svg{display:block;width:100%;height:auto}
 .bdgart.off svg{filter:brightness(.7) saturate(.75)}
-.bdgart i{position:absolute;inset:0;margin:auto;width:21px;height:21px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}
+.bdgart i{position:absolute;left:44.6%;top:55.4%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}
 .bdgart i svg.i{width:12px;height:12px;filter:none}
 .board .bdgart i{width:27px;height:27px}.board .bdgart i svg.i{width:15px;height:15px}
 .bdgart.big i{width:42px;height:42px}.bdgart.big i svg.i{width:23px;height:23px}
