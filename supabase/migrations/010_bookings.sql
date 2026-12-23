@@ -157,6 +157,8 @@ begin
       and (status = 'pending' and expires_at > now() or status = 'approved' and starts_at is not null)
   ) then raise exception 'already_booked'; end if;
   if (select count(*) from bookings where user_id = auth.uid() and status = 'pending' and expires_at > now()) >= 5 then raise exception 'too_many'; end if;
+  -- asking and cancelling over and over would flood the business with notifications
+  if (select count(*) from bookings where user_id = auth.uid() and created_at > now() - interval '1 hour') >= 15 then raise exception 'too_many'; end if;
   if p_starts_at is not null and l.group_size is not null and (
     select count(*) from bookings where listing_id = l.id and starts_at = p_starts_at and (status = 'approved' or status = 'pending' and expires_at > now())
   ) >= l.group_size then raise exception 'full'; end if;
@@ -271,6 +273,7 @@ language plpgsql security definer set search_path = public as $$
 declare v_owner uuid; v_withdrawn boolean;
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if not within_limit('review:' || auth.uid(), 20, interval '1 hour') then raise exception 'too_many'; end if; -- from 011
   select owner_id into v_owner from businesses where id = p_business and published;
   if not found then raise exception 'not_found'; end if;
   if v_owner = auth.uid() then raise exception 'own_business'; end if;

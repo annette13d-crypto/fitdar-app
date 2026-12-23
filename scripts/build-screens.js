@@ -6,6 +6,7 @@
  *
  * Usage: node scripts/build-screens.js [prototype folder] [web output folder]
  */
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -68,11 +69,16 @@ let nativeJs = js;
 for (const f of svgs) nativeJs = replaceOnce(nativeJs, f, dataUri(f, 'image/svg+xml'));
 let nativeCss = css;
 for (const f of fonts) nativeCss = replaceOnce(nativeCss, `url(${f})`, `url(${dataUri(f, `font/${path.extname(f).slice(1)}`)})`);
-const tapBridge = `<script>document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('{"type":"tap"}')});</script>`;
+const tapBridge = `document.addEventListener('click',function(e){if(e.target.closest('[data-act],[data-go],[data-place]')&&window.ReactNativeWebView)window.ReactNativeWebView.postMessage('{"type":"tap"}')});`;
+const nativeScripts = [i18n, badges, towns, legal, nativeJs, tapBridge];
+// Only these exact scripts run. Text that slips into the page as code does nothing, and the page itself calls no server:
+// everything goes through the app (App.tsx).
+const hashes = nativeScripts.map((s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`).join(' ');
+const policy = `default-src 'none'; script-src ${hashes}; style-src 'unsafe-inline'; img-src https: data: blob:; font-src data:; base-uri 'none'; form-action 'none'`;
 const nativeHtml = page({
-  head: '',
+  head: `<meta http-equiv="Content-Security-Policy" content="${policy}">\n`,
   style: nativeCss,
-  script: `<script>${i18n}</script><script>${badges}</script><script>${towns}</script><script>${legal}</script><script>${nativeJs}</script>${tapBridge}`,
+  script: nativeScripts.map((s) => `<script>${s}</script>`).join(''),
 });
 fs.writeFileSync(
   path.join(root, 'src', 'screens.ts'),

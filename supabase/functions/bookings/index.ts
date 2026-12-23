@@ -4,7 +4,7 @@
 // notification. The id cannot be guessed and works once, so a call from anyone else finds nothing.
 // Uses the same Apple key as "notify": APNS_KEY and APNS_KEY_ID.
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 const TEAM_ID = 'XLYSZ463S7';
 const TOPIC = 'com.fitdar.app';

@@ -14,7 +14,7 @@
 //   STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET,
 //   GARMIN_CLIENT_ID, GARMIN_CLIENT_SECRET, GARMIN_PUSH_KEY (any long random text)
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 type Provider = {
   authorize: string;
@@ -80,6 +80,18 @@ type Database = ReturnType<typeof database>;
 function must<T>({ data, error }: { data: T; error: { message: string } | null }): T {
   if (error) throw new Error(error.message);
   return data;
+}
+
+/** Sixty in ten minutes from one address, counted in the database. If the count itself fails, people can still connect. */
+async function tooMany(req: Request): Promise<boolean> {
+  // Cloudflare writes this header itself, so it cannot be made up.
+  const from = req.headers.get('cf-connecting-ip');
+  if (!from) return false;
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`fitdar${from}`)));
+  const key = `wearables:${Array.from(hash.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+  const { data, error } = await database().rpc('within_limit', { p_key: key, p_max: 60, p_window: '10 minutes' });
+  if (error) console.error('Could not count the requests', error.message);
+  return data === false;
 }
 
 type GarminTokens = { access_token: string; refresh_token: string; expires_at: string };
@@ -299,6 +311,7 @@ Deno.serve(async (req: Request) => {
     const provider = Object.hasOwn(PROVIDERS, name) ? PROVIDERS[name] : undefined;
     if (!provider || name === 'garmin') return json({ error: 'bad_request' }, 400);
     if (!configured(name)) return json({ error: 'not_configured' }, 503);
+    if (await tooMany(req)) return json({ error: 'too_many' }, 429);
     const { clientId, clientSecret } = credentials(name);
 
     if (action === 'revoke') {
