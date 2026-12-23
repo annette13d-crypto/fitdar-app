@@ -576,10 +576,10 @@ const program=p=>`<div class="screen"><div class="body" style="padding:0">
   <div class="row" style="gap:8px;margin-top:10px">${ic('globe')}<span><span class="b">מדברים כאן:</span> <bdi>${langNames(p.langs)}</bdi></span></div>
   ${suits(p)?'':`<div class="warn" style="margin-top:12px">השירות כאן ניתן בשפה שלא סימנתם, ולכן אולי פחות יתאים לכם. <button class="b" style="color:var(--blue)" data-act="langs">השפות שלי</button></div>`}
   <p style="margin:16px 0">${p.about}</p>${facts(p.facts)}
-  ${p.trial?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">רוצים לנסות קודם?</span><span style="font-size:14px">מפגש ניסיון אחד, בלי להתחייב לקורס</span></span><button class="btn sm" style="background:var(--ink)" data-act="join:trial">ניסיון ב-${nis(p.trial)}</button></div>`:''}
+  ${p.trial?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">רוצים לנסות קודם?</span><span style="font-size:14px">מפגש ניסיון אחד, בלי להתחייב לקורס</span></span><button class="btn sm" style="background:var(--ink)" data-act="plan:trial">ניסיון ב-${nis(p.trial)}</button></div>`:''}
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div>
  </div></div>
- <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="b" style="font-size:20px">${nis(p.price)}</span><span class="small">${per(p)}</span></span><button class="btn" style="width:auto" data-act="join:full">${p.kind=='online'?'להתחיל ליווי':'להרשמה לקורס'}</button></div>
+ <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="b" style="font-size:20px">${nis(p.price)}</span><span class="small">${per(p)}</span></span><button class="btn" style="width:auto" data-act="plan:full">${p.kind=='online'?'להתחיל ליווי':'להרשמה לקורס'}</button></div>
 </div>${S.sheet}`;
 const joinPlace=()=>{const p=PLACES.find(x=>x.id==S.place);return p&&p.kind?p:PLACES.find(x=>x.kind)};
 V['t-join']=()=>{const p=joinPlace(),online=p.kind=='online',trial=S.plan=='trial'&&!!p.trial,sum=trial?p.trial:p.price;return `<div class="screen"><div class="body">${back('t-place',online?'התחלת ליווי':trial?'מפגש ניסיון':'הרשמה לקורס')}
@@ -672,7 +672,7 @@ V['t-wallet']=()=>`<div class="screen"><div class="body">
 /* cards and invoices: S.pay comes from src/payments.ts; without an account this sample shows how it looks */
 const SAMPLE_PAY={cards:[{id:'a',brand:'Visa',last4:'4821',exp_month:8,exp_year:2028,is_default:true},{id:'b',brand:'Mastercard',last4:'1173',exp_month:3,exp_year:2027,is_default:false}],
  invoices:[['1042','2026-12-20','בוקס האוס','קרוספיט',6500],['1037','2026-12-12','סטודיו גלים','כרטיסייה 10 כניסות',69000],['1021','2026-11-28','סטודיו גלים','פילאטיס מכשירים',8000]].map(([number,issued_at,seller,description,amount_agorot])=>({id:number,number:`FD-${number}`,issued_at,seller,description,amount_agorot,card_last4:'4821',status:'paid',buyer_name:'נועה לוי',pdf_url:null}))};
-const paid=n=>'₪'+(n/100).toLocaleString('en-US',{minimumFractionDigits:n%100?2:0});
+const paid=n=>{n=Math.round(n);return '₪'+(n/100).toLocaleString('en-US',{minimumFractionDigits:n%100?2:0})};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const monthName=m=>new Date(+m.slice(0,4),m.slice(5,7)-1,1).toLocaleDateString(LOCALE[S.ui],{month:'long',year:'numeric'});
 const longDate=t=>new Date(t).toLocaleDateString(LOCALE[S.ui],{day:'numeric',month:'long',year:'numeric'});
@@ -738,7 +738,7 @@ const whereFields=()=>`${townField('bcity','עיר')}
 const langFields=()=>`${lbl('באילו שפות אתם נותנים שירות?')}${langChips('blang',S.blangs)}<p class="note" style="margin:8px 0 14px">סמנו את כל השפות. נציע אתכם למתאמנים שמדברים לפחות אחת מהן.</p>`;
 const BIO_MIN=20,PHOTOS_MIN=3,PHOTOS_MAX=6;
 const bioFields=()=>`<div class="field"><label for="f-bbio">כמה מילים על העסק</label><textarea id="f-bbio" data-f="bbio" maxlength="1000" style="min-height:150px" placeholder="מי אתם, למי זה מתאים ומה מיוחד אצלכם"></textarea></div>${ferr('bbio')}`;
-const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${h[0]}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${h[1]}" aria-label="סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>`:'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
+const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${h[0]}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${h[1]}" aria-label="שעת סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>`:'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
 /* the business of whoever is signed in; without an account, the sample */
 const myBiz=()=>S.user?S.user.business:SAMPLE_BIZ;
 /* What must be there before a business can be sent. The database checks the same list (business_missing). */
@@ -1233,7 +1233,7 @@ document.addEventListener('click',e=>{
  else if(k=='forgot')return forgotPass();
  else if(k=='newpass')return newPass();
  else if(k=='details')return sendDetails();
- else if(k=='join'){S.plan=v;return go('t-join')}
+ else if(k=='plan'){S.plan=v;return go('t-join')}
  else if(k=='group')S.group=+v;
  else if(k=='joinok'){if(check({join:S.ok.join?'':'צריך לאשר כדי להמשיך'})){S.ok.join=false;S.scr='t-home';hist.length=0;go('t-joined')}return}
  else if(k=='leave'){go('t-home');return toast('הליווי בוטל. לא יהיו חיובים נוספים')}
