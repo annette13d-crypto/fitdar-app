@@ -1,5 +1,5 @@
 name: ios-compile
-on: { push: { branches: [check-ios-build] } }
+on: { push: { branches: [check-ios-030] } }
 jobs:
   build:
     runs-on: macos-26
