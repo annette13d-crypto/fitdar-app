@@ -190,7 +190,7 @@ function vBiz() {
 }
 
 let D = null; // the business being edited
-const newSell = () => ({ id: null, kind: 'session', name: '', price_agorot: null, sessions: null, months: null, group_size: null, trial_agorot: null, minutes: 60, times: [], platform: null, mode: 'place', photo: null });
+const newSell = () => ({ id: null, kind: 'session', name: '', price_agorot: null, sessions: null, months: null, group_size: null, trial_agorot: null, minutes: 60, times: [], platform: null, mode: 'place', photo: null, about: null, includes: [] });
 function openBiz(b) {
   D = b ? { ...structuredClone(b), phone: S.contacts[b.id]?.phone || '', notes: S.contacts[b.id]?.notes || '' } : { id: null, name: '', kind: 'studio', cats: ['gym'], city: '', address: '', bio: '', langs: ['he'], open_hours: null, photos: [], published: true, listings: [], certificates: [], phone: '', notes: '', lat: null, lng: null };
   D.open_hours ??= Array(7).fill(null); D.photos ??= []; D.files = []; D.known = D.city;
@@ -198,8 +198,10 @@ function openBiz(b) {
 }
 const num = (l, n, v, extra = '') => `<label>${l}<input type="number" inputmode="decimal" min="1" name="${n}" value="${v ?? ''}" ${extra}></label>`;
 const vSell = (l, i) => `<div class="svc" data-i="${i}"><div class="grid"><label>מה מוכרים<select name="l_kind" data-f="lkind">${opts(SELLS, l.kind)}</select></label><label>שם<input name="l_name" maxlength="120" required value="${esc(l.name)}" placeholder="למשל: פילאטיס מכשירים"></label>${num({ session: 'מחיר בשקלים', pass: 'מחיר הכרטיסייה', membership: 'מחיר לחודש', course: 'מחיר הקורס כולו', online: 'מחיר לחודש' }[l.kind], 'l_price', l.price_agorot ? l.price_agorot / 100 : '', 'step="0.01" required')}
-    ${['pass', 'course'].includes(l.kind) ? num(l.kind === 'pass' ? 'כמה כניסות' : 'כמה מפגשים', 'l_sessions', l.sessions, 'required') : ''}${l.kind === 'course' ? num('כמה חודשים', 'l_months', l.months, 'required') + num('מחיר אימון ניסיון (לא חובה)', 'l_trial', l.trial_agorot ? l.trial_agorot / 100 : '', 'step="0.01"') : ''}
+    ${['pass', 'course'].includes(l.kind) ? num(l.kind === 'pass' ? 'כמה כניסות' : 'כמה מפגשים', 'l_sessions', l.sessions, 'required') : ''}${l.kind === 'course' ? num('כמה חודשים', 'l_months', l.months, 'required') + num('מחיר אימון ניסיון (לא חובה)', 'l_trial', l.trial_agorot ? l.trial_agorot / 100 : '', 'step="0.01"') : l.kind === 'pass' ? num('לכמה חודשים בתוקף (לא חובה)', 'l_months', l.months) : ''}
     ${l.kind === 'online' ? `<label>באיזו אפליקציה (לא חובה)<input name="l_platform" maxlength="60" value="${esc(l.platform)}"></label>` : num('אורך בדקות', 'l_minutes', l.minutes, 'min="5" max="600"') + num('עד כמה משתתפים', 'l_group', l.group_size) + `<label>איך זה קורה<select name="l_mode">${opts(MODES, l.mode)}</select></label>`}</div>
+    <label>מה מחכה למתאמנים? מופיע בעמוד של השירות<textarea name="l_about" maxlength="1000" placeholder="מה עושים, למי זה מתאים ומה כדאי להביא">${esc(l.about)}</textarea></label>
+    <label>מה כלול? כל דבר בשורה חדשה<textarea name="l_includes" maxlength="1000" placeholder="ציוד, מגבת, תוכנית אישית">${esc((l.includes || []).join('\n'))}</textarea></label>
     ${['session', 'course'].includes(l.kind) ? `<div class="chips"><span class="small mute">שעות קבועות בשבוע:</span>${l.times.map((t, j) => `<span class="tag">${DAYS[t.day]} ${esc(t.at)}<button type="button" data-act="time-del" data-v="${j}" aria-label="הסרת השעה">✕</button></span>`).join('')}<select name="l_day" aria-label="יום">${opts(DAYS, '0')}</select><input type="time" name="l_at" value="18:00" aria-label="שעה"><button type="button" class="btn g s" data-act="time-add">הוספת שעה</button></div>` : ''}
     <div class="row"><div class="pics">${l.photo || l.file ? `<div><img src="${esc(l.file?.src || l.photo)}" alt="תמונת השירות"><button type="button" data-act="sell-pic-del" aria-label="הסרת התמונה">✕</button></div>` : ''}</div>${l.photo || l.file ? '' : '<label>תמונה לשירות (לא חובה)<input type="file" accept="image/*" data-f="spic"></label>'}</div>
     <button type="button" class="lnk" style="justify-self:start;color:var(--bad)" data-act="sell-del">הסרת השירות</button></div>`;
@@ -235,9 +237,10 @@ function pull() {
   D.open_hours = DAYS.map((_, i) => f.elements['o' + i].checked ? [v('f' + i) || '06:00', v('t' + i) || '22:00'] : null);
   $$('.svc', f).forEach((el, i) => {
     const g = n => $(`[name=l_${n}]`, el)?.value ?? '', l = D.listings[i];
-    Object.assign(l, { kind: g('kind'), name: g('name').trim(), price_agorot: g('price') ? agorot(g('price')) : null, sessions: intOr(g('sessions')), months: intOr(g('months')), group_size: intOr(g('group')), trial_agorot: g('trial') ? agorot(g('trial')) : null, minutes: intOr(g('minutes')), platform: g('platform').trim() || null, mode: g('kind') === 'online' ? 'online' : g('mode') || 'place' });
+    Object.assign(l, { kind: g('kind'), name: g('name').trim(), price_agorot: g('price') ? agorot(g('price')) : null, sessions: intOr(g('sessions')), months: intOr(g('months')), group_size: intOr(g('group')), trial_agorot: g('trial') ? agorot(g('trial')) : null, minutes: intOr(g('minutes')), platform: g('platform').trim() || null, about: g('about').trim() || null, includes: g('includes').split('\n').map(t => t.trim().slice(0, 100)).filter(Boolean).slice(0, 12), mode: g('kind') === 'online' ? 'online' : g('mode') || 'place' });
     if (!['session', 'course'].includes(l.kind)) l.times = [];
-    if (l.kind !== 'course') { l.trial_agorot = null; l.months = null; }
+    if (l.kind !== 'course') l.trial_agorot = null;
+    if (!['course', 'pass'].includes(l.kind)) l.months = null;
   });
 }
 async function locate(address, city) {
