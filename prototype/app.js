@@ -511,7 +511,7 @@ function quickSheet(id){const n=NOW.find(x=>x.p==id),p=PLACES.find(x=>x.id==id);
 const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 /* a weekday in a narrow column: the whole name in Hebrew and Arabic, where it fits; the usual short form in Russian and English */
 const dayTag=i=>rtl()?DAY_NAMES[i]:new Date(2026,1,1+i).toLocaleDateString(LOCALE[S.ui],{weekday:'short'});
-const timesText=l=>l.times.map(t=>`${DAY_NAMES[t.day]} ${t.at}`);
+const timesText=l=>l.times.map(t=>`${DAY_NAMES[t.day]} ${esc(t.at)}`);
 const gallery=p=>p.live?[...new Set([p.item&&p.item.photo,...(p.biz.photos||[])].filter(Boolean))]:[];
 const placeTop=p=>`<div class="cover hero ${p.cls}" style="height:230px">${gallery(p).length?`<div class="gal">${gallery(p).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>${gallery(p).length>1?`<span class="pill w">${ic('cam')}${gallery(p).length}</span>`:''}`:p.ini?`<b style="font-size:64px">${p.ini}</b>`:sportIc(p.sport)}
   <button class="ib" data-act="back:t-search" aria-label="חזרה" style="position:absolute;top:52px;inset-inline-start:16px">${ic('back')}</button>
@@ -543,7 +543,7 @@ const livePlace=p=>{const b=p.biz,L=p.item?[p.item]:b.listings,open=openUntil(b)
   ${L.map(l=>svcRow(l.id,l.photo,esc(l.name),[svcLine(l),timesText(l)],paid(l.price_agorot))).join('')||'<div class="card"><span class="small">העסק עוד לא פרסם מחירים.</span></div>'}
   ${certs.length?`<h3 class="st">תעודות</h3><div class="card list">${certs.map(certRow).join('')}</div>`:''}
   ${pt?safetyCard():''}
-  ${b.open_hours?`<h3 class="st">שעות פעילות</h3><div class="card list">${b.open_hours.map((h,i)=>`<div class="it"><span class="grow ${new Date().getDay()==i?'b':''}">${DAY_NAMES[i]}</span><span dir="ltr">${h?`${h[0]} – ${h[1]}`:''}</span>${h?'':'<span class="small">סגור</span>'}</div>`).join('')}</div>`:''}
+  ${b.open_hours?`<h3 class="st">שעות פעילות</h3><div class="card list">${b.open_hours.map((h,i)=>`<div class="it"><span class="grow ${new Date().getDay()==i?'b':''}">${DAY_NAMES[i]}</span><span dir="ltr">${h?`${esc(h[0])} – ${esc(h[1])}`:''}</span>${h?'':'<span class="small">סגור</span>'}</div>`).join('')}</div>`:''}
   ${S.scr=='p-preview'&&!b.published?`<h3 class="st">דירוג וביקורות</h3>${emptyCard('עוד אין ביקורות','ביקורות של מתאמנים יופיעו כאן אחרי שהעמוד יעלה.')}`:reviewsPart(b)}
   <div class="warn" style="margin-top:14px">${pt?NO_LIABILITY:'Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק.'} <span>מומלץ להתייעץ עם רופא לפני שמתחילים.</span></div>
  </div></div>${S.scr=='p-preview'?`<div class="foot row"><span class="col grow"><span class="b">כך רואים אתכם ב-Fitdar</span><span class="small">תצוגה מקדימה</span></span><button class="btn sm" data-act="back:p-listing">חזרה לעריכה</button></div>`:''}</div>${S.sheet}`};
@@ -775,7 +775,7 @@ const whereFields=()=>`${townField('bcity','עיר')}
 const langFields=()=>`${lbl('באילו שפות אתם נותנים שירות?')}${langChips('blang',S.blangs)}<p class="note" style="margin:8px 0 14px">סמנו את כל השפות. רק מתאמנים שמדברים לפחות אחת מהן יראו אתכם.</p>`;
 const BIO_MIN=20,PHOTOS_MIN=3,PHOTOS_MAX=6;
 const bioFields=()=>`<div class="field"><label for="f-bbio">כמה מילים על העסק</label><textarea id="f-bbio" data-f="bbio" maxlength="1000" style="min-height:150px" placeholder="מי אתם, למי זה מתאים ומה מיוחד אצלכם"></textarea></div>${ferr('bbio')}`;
-const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${h[0]}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${h[1]}" aria-label="שעת סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>`:'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
+const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${esc(h[0])}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${esc(h[1])}" aria-label="שעת סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>`:'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
 /* the business of whoever is signed in; without an account, the sample */
 const myBiz=()=>S.user?S.user.business:SAMPLE_BIZ;
 /* What must be there before a business can be sent. The database checks the same list (business_missing). */
@@ -987,7 +987,7 @@ const svcSheet=()=>{const k=S.skind,course=k=='course',online=k=='online';return
  ${course||k=='session'?field('sgroup','עד כמה משתתפים? (לא חובה)','inputmode="numeric"',1):''}
  ${course?field('strial','מחיר מפגש ניסיון, ₪ (לא חובה)','inputmode="decimal"',1):''}
  ${course||k=='session'?`${field('sminutes','כמה דקות נמשך? (לא חובה)','inputmode="numeric"',1)}
- ${lbl('מתי זה קורה, כל שבוע? (לא חובה)')}<div class="chips wrap">${S.stimes.map((t,i)=>`<button class="chip on" data-act="offtime:${i}" aria-label="הסרה"><span>${DAY_NAMES[t.day]} ${t.at}</span> ✕</button>`).join('')}</div>
+ ${lbl('מתי זה קורה, כל שבוע? (לא חובה)')}<div class="chips wrap">${S.stimes.map((t,i)=>`<button class="chip on" data-act="offtime:${i}" aria-label="הסרה"><span>${DAY_NAMES[t.day]} ${esc(t.at)}</span> ✕</button>`).join('')}</div>
  <div class="row" style="gap:8px;margin:8px 0 14px"><div class="field grow" style="margin:0"><select id="tday" aria-label="יום">${DAY_NAMES.map((d,i)=>`<option value="${i}" ${S.tday==i?'selected':''}>${d}</option>`).join('')}</select></div><div class="field" style="margin:0"><input id="tat" type="time" value="${S.tat}" aria-label="שעה"></div><button class="btn sm" style="min-height:52px" data-act="addtime">הוספה</button></div>`:''}
  ${online?field('splatform','דרך איזו אפליקציה? (לא חובה)','placeholder="TrainingPeaks" maxlength="60"',1):''}
  <div id="calc">${svcCalc()}</div>

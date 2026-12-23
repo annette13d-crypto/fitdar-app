@@ -7,7 +7,7 @@
 // Without them the message still appears in the app, and the answer says push: false.
 // Android phones need the same for Firebase, which is not built yet.
 
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 
 const TEAM_ID = 'XLYSZ463S7';
 const TOPIC = 'com.fitdar.app';
@@ -86,6 +86,9 @@ Deno.serve(async (req: Request) => {
   if (!auth.user) return json({ error: 'signed_out' }, 401);
   const { data: sender } = await db.from('profiles').select('staff_role, active').eq('id', auth.user.id).maybeSingle();
   if (!sender?.active || !['owner', 'admin'].includes(sender.staff_role)) return json({ error: 'not_allowed' }, 403);
+  // Thirty messages an hour is far more than we send, and stops a stolen sign-in from flooding every phone.
+  const { data: within } = await db.rpc('within_limit', { p_key: `notify:${auth.user.id}`, p_max: 30, p_window: '1 hour' });
+  if (within === false) return json({ error: 'too_many' }, 429);
 
   const body = await req.json().catch(() => null);
   const title = texts(body?.title, 80);
