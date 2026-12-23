@@ -770,6 +770,7 @@ const servicesPart=()=>`<h3 class="st">אימונים ומחירים <button dat
 V['p-listing']=()=>`<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">העסק שלי</h2><button class="ib" aria-label="הגדרות" data-go="p-settings">${ic('gear')}</button></div>
  ${returnedNote()}${sectionRows()}${previewBtn()}${sendPart()}
+ <h3 class="st">חשבון</h3><div class="card list" style="padding:4px 16px">${setRow(['gear','הגדרות','p-settings'])}</div>${accountPart()}
 </div>${pTabs('p-listing')}</div>${S.sheet}`;
 const saveBtn=()=>`<button class="btn" style="margin-top:14px" data-act="bizok" ${S.busy?'disabled':''}>${S.busy=='biz'?'שומרים…':'שמירה'}</button>`;
 const section=(title,sub,body)=>`<div class="screen"><div class="body">${back('p-listing',title)}<p class="sub">${sub}</p>${body}</div></div>${S.sheet}`;
@@ -789,6 +790,9 @@ V['p-certs']=()=>section('תעודות מאמן/ת','מאמנים אישיים �
 V['p-preview']=()=>livePlace(mainRow({...myBiz(),listings:S.services||[]}));
 /* everything about the account in one place */
 const setRow=([i,a,act,sub])=>`<button class="it" style="width:100%;text-align:start;min-height:56px" ${/^[ps]-/.test(act)?`data-go="${act}"`:`data-act="${act}"`}>${ic(i)}<span class="grow b">${a}</span>${sub?`<span class="small">${sub}</span>`:''}${ic('chev')}</button>`;
+/* on "My business" too: nobody should have to look for the way out */
+const accountPart=()=>S.user?`<button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
+ <button class="small b" style="display:block;margin:10px auto 0;color:#B3261E;min-height:44px" data-act="del:p">מחיקת חשבון השותף</button>`:'<button class="btn" style="margin-top:18px" data-go="p-auth">הרשמה או כניסה</button>';
 V['p-settings']=()=>{const pt=myBiz()&&myBiz().kind=='pt';return `<div class="screen"><div class="body">${back('p-home','הגדרות')}
  <p class="sub" style="text-align:center"><bdi>${S.user?esc(S.user.email||S.user.phone):'ronit@galim-studio.co.il'}</bdi></p>
  ${[['העסק',[['store','פרטי העסק','p-info'],['pin','כתובת ומיקום','p-where'],['clock','שעות פעילות','p-hours'],['edit','על העסק','p-bio'],['cam','תמונות','p-photos'],['phone','תצוגה מקדימה','p-preview']]],
@@ -797,8 +801,7 @@ V['p-settings']=()=>{const pt=myBiz()&&myBiz().kind=='pt';return `<div class="sc
  ['העדפות',[['bell','התראות','notif',S.news.on?'פועלות':''],['globe','שפת האפליקציה','uis',langNames([S.ui])],['user','פרטי בעל/ת העסק','pdetails']]],
  ['פרטיות ותנאים',[['lock','מדיניות הפרטיות','legal:privacy'],['list','תנאי השותפים','legal:partner-terms'],['msg','כתבו לנו','contact']]],
  ['חשבון',[['heart','עוברים לחשבון מתאמן','role:t'],...(S.user&&S.user.staff?[['users','ניהול עסקים','s-list']]:[])]]].map(([t,rows])=>`<h3 class="st">${t}</h3><div class="card list" style="padding:4px 16px">${rows.map(setRow).join('')}</div>`).join('')}
- <button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
- <button class="small b" style="display:block;margin:10px auto 0;color:#B3261E;min-height:44px" data-act="del:p">מחיקת חשבון השותף</button>
+ ${accountPart()}
 </div></div>${S.sheet}`};
 
 
