@@ -316,3 +316,10 @@ span.logo{background:var(--blue2);border:0}
 .week i{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--paper)}.week i b{background:var(--blue)}.week i .l{background:var(--lime)}
 .legal{font-size:15px;line-height:1.6;user-select:text;-webkit-user-select:text}.legal p{margin:0 0 10px}.legal h3{font-size:17px;margin:20px 0 6px}
 .legal .li{padding-inline-start:16px;position:relative}.legal .li::before{content:"";position:absolute;inset-inline-start:2px;top:10px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+/* pages with a big picture on top */
+.phone .body.page{padding:0}
+.pl{padding:18px}
+#res{padding-bottom:56px}
+/* only on an iPad, see ipad.css */
+.mapside,.tabs.inner,.tabs .rail{display:none}

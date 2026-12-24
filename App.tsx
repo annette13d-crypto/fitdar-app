@@ -478,6 +478,8 @@ export default function App() {
         ref={web}
         source={{ html: SCREENS_HTML, baseUrl: BASE_URL }}
         originWhitelist={['*']}
+        // Otherwise a large iPad treats the screens as a desktop web page.
+        contentMode="mobile"
         style={styles.web}
         onLoadEnd={hideSplash}
         onMessage={onMessage}

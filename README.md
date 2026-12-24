@@ -1,4 +1,4 @@
-# Fitdar iPhone app
+# Fitdar app for iPhone and iPad
 
 Expo SDK 58 project. The app shows the Hebrew screens from `prototype/` inside a native shell
 (icon, launch screen, haptics, safe areas). Everything is bundled, so it works offline.
@@ -62,3 +62,10 @@ Apple Watch is the exception: Apple shares its data only through Apple Health on
 ## Fonts
 
 Rubik, and Tajawal everywhere when the app language is Arabic (also on the map pins). Both are under the SIL Open Font License.
+
+## iPad
+
+The same app and the same screens. `prototype/ipad.css` lays them out for a wide window: the tab bar becomes a menu at
+the side (it also stays on the inner pages), the search shows the list and the map together, and pages use two columns
+from 1000 points. A window narrower than 700 points (split screen) gets the iPhone layout. The rules are only in the
+built app, not in `prototype/index.html`: to see them, run `npm run screens` and open `web-preview/index.html` in a wide window.
