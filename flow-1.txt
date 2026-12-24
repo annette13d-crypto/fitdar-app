@@ -1,0 +1,24 @@
+Anonymous analytics enabled. To opt out, set MAESTRO_CLI_NO_ANALYTICS environment variable to any value before running Maestro.
+
+Running on iPad Pro 13-inch (M5) - iOS 26.2 - E3F9CE40-BF5B-4937-B890-012B8DAEBB96
+ > Flow ipad
+Launch app "com.fitdar.app"... COMPLETED
+Assert that ".*להתאמן.*" is visible... COMPLETED
+Wait for animation to end within 60000 ms...WARNING: GL pipe is running in software mode (Renderer ID=0x1020400)
+ COMPLETED
+Set orientation LANDSCAPE_LEFT... COMPLETED
+Wait for animation to end within 20000 ms... COMPLETED
+Take screenshot 1-welcome-landscape... COMPLETED
+Repeat while "להציץ בלי הרשמה" is visible (up to 6 times)...
+  Tap on "להציץ בלי הרשמה"... COMPLETED
+  Wait for animation to end within 30000 ms... COMPLETED
+Repeat while "להציץ בלי הרשמה" is visible (up to 6 times)... COMPLETED
+Take screenshot 2-home-landscape... COMPLETED
+Repeat while ".*לוחצים על אייקון.*" is not visible (up to 6 times)...
+  Tap on (Optional) "חיפוש", Index: 0... COMPLETED
+  Wait for animation to end within 30000 ms... COMPLETED
+Repeat while ".*לוחצים על אייקון.*" is not visible (up to 6 times)... COMPLETED
+Take screenshot 3-search-landscape... COMPLETED
+Set orientation PORTRAIT... COMPLETED
+Wait for animation to end within 30000 ms... COMPLETED
+Take screenshot 4-search... COMPLETED
