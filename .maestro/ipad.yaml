@@ -4,30 +4,35 @@ appId: com.fitdar.app
 - extendedWaitUntil:
     visible: ".*להתאמן.*"
     timeout: 400000
-- takeScreenshot: 1-welcome
-- tapOn: "להציץ בלי הרשמה"
-- extendedWaitUntil:
-    visible: "למפה"
-    timeout: 300000
-- takeScreenshot: 2-home
-- tapOn: "למפה"
-- extendedWaitUntil:
-    visible: ".*לוחצים על אייקון.*"
-    timeout: 300000
+# The machine is slow: the page is readable before it answers taps.
 - waitForAnimationToEnd:
-    timeout: 20000
-- takeScreenshot: 3-search
+    timeout: 60000
 - setOrientation: LANDSCAPE_LEFT
 - waitForAnimationToEnd:
     timeout: 20000
-- takeScreenshot: 4-search-landscape
-- tapOn:
-    text: ".*סטודיו גלים.*"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 10000
-- takeScreenshot: 5-place-landscape
+- takeScreenshot: 1-welcome-landscape
+- repeat:
+    times: 6
+    while:
+      visible: "להציץ בלי הרשמה"
+    commands:
+      - tapOn: "להציץ בלי הרשמה"
+      - waitForAnimationToEnd:
+          timeout: 30000
+- takeScreenshot: 2-home-landscape
+- repeat:
+    times: 6
+    while:
+      notVisible: ".*לוחצים על אייקון.*"
+    commands:
+      - tapOn:
+          text: "חיפוש"
+          index: 0
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 30000
+- takeScreenshot: 3-search-landscape
 - setOrientation: PORTRAIT
 - waitForAnimationToEnd:
-    timeout: 10000
-- takeScreenshot: 6-place
+    timeout: 30000
+- takeScreenshot: 4-search

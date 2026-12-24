@@ -1,58 +1,49 @@
-# Temporary: runs the app on a simulator, opens the map and tries it, to catch errors before a TestFlight build.
+# Temporary: runs the already built 0.5.4 simulator app on an iPad, to see the map beside the list.
 name: Check iPad
 on:
   push:
     branches: [check-ipad]
 permissions:
   contents: write # only to store the screenshots on the check-ipad-shots branch
+  actions: read # to fetch the built app from the earlier run
 jobs:
-  build:
+  look:
     runs-on: macos-26-intel
-    timeout-minutes: 120
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
-      - run: npm ci
-      - run: npm run screens
-      - run: npx expo prebuild --platform ios --no-install
-      - run: grep -A6 "Orientations~ipad" ios/Fitdar/Info.plist | grep -q LandscapeLeft
-      - run: cat ios/Fitdar/Info.plist | grep -A1 -i location
-      - run: cd ios && pod install
-      - run: |
-          cd ios && set -o pipefail && xcodebuild -workspace Fitdar.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | head -40; tail -20 /tmp/build.log; exit 1; }
-          tail -3 /tmp/build.log
-      - run: cd /tmp/dd/Build/Products/Release-iphonesimulator && tar czf /tmp/app.tgz Fitdar.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
           name: simulator-app
-          path: /tmp/app.tgz
-          retention-days: 3
+          run-id: 51661296813
+          github-token: ${{ github.token }}
+          path: /tmp/app
+      - run: cd /tmp/app && tar xzf app.tgz && ls
       - name: Install Maestro
         run: curl -fsSL https://get.maestro.mobile.dev | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           UDID=$(xcrun simctl list devices available | grep -E "iPad Pro 11|iPad Air 11|iPad Pro" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot $UDID; xcrun simctl bootstatus $UDID
-          xcrun simctl install $UDID /tmp/dd/Build/Products/Release-iphonesimulator/Fitdar.app
-          xcrun simctl location $UDID set 32.8015,34.9900
-          mkdir -p /tmp/shots; cd /tmp/shots
-          (xcrun simctl spawn $UDID log stream --predicate 'process == "Fitdar"' --level error > app.log &)
+          # The first minutes after booting are the slowest; let the machine settle.
+          sleep 240
+          mkdir -p /tmp/shots; cd /tmp/shots; touch /tmp/start
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=900000
           for try in 1 2 3; do
-            maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/ipad.yaml 2>&1 | tee flow.txt
-            grep -q "driver not ready" flow.txt || break
+            xcrun simctl uninstall $UDID com.fitdar.app || true
+            xcrun simctl install $UDID /tmp/app/Fitdar.app
+            xcrun simctl location $UDID set 32.8015,34.9900
+            maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/ipad.yaml 2>&1 | tee flow-$try.txt
+            xcrun simctl io $UDID screenshot last-$try.png
+            find . ~/.maestro/tests $GITHUB_WORKSPACE -name '3-search-landscape.png' | grep -q . && break
           done
-          xcrun simctl io $UDID screenshot last.png
-          pgrep -n Fitdar || echo "::warning::APP NOT RUNNING"
       - if: always()
         run: |
-          find ~/.maestro/tests /Users/runner/work -name '*.png' -newer /tmp/build.log -exec cp {} /tmp/shots/ \; ; cd /tmp/shots && tail -c 20000 app.log > app-tail.txt; rm -f app.log
+          find ~/.maestro/tests /Users/runner/work -name '*.png' -newer /tmp/start -exec cp {} /tmp/shots/ \; ; cd /tmp/shots
           git init -q && git checkout -q -b check-ipad-shots && git add -A
           git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Simulator screenshots"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check-ipad-shots
