@@ -1,5 +1,5 @@
 /*
- * Turns the clickable prototype (index.html, app.css, app.js, i18n.js, badges.js, towns.js, legal.js, fonts, SVGs)
+ * Turns the clickable prototype (index.html, app.css, ipad.css, app.js, i18n.js, badges.js, towns.js, legal.js, fonts, SVGs)
  * into:
  *   src/screens.ts   one self-contained page the iPhone app shows offline
  *   web-preview/      the same screens as a home-screen web app (PWA)
@@ -36,6 +36,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 `;
 
 const css = read('app.css').toString();
+// Wide screens. Only in the built app: in the prototype the phone frame sits in a wide browser window.
+const padCss = read('ipad.css').toString();
 const i18n = read('i18n.js').toString();
 const badges = read('badges.js').toString();
 const towns = read('towns.js').toString();
@@ -52,7 +54,7 @@ function page({ head, style, script }) {
 ${viewport}
 <meta name="color-scheme" content="light">
 <title>Fitdar</title>
-${head}<style>${style}${phoneCss}</style>
+${head}<style>${style}${phoneCss}${padCss}</style>
 </head>
 <body>
 <div class="stage"><aside class="side"><div id="nav"></div></aside><main class="phone" id="phone" aria-live="polite"></main></div>

@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Share, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
@@ -472,7 +472,9 @@ export default function App() {
           break;
         case 'open':
           // The in-app browser only shows web pages; mail and directions open in their own apps.
-          if (/^mailto:|^tel:\+?\d+$|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
+          if (/^mailto:|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
+          // An iPad without an iPhone nearby cannot call: show the number instead.
+          else if (/^tel:\+?\d+$/.test(message.url)) await Linking.openURL(message.url).catch(() => Alert.alert(message.url.slice(4)));
           else await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
@@ -537,6 +539,8 @@ export default function App() {
         ref={web}
         source={{ html: SCREENS_HTML, baseUrl: BASE_URL }}
         originWhitelist={['*']}
+        // Otherwise a large iPad treats the screens as a desktop web page.
+        contentMode="mobile"
         style={styles.web}
         onLoadEnd={hideSplash}
         onMessage={onMessage}
