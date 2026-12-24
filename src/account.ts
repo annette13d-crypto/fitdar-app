@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AuthError, User } from '@supabase/supabase-js';
 
-import { bytes, removePartnerPhotos } from './photos';
+import { bytes, removePartnerFiles } from './photos';
 import { supabase } from './supabase';
 
 export type Business = {
@@ -24,9 +24,33 @@ export type Business = {
 };
 
 /** Someone who works at a business. */
-export type Member = { name: string; role: string; about: string | null; photo: string | null };
+export type Member = {
+  /** Made by the screens; a certificate points at it. */
+  id: string;
+  name: string;
+  role: string;
+  about: string | null;
+  photo: string | null;
+  /** Coaches need a certificate; the front desk does not. */
+  coach: boolean;
+  /** We checked a certificate of theirs. The database fills it in and ignores what is sent. */
+  checked?: boolean;
+};
 
-export type Certificate = { id: string; name: string; url: string; verified_at: string | null };
+/** A coach's certificate, or a paper of the business that only our staff sees. */
+export type PaperKind = 'coach' | 'registration' | 'licence' | 'insurance' | 'other';
+export type Certificate = {
+  id: string;
+  kind: PaperKind;
+  /** The member of the team it belongs to; null for a personal trainer's own and for papers. */
+  member: string | null;
+  name: string;
+  /** In the private bucket `papers`; opened with src/photos.ts. */
+  path: string | null;
+  /** The business chose to show it to trainees. */
+  shown: boolean;
+  verified_at: string | null;
+};
 
 /** A business as it is stored, with what is added outside the form. */
 export type SavedBusiness = Business & {
@@ -46,11 +70,14 @@ export type SavedBusiness = Business & {
   review_note: string | null;
   rating: number | null;
   reviews_count: number;
+  /** For trainees only what is shown and checked; the business and our staff get everything. */
   certificates: Certificate[];
+  /** A personal trainer whose own certificate we checked. */
+  certified: boolean;
 };
 
 export const BUSINESS_COLUMNS =
-  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, paused, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, paused, submitted_at, review_note, rating, reviews_count, certified, certificates (id, kind, member, name, path, shown, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {
@@ -248,7 +275,7 @@ export function requestDeletion(): Promise<Outcome> {
     const requested = await supabase.rpc('request_account_deletion');
     if (!requested.error) {
       const id = await myId();
-      await Promise.all([removePhotos(id), removePartnerPhotos(id)]);
+      await Promise.all([removePhotos(id), removePartnerFiles(id)]);
     }
     return requested;
   });

@@ -1,4 +1,4 @@
-import { BUSINESS_COLUMNS, reasonOf, type Business, type Outcome, type SavedBusiness } from './account';
+import { BUSINESS_COLUMNS, reasonOf, run, type Business, type Outcome, type SavedBusiness } from './account';
 import { LISTING_COLUMNS, type Listing } from './listings';
 import { find, type Point } from './location';
 import { supabase } from './supabase';
@@ -40,9 +40,7 @@ export async function saveBusiness({ id, ...values }: Business, point: Point | n
   }
 }
 
-/** Staff only; the database refuses anyone else. */
-export async function publishBusiness(id: string, published: boolean): Promise<boolean> {
-  const { data, error } = await supabase.from('businesses').update({ published }).eq('id', id).select('id');
-  if (error) console.warn('Could not change what is public', error);
-  return !error && data.length === 1;
+/** Staff only; the database refuses anyone else, and a business whose certificates or papers are missing. */
+export function publishBusiness(id: string, published: boolean): Promise<Outcome> {
+  return run(async () => supabase.from('businesses').update({ published }).eq('id', id).select('id').single());
 }

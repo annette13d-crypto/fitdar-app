@@ -43,6 +43,7 @@ import * as partner from './src/partner';
 import { loadCredits, loadPayments, removeCard, setDefaultCard, shareInvoice, type Credit, type Payments } from './src/payments';
 import * as bookings from './src/bookings';
 import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
+import { paperAddress } from './src/photos';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
 import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
 import { SCREENS_HTML } from './src/screens';
@@ -75,12 +76,15 @@ type ScreenMessage =
   | { type: 'business:save'; business: Business; point: location.Point | null }
   | { type: 'business:photos'; id: string; photos: string[]; add: string[] }
   | { type: 'business:logo'; id: string; photo: string }
-  | { type: 'business:team'; id: string; team: Member[]; gone: string | null }
+  | { type: 'business:team'; id: string; team: Member[]; gone: string | null; paper: partner.NewPaper | null; goneFiles: string[] }
   | { type: 'business:pause'; id: string; paused: boolean }
   | { type: 'business:submit' }
   | { type: 'business:review'; id: string; ok: boolean; note: string }
-  | { type: 'cert:add'; business: string; name: string; photo: string }
-  | { type: 'cert:remove' | 'cert:verify'; id: string }
+  | { type: 'cert:add'; business: string; paper: partner.NewPaper }
+  | { type: 'cert:remove'; id: string; path: string | null }
+  | { type: 'cert:show'; id: string; shown: boolean }
+  | { type: 'cert:open'; id: string; path: string }
+  | { type: 'cert:verify'; id: string }
   | { type: 'sales:load' }
   | { type: 'reviews:load' | 'reviews:remove'; business: string }
   | { type: 'reviews:save'; business: string; stars: number; body: string }
@@ -124,6 +128,7 @@ type NativeMessage =
   | { type: 'credits:state'; credits: Credit[] }
   | { type: 'partner:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'sales:state'; sales: partner.Sale[] }
+  | { type: 'cert:address'; id: string; ok: boolean; url: string | null }
   | {
       type: 'reviews:state';
       business: string;
@@ -369,7 +374,7 @@ export default function App() {
           await finishPartner(message.type, await partner.saveLogo(message.id, message.photo));
           break;
         case 'business:team':
-          await finishPartner(message.type, await partner.saveTeam(message.id, message.team, message.gone));
+          await finishPartner(message.type, await partner.saveTeam(message.id, message.team, message.gone, message.paper, message.goneFiles));
           break;
         case 'business:pause':
           await finishPartner(message.type, await partner.pauseBusiness(message.id, message.paused));
@@ -381,11 +386,22 @@ export default function App() {
           await finishPartner(message.type, await partner.reviewBusiness(message.id, message.ok, message.note));
           break;
         case 'cert:add':
-          await finishPartner(message.type, await partner.addCertificate(message.business, message.name, message.photo));
+          await finishPartner(message.type, await partner.addCertificate(message.business, message.paper));
           break;
         case 'cert:remove':
-          await finishPartner(message.type, await partner.removeCertificate(message.id));
+          await finishPartner(message.type, await partner.removeCertificate(message.id, message.path));
           break;
+        case 'cert:show':
+          await finishPartner(message.type, await partner.showCertificate(message.id, message.shown));
+          break;
+        case 'cert:open': {
+          const url = await paperAddress(message.path);
+          // A PDF opens in the in-app browser, a picture on the screens.
+          const pdf = message.path.endsWith('.pdf');
+          send({ type: 'cert:address', id: message.id, ok: url !== null, url: pdf ? null : url });
+          if (url && pdf) await WebBrowser.openBrowserAsync(url);
+          break;
+        }
         case 'cert:verify':
           await finishPartner(message.type, await partner.verifyCertificate(message.id));
           break;
@@ -405,9 +421,8 @@ export default function App() {
           await sendReviews(message.business, await removeReview(message.business), 'removed');
           break;
         case 'business:publish': {
-          const ok = await publishBusiness(message.id, message.published);
+          const result = await publishBusiness(message.id, message.published);
           await sendPlaces();
-          const result: Outcome = ok ? { status: 'ok' } : { status: 'error', reason: 'unknown' };
           send({ type: 'business:saved', result, id: message.id, user: null });
           break;
         }

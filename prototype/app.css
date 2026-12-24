@@ -276,7 +276,7 @@ img.tile{object-fit:cover}
 .svcph{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;color:var(--blue);font-size:15px}
 .svcph img,.svcph span{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--blue2);display:grid;place-items:center;flex:none}
 .filebtn{position:relative}.filebtn.off{opacity:.6}
-.certpic{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--paper);flex:none;display:block}
+.certpic{width:56px;height:56px;border-radius:12px;background:var(--paper);color:var(--blue);flex:none;display:grid;place-items:center}
 .done{width:28px;height:28px;border-radius:50%;background:var(--lime);display:grid;place-items:center;flex:none}
 .done svg.i{width:16px;height:16px}
 .foot{background:#fff;padding:12px 18px max(20px,env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}

@@ -1,5 +1,5 @@
-import { myId, run, type Member, type Outcome } from './account';
-import { removePhoto, uploadPartnerPhoto } from './photos';
+import { myId, run, type Member, type Outcome, type PaperKind } from './account';
+import { removePapers, removePhoto, uploadPaper, uploadPartnerPhoto } from './photos';
 import { supabase } from './supabase';
 
 /** `photos` are the addresses to keep, in order; `add` are new pictures as base64. At most 6 together. */
@@ -18,8 +18,37 @@ export function saveLogo(business: string, photo: string): Promise<Outcome> {
   });
 }
 
-/** The whole team, in order; a new photo arrives as a data: URL. `gone` is a photo that is no longer shown. */
-export function saveTeam(business: string, team: Member[], gone: string | null): Promise<Outcome> {
+/** A picked certificate or business paper. `data` is base64. */
+export type NewPaper = {
+  kind: PaperKind;
+  member: string | null;
+  name: string;
+  shown: boolean;
+  data: string;
+  ext: 'jpg' | 'pdf';
+};
+
+async function sendPaper(user: string, business: string, paper: NewPaper) {
+  const path = await uploadPaper(user, paper);
+  const { kind, member, name, shown } = paper;
+  const result = await supabase.rpc('add_certificate', {
+    p_business: business, p_kind: kind, p_member: member, p_name: name, p_path: path, p_shown: shown,
+  });
+  if (result.error) await removePapers([path]);
+  return { ...result, path };
+}
+
+/**
+ * The whole team, in order; a new photo arrives as a data: URL. `gone` is a photo that is no longer shown.
+ * `paper` is a new certificate of someone in this team, and `goneFiles` those of someone who left it.
+ */
+export function saveTeam(
+  business: string,
+  team: Member[],
+  gone: string | null,
+  paper: NewPaper | null,
+  goneFiles: string[],
+): Promise<Outcome> {
   return run(async () => {
     const user = await myId();
     const saved = await Promise.all(
@@ -29,8 +58,19 @@ export function saveTeam(business: string, team: Member[], gone: string | null):
           : member,
       ),
     );
+    // The certificate goes first: a public business may not have a coach without one, not even for a moment.
+    const sent = paper && (await sendPaper(user, business, paper));
+    if (sent?.error) return sent;
     const result = await supabase.rpc('set_business_team', { p_id: business, p_team: saved });
-    if (!result.error && gone) await removePhoto(gone);
+    if (result.error) {
+      if (sent) {
+        const undone = await supabase.rpc('remove_certificate', { p_id: sent.data });
+        if (!undone.error) await removePapers([sent.path]);
+      }
+      return result;
+    }
+    if (gone) await removePhoto(gone);
+    await removePapers(goneFiles);
     return result;
   });
 }
@@ -40,15 +80,21 @@ export function pauseBusiness(business: string, paused: boolean): Promise<Outcom
   return run(async () => supabase.rpc('set_business_paused', { p_id: business, p_paused: paused }));
 }
 
-export function addCertificate(business: string, name: string, photo: string): Promise<Outcome> {
+export function addCertificate(business: string, paper: NewPaper): Promise<Outcome> {
+  return run(async () => sendPaper(await myId(), business, paper));
+}
+
+export function removeCertificate(id: string, path: string | null): Promise<Outcome> {
   return run(async () => {
-    const url = await uploadPartnerPhoto(await myId(), photo);
-    return supabase.rpc('add_certificate', { p_business: business, p_name: name, p_url: url });
+    const result = await supabase.rpc('remove_certificate', { p_id: id });
+    if (!result.error && path) await removePapers([path]);
+    return result;
   });
 }
 
-export function removeCertificate(id: string): Promise<Outcome> {
-  return run(async () => supabase.rpc('remove_certificate', { p_id: id }));
+/** Whether trainees can open a coach's certificate. We see it either way. */
+export function showCertificate(id: string, shown: boolean): Promise<Outcome> {
+  return run(async () => supabase.rpc('show_certificate', { p_id: id, p_shown: shown }));
 }
 
 /** Staff only; the database refuses anyone else. */
