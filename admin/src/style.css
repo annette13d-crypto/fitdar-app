@@ -84,7 +84,7 @@ dialog form,dialog .pad{display:grid;gap:18px;padding:26px}
 .foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;bottom:0;background:var(--card);padding:14px 0 26px;margin-bottom:-26px;border-top:1px solid var(--line)}.foot .sp{flex:1}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{padding:0;font-weight:700;margin-bottom:8px}
 .cks{display:flex;flex-wrap:wrap;gap:4px 18px}
-.svc,.mem{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
+.svc,.mem,.paper{border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:12px}
 .hr{display:grid;grid-template-columns:110px 120px 16px 120px;gap:8px;align-items:center}.hr input{min-height:40px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chips .tag button{border:0;background:none;padding:4px;cursor:pointer;line-height:1}
 .chips select,.chips input{width:auto!important}
@@ -103,3 +103,5 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{padding:0;font
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .cert{width:72px;height:54px;object-fit:cover;border-radius:10px;display:block}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stack2{display:grid;gap:8px}
+.paper .list,.mem .list{gap:0;margin:0}.paper .list>div,.mem .list>div{flex-wrap:wrap}.paper .t,.mem .t{min-width:150px}

@@ -16,6 +16,8 @@ const ROLES = { owner: 'מייסד/ת', admin: 'מנהל/ת', editor: 'עורך/
 const ROLE_NOTE = { owner: 'גישה להכול, כולל ניהול הצוות', admin: 'עסקים, מתאמנים והכנסות', editor: 'עסקים ומתאמנים בלבד' };
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MODES = { place: 'פנים אל פנים', online: 'אונליין', both: 'פנים אל פנים או אונליין' };
+const PAPERS = { registration: 'רישום העסק', licence: 'רישיון עסק', insurance: 'ביטוח', other: 'אישור נוסף' };
+const PAPER_NOTE = { registration: 'תעודת עוסק, או תעודת התאגדות של חברה או עמותה', licence: 'הרישיון מהעירייה או מהמועצה, עם אישורי הבטיחות', insurance: 'אישור ביטוח בתוקף שמכסה את המתאמנים', other: 'לא חובה. למשל אישור כיבוי אש, או אישור משרד הבריאות לבריכה' };
 const MAX_PICS = 6, MAX_TEAM = 20;
 const VAT = 0.18;
 
@@ -53,6 +55,8 @@ const why = e => {
   if (e?.code === 'same_password') return 'הסיסמה החדשה זהה לקודמת. בחרו סיסמה אחרת.';
   if (e?.code === 'weak_password') return 'הסיסמה חלשה מדי. בחרו סיסמה ארוכה יותר.';
   if (e?.code === 'reauthentication_needed') return 'עבר זמן מאז הכניסה. צאו, היכנסו שוב ונסו מחדש.';
+  if (/papers_missing/.test(m)) return 'אי אפשר לפרסם: חסרות תעודות או מסמכים של העסק.';
+  if (/too_many_files/.test(m)) return 'יש לעסק יותר מדי קבצים. הסירו קבצים ישנים ונסו שוב.';
   if (/missing_details/.test(m)) return 'כתבו לשותף מה צריך לתקן.';
   if (e?.code === '42501' || /not_allowed/.test(m)) return 'אין לכם הרשאה לפעולה הזאת.';
   return 'הפעולה לא הצליחה. נסו שוב.';
@@ -131,7 +135,7 @@ async function start() {
 const TABS = () => [['home', 'סקירה'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
 function draw() {
   const tabs = TABS(); if (!tabs.some(([k]) => k === S.tab)) S.tab = 'home';
-  const wait = S.biz.filter(sent).length, focus = document.activeElement?.dataset?.f, y = scrollY;
+  const wait = S.biz.filter(b => sent(b) || unchecked(b)).length, focus = document.activeElement?.dataset?.f, y = scrollY;
   $('#app').innerHTML = `<div class="shell"><aside class="side">${logo}
     <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${k === 'biz' && wait ? `<b title="ממתינים לאישור">${wait}</b>` : ''}</button>`).join('')}</nav>
     <div class="me"><div class="row who"><span class="av">${esc(initials(nameOf(S.me) || S.me.email))}</span><div><strong>${esc(nameOf(S.me) || S.me.email)}</strong><span class="small mute">${ROLES[S.me.staff_role]}</span></div></div>
@@ -143,6 +147,18 @@ function draw() {
 const head = (t, extra = '') => `<div class="head"><h1>${t}</h1><button class="btn g" data-act="refresh" aria-label="רענון">${ic('refresh')}</button>${extra}</div>`;
 const addBiz = `<button class="btn" data-act="biz-new">${ic('plus')}הוספת עסק</button>`;
 const sent = b => !b.published && !!b.submitted_at;
+const unchecked = b => b.published && b.certificates.some(c => !c.verified_at); // a page already in the app with files we have not looked at
+/* what the database asks for before a page may be published, in words; the same rules as papers_missing() */
+function lacking(b) {
+  const has = f => b.certificates.some(f), coaches = (b.team || []).filter(m => m.coach !== false), out = [];
+  if (!b.kind) out.push('סוג העסק');
+  if (b.kind === 'pt' && !has(c => c.kind === 'coach' && !c.member)) out.push('תעודת מאמן/ת');
+  if (['studio', 'group'].includes(b.kind) && !coaches.length) out.push('פרופיל של מאמן/ת אחד/ת לפחות, עם תעודה');
+  for (const m of coaches) if (!has(c => c.member === m.id)) out.push(`תעודה של ${m.name || 'מאמן/ת בלי שם'}`);
+  if (['gym', 'center'].includes(b.kind)) for (const k of ['registration', 'licence', 'insurance']) if (!has(c => c.kind === k)) out.push(PAPERS[k]);
+  return out;
+}
+const docs = b => unchecked(b) || (b.published && lacking(b).length > 0);
 const status = b => b.published ? '<span class="tag on">באפליקציה</span>' : sent(b) ? '<span class="tag wait">מחכה לאישור</span>' : `<span class="tag">${b.review_note ? 'הוחזר לתיקון' : b.owner_id ? 'השותף עוד ממלא' : 'טיוטה'}</span>`;
 const sportsOf = b => (b.cats?.length ? b.cats : [b.cat]).map(c => SPORTS[c] || c).join(', ');
 
@@ -157,7 +173,7 @@ function bars(rows, fmt, label) {
 
 /* ---------- overview ---------- */
 function vHome() {
-  const live = S.biz.filter(b => b.published), wait = S.biz.filter(sent), week = Date.now() - 7 * 864e5;
+  const live = S.biz.filter(b => b.published), wait = S.biz.filter(sent), paper = S.biz.filter(docs), week = Date.now() - 7 * 864e5;
   const fresh = S.people.filter(p => new Date(p.created_at) > week).length, m = isoDay().slice(0, 7);
   const inc = S.sales.filter(s => s.sold_on.startsWith(m)).reduce((t, s) => t + s.commission_agorot, 0);
   const weeks = Array.from({ length: 12 }, (_, i) => { const to = Date.now() - (11 - i) * 7 * 864e5, from = to - 7 * 864e5; const d = new Date(from + 864e5);
@@ -166,6 +182,7 @@ function vHome() {
   return `${head(`שלום${S.me.first_name || S.me.full_name ? ' ' + esc(S.me.first_name || S.me.full_name.split(' ')[0]) : ''}`, addBiz)}<div class="stack">
     <div class="kpis"><button class="kpi" data-act="go-biz" data-v="live"><b>${live.length}</b><span>עסקים באפליקציה</span></button>
       <button class="kpi ${wait.length ? 'hot' : ''}" data-act="go-biz" data-v="wait"><b>${wait.length}</b><span>עסקים שמחכים לאישור</span></button>
+      <button class="kpi ${paper.length ? 'hot' : ''}" data-act="go-biz" data-v="docs"><b>${paper.length}</b><span>עסקים באפליקציה עם מסמכים לבדיקה או חסרים</span></button>
       <button class="kpi" data-act="tab" data-v="people"><b>${S.people.length}</b><span>מתאמנים רשומים</span></button>
       <button class="kpi" data-act="tab" data-v="signups"><b>${S.signups.length}</b><span>נרשמו מוקדם באתר</span></button>
       <div class="kpi"><b>${fresh}</b><span>מתאמנים חדשים בשבוע האחרון</span></div>
@@ -178,24 +195,25 @@ function vHome() {
 /* ---------- businesses ---------- */
 function bizRows() {
   const q = S.q.trim().toLowerCase();
-  return S.biz.filter(b => (S.st === 'all' || { live: b.published, wait: sent(b), rest: !b.published && !sent(b), solo: !b.owner_id }[S.st]) && (!S.kind || b.kind === S.kind) && (!S.cat || b.cats.includes(S.cat)) && (!S.city || b.city === S.city) && (!q || [b.name, b.city, b.address, S.contacts[b.id]?.phone, S.accounts[b.owner_id]?.email].join(' ').toLowerCase().includes(q)));
+  return S.biz.filter(b => (S.st === 'all' || { live: b.published, wait: sent(b), rest: !b.published && !sent(b), solo: !b.owner_id, docs: docs(b) }[S.st]) && (!S.kind || b.kind === S.kind) && (!S.cat || b.cats.includes(S.cat)) && (!S.city || b.city === S.city) && (!q || [b.name, b.city, b.address, S.contacts[b.id]?.phone, S.accounts[b.owner_id]?.email].join(' ').toLowerCase().includes(q)));
 }
 const priceOf = b => { const p = b.listings.map(l => l.price_agorot); return p.length ? (p.length > 1 ? 'מ-' : '') + nis(Math.min(...p)) : '<span class="mute">אין</span>'; };
 const accountCell = b => b.owner_id ? `${esc(accountName(b.owner_id))}<br><button class="lnk" data-act="link" data-v="${b.id}">ניהול החיבור</button>` : `<button class="btn g s" data-act="link" data-v="${b.id}">חיבור חשבון</button>`;
 function vBiz() {
   const rows = bizRows(), n = f => S.biz.filter(f).length;
-  return `${head('עסקים', addBiz)}<div class="bar"><div class="seg">${[['all', 'הכול', S.biz.length], ['wait', 'מחכים לאישור', n(sent)], ['live', 'באפליקציה', n(b => b.published)], ['rest', 'עוד לא נשלחו', n(b => !b.published && !sent(b))], ['solo', 'בלי חשבון שותף', n(b => !b.owner_id)]].map(([k, t, c]) => `<button data-act="st" data-v="${k}" aria-pressed="${S.st === k}">${t} ${c}</button>`).join('')}</div>
+  return `${head('עסקים', addBiz)}<div class="bar"><div class="seg">${[['all', 'הכול', S.biz.length], ['wait', 'מחכים לאישור', n(sent)], ['docs', 'מסמכים לטיפול', n(docs)], ['live', 'באפליקציה', n(b => b.published)], ['rest', 'עוד לא נשלחו', n(b => !b.published && !sent(b))], ['solo', 'בלי חשבון שותף', n(b => !b.owner_id)]].map(([k, t, c]) => `<button data-act="st" data-v="${k}" aria-pressed="${S.st === k}">${t} ${c}</button>`).join('')}</div>
     <input type="search" data-f="q" placeholder="חיפוש לפי שם, עיר או טלפון" aria-label="חיפוש עסק" value="${esc(S.q)}">
     <select data-f="kind" aria-label="סוג עסק">${opts(KINDS, S.kind, 'כל סוגי העסקים')}</select><select data-f="cat" aria-label="ענף">${opts(SPORTS, S.cat, 'כל הענפים')}</select><select data-f="city" aria-label="עיר">${opts(same(S.biz.map(b => b.city)), S.city, 'כל הערים')}</select></div>
-  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>עסק</th><th>ענף</th><th>עיר</th><th>טלפון</th><th>מחיר</th><th>חשבון השותף</th><th>מצב</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(b => `<tr><td><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(KINDS[b.kind] || 'סוג לא צוין')}</span></td><td>${esc(sportsOf(b))}</td><td>${esc(b.city)}${b.lat == null ? '<br><span class="small mute">לא על המפה</span>' : ''}</td><td class="n"><span class="ltr">${esc(S.contacts[b.id]?.phone || '')}</span></td><td class="n">${priceOf(b)}</td><td>${accountCell(b)}</td><td>${status(b)}</td>
-    <td><div class="acts">${sent(b) ? '' : `<button class="btn g s" data-act="pub" data-v="${b.id}">${b.published ? 'הסתרה' : 'פרסום'}</button>`}<button class="btn ${sent(b) ? '' : 'g'} s" data-act="biz-edit" data-v="${b.id}">${sent(b) ? 'בדיקה ואישור' : 'עריכה'}</button>${isAdmin() ? `<button class="btn gbad s" data-act="biz-del" data-v="${b.id}">מחיקה</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${S.biz.length ? 'אין עסקים שמתאימים לסינון.<button class="btn g s" data-act="clear">ניקוי הסינון</button>' : 'עוד אין עסקים. הוסיפו את הראשון, והוא יופיע באפליקציה ברגע שתפרסמו.' + addBiz}</div>`}</div>`;
+  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>עסק</th><th>ענף</th><th>עיר</th><th>טלפון</th><th>מחיר</th><th>חשבון השותף</th><th>מצב</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(b => `<tr><td><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(KINDS[b.kind] || 'סוג לא צוין')}</span></td><td>${esc(sportsOf(b))}</td><td>${esc(b.city)}${b.lat == null ? '<br><span class="small mute">לא על המפה</span>' : ''}</td><td class="n"><span class="ltr">${esc(S.contacts[b.id]?.phone || '')}</span></td><td class="n">${priceOf(b)}</td><td>${accountCell(b)}</td><td>${status(b)}${docs(b) ? `<br><span class="small mute">${unchecked(b) ? 'יש מסמכים לבדיקה' : 'חסרים מסמכים'}</span>` : ''}</td>
+    <td><div class="acts">${sent(b) ? '' : `<button class="btn g s" data-act="pub" data-v="${b.id}">${b.published ? 'הסתרה' : 'פרסום'}</button>`}<button class="btn ${sent(b) ? '' : 'g'} s" data-act="biz-edit" data-v="${b.id}">${sent(b) ? 'בדיקה ואישור' : 'עריכה'}</button>${isAdmin() ? `<button class="btn gbad s" data-act="biz-del" data-v="${b.id}">מחיקה</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${S.biz.length ? 'אין עסקים שמתאימים לסינון.<button class="btn g s" data-act="clear">ניקוי הסינון</button>' : 'עוד אין עסקים. הוסיפו את הראשון, והוא יופיע באפליקציה אחרי שתעלו את המסמכים ותפרסמו.' + addBiz}</div>`}</div>`;
 }
 
 let D = null; // the business being edited
 const newSell = () => ({ id: null, kind: 'session', name: '', price_agorot: null, sessions: null, months: null, group_size: null, trial_agorot: null, minutes: 60, times: [], platform: null, mode: 'place', photo: null, about: null, includes: [] });
 function openBiz(b) {
-  D = b ? { ...structuredClone(b), phone: S.contacts[b.id]?.phone || '', notes: S.contacts[b.id]?.notes || '' } : { id: null, name: '', kind: 'studio', cats: ['gym'], city: '', address: '', bio: '', langs: ['he'], open_hours: null, photos: [], team: [], published: true, listings: [], certificates: [], phone: '', notes: '', lat: null, lng: null };
-  D.open_hours ??= Array(7).fill(null); D.photos ??= []; D.team ??= []; D.files = []; D.known = D.city;
+  D = b ? { ...structuredClone(b), phone: S.contacts[b.id]?.phone || '', notes: S.contacts[b.id]?.notes || '' } : { id: null, name: '', kind: 'studio', cats: ['gym'], city: '', address: '', bio: '', langs: ['he'], open_hours: null, photos: [], team: [], published: false, listings: [], certificates: [], phone: '', notes: '', lat: null, lng: null };
+  D.open_hours ??= Array(7).fill(null); D.photos ??= []; D.team ??= []; D.files = []; D.gone = [];
+  for (const m of D.team) { m.id ??= crypto.randomUUID(); m.coach ??= true; } D.known = D.city;
   vBizForm();
 }
 const num = (l, n, v, extra = '') => `<label>${l}<input type="number" inputmode="decimal" min="1" name="${n}" value="${v ?? ''}" ${extra}></label>`;
@@ -209,18 +227,26 @@ const vSell = (l, i) => `<div class="svc" data-i="${i}"><div class="grid"><label
     <button type="button" class="lnk" style="justify-self:start;color:var(--bad)" data-act="sell-del">הסרת השירות</button></div>`;
 const vMember = (m, i) => `<div class="mem"><div class="grid"><label>שם מלא<input name="m_name" maxlength="80" required value="${esc(m.name)}"></label><label>תפקיד<input name="m_role" maxlength="80" required value="${esc(m.role)}" placeholder="למשל: מאמנת פילאטיס"></label></div>
     <label>כמה מילים (לא חובה)<textarea name="m_about" maxlength="300" placeholder="במה הם מתמחים ועם מי הם עובדים">${esc(m.about)}</textarea></label>
+    <label class="ck"><input type="checkbox" name="m_coach" data-f="coach" ${m.coach ? 'checked' : ''}>מאמן/ת מתאמנים, ולכן צריך תעודה</label>
+    ${m.coach ? `<div class="stack2"><strong class="small">תעודת הסמכה</strong>${fileRows(D.certificates.filter(c => c.member === m.id))}${addFile('coach:' + m.id, 'הוספת תעודה')}</div>` : ''}
     <div class="row">${m.photo || m.file ? `<div class="pics"><div><img src="${esc(m.file?.src || m.photo)}" alt="${esc(m.name)}"><button type="button" data-act="mem-pic-del" data-v="${i}" aria-label="הסרת התמונה">✕</button></div></div>` : `<label>תמונה (לא חובה)<input type="file" accept="image/*" data-f="mpic" data-v="${i}"></label>`}</div>
     <div class="row">${i ? `<button type="button" class="lnk" data-act="mem-up" data-v="${i}">להעלות ברשימה</button>` : ''}<button type="button" class="lnk" style="color:var(--bad)" data-act="mem-del" data-v="${i}">הסרה מהצוות</button></div></div>`;
 /* sent for approval: check, call, then approve or send back */
-const vReview = b => !b || !sent(b) ? '' : `<section class="note stack"><strong>נשלח לאישור ב-${day(b.submitted_at)}</strong><span>בודקים פרטים, תמונות ותעודות, ואפשר להתקשר${D.phone ? ` ל-<a class="ltr" href="tel:${esc(D.phone)}">${esc(D.phone)}</a>` : ''} לפני שמאשרים. האישור מאשר גם את התעודות.</span>
+const vReview = b => !b || !sent(b) ? '' : `<section class="note stack"><strong>נשלח לאישור ב-${day(b.submitted_at)}</strong><span>בודקים פרטים, תמונות, תעודות ומסמכים, ואפשר להתקשר${D.phone ? ` ל-<a class="ltr" href="tel:${esc(D.phone)}">${esc(D.phone)}</a>` : ''} לפני שמאשרים. האישור מאשר גם את התעודות והמסמכים.</span>
   <label>מה צריך לתקן? השותף יראה את זה באפליקציה<input name="note" maxlength="500"></label><div class="row"><button type="button" class="btn" data-act="approve">אישור ופרסום</button><button type="button" class="btn g" data-act="send-back">החזרה לתיקון</button></div></section>`;
-const vCerts = () => D.certificates.length || D.kind === 'pt' ? `<fieldset><legend>תעודות מאמן/ת</legend>${D.certificates.length ? `<div class="list">${D.certificates.map(c => `<div><a href="${esc(c.url)}" target="_blank" rel="noopener"><img class="cert" src="${esc(c.url)}" alt="פתיחת התעודה"></a><div class="t"><strong>${esc(c.name)}</strong><br><span class="small mute">${c.verified_at ? 'מאושרת, מתאמנים רואים אותה' : 'עוד לא נבדקה'}</span></div>${c.verified_at ? '' : `<button type="button" class="btn g s" data-act="cert-ok" data-v="${c.id}">אישור</button>`}<button type="button" class="btn gbad s" data-act="cert-del" data-v="${c.id}">הסרה</button></div>`).join('')}</div>` : '<p class="small mute">עוד לא הועלו תעודות. מאמנים אישיים מעלים אותן מהאפליקציה.</p>'}</fieldset>` : '';
+/* the files are private, so each one opens through an address that lasts five minutes */
+const fileRows = l => l.length ? `<div class="list">${l.map(c => `<div><div class="t">${c.file ? `<label class="small">שם המסמך<input data-cname="${c.id}" maxlength="120" required value="${esc(c.name)}"></label>` : `<strong>${esc(c.name)}</strong><br>`}<span class="small mute">${c.file ? 'יעלה בשמירה' : c.verified_at ? 'נבדק ואושר' : 'עוד לא נבדק'}</span>
+      ${c.kind === 'coach' ? `<label class="ck small"><input type="checkbox" data-f="cshow" data-v="${c.id}" ${c.shown ? 'checked' : ''}>מתאמנים יכולים לפתוח את התעודה</label>` : ''}</div><button type="button" class="btn g s" data-act="cert-open" data-v="${c.id}">פתיחה</button>${c.verified_at || c.file ? '' : `<button type="button" class="btn s" data-act="cert-ok" data-v="${c.id}">אישור</button>`}<button type="button" class="btn gbad s" data-act="cert-del" data-v="${c.id}">הסרה</button></div>`).join('')}</div>` : '';
+const addFile = (v, t) => `<label class="small">${t}, תמונה או PDF<input type="file" accept="image/*,application/pdf" data-f="cfile" data-v="${v}"></label>`;
+const vCerts = () => { const l = D.certificates.filter(c => c.kind === 'coach' && !c.member); return D.kind === 'pt' || l.length ? `<fieldset><legend>תעודות מאמן/ת</legend>${fileRows(l)}${addFile('coach:', 'הוספת תעודה')}</fieldset>` : ''; };
+const vPapers = () => ['gym', 'center'].includes(D.kind) || D.certificates.some(c => c.kind !== 'coach') ? `<fieldset><legend>מסמכי העסק</legend><p class="small mute">רק צוות Fitdar והעסק רואים אותם. מתאמנים לא רואים אותם אף פעם.</p>${Object.entries(PAPERS).map(([k, t]) => { const l = D.certificates.filter(c => c.kind === k); return `<div class="paper"><div><strong>${t}</strong><br><span class="small mute">${PAPER_NOTE[k]}</span></div>${fileRows(l)}${addFile(k, l.length ? 'הוספת קובץ' : 'העלאת המסמך')}</div>`; }).join('')}</fieldset>` : '';
+const vLacking = () => { const l = lacking(D); return l.length ? `<p class="note">${D.published ? 'חסר' : 'אי אפשר לפרסם עדיין. חסר'}: ${l.map(esc).join(', ')}.</p>` : ''; };
 const vRevs = () => { const l = S.reviews.filter(x => x.business_id === D.id); return l.length ? `<fieldset><legend>ביקורות (${l.length}), דירוג ${esc(D.rating)}</legend><div class="list">${l.map(x => `<div><div class="t"><strong>${x.stars} מתוך 5</strong> <span class="small mute">${esc(reviewer(x))}, ${day(x.created_at)}</span>${x.body ? `<br>${esc(x.body)}` : ''}</div>${isAdmin() ? `<button type="button" class="btn gbad s" data-act="rev-del" data-v="${x.id}">מחיקה</button>` : ''}</div>`).join('')}</div></fieldset>` : ''; };
 const reviewer = x => { const p = [...S.people, ...S.team].find(p => p.id === x.user_id); return p ? nameOf(p) || p.email : 'חשבון שנמחק או שותף'; };
 function vBizForm() {
   const d = $('#dlg'), y = d.scrollTop, was = d.open;
   ask(`<form data-form="biz"><div class="row">${D.logo ? `<img class="cert" style="object-fit:contain" src="${esc(D.logo)}" alt="הלוגו של העסק">` : ''}<h1>${D.id ? 'עריכת עסק' : 'הוספת עסק'}</h1></div>${vReview(S.biz.find(b => b.id === D.id))}${D.id ? `<p class="small mute">חשבון השותף: ${D.owner_id ? esc(accountName(D.owner_id)) : 'עוד לא מחובר. מחברים מרשימת העסקים.'}</p>` : ''}
-    <div class="grid"><label>שם העסק<input name="name" required maxlength="120" value="${esc(D.name)}"></label><label>סוג עסק<select name="kind">${opts(KINDS, D.kind, D.kind ? undefined : 'בחירה')}</select></label>
+    <div class="grid"><label>שם העסק<input name="name" required maxlength="120" value="${esc(D.name)}"></label><label>סוג עסק<select name="kind" data-f="bkind">${opts(KINDS, D.kind, D.kind ? undefined : 'בחירה')}</select></label>
       <label>עיר<input name="city" required maxlength="80" list="cities" value="${esc(D.city)}"><datalist id="cities">${TOWNS.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label><label>רחוב ומספר<input name="address" maxlength="160" value="${esc(D.address)}"></label></div>
     <label>על העסק<textarea name="bio" maxlength="1000">${esc(D.bio)}</textarea></label>
     <fieldset><legend>ענפים, אפשר לבחור כמה</legend><div class="cks">${Object.entries(SPORTS).map(([k, t]) => `<label class="ck"><input type="checkbox" name="cats" value="${k}" ${D.cats.includes(k) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>
@@ -229,9 +255,9 @@ function vBizForm() {
     <fieldset><legend>שעות פתיחה</legend>${DAYS.map((t, i) => `<div class="hr"><label class="ck"><input type="checkbox" name="o${i}" data-f="oh" ${D.open_hours[i] ? 'checked' : ''}>${t}</label>${D.open_hours[i] ? `<input type="time" name="f${i}" value="${esc(D.open_hours[i][0])}" aria-label="פתיחה"><span>–</span><input type="time" name="t${i}" value="${esc(D.open_hours[i][1])}" aria-label="סגירה">` : '<span class="mute">סגור</span>'}</div>`).join('')}</fieldset>
     <fieldset><legend>תמונות</legend><div class="pics">${D.photos.map((p, i) => `<div><img src="${esc(p)}" alt=""><button type="button" data-act="pic-del" data-v="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}${D.files.map((f, i) => `<div><img src="${f.src}" alt=""><button type="button" data-act="file-del" data-v="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}</div>
       ${D.photos.length + D.files.length < MAX_PICS ? '<input type="file" name="pics" accept="image/*" multiple data-f="pics" aria-label="בחירת תמונות">' : ''}<p class="small mute">עד 6 תמונות כלליות. הראשונה מופיעה בחיפוש.</p></fieldset>
-    <fieldset><legend>הצוות</legend><p class="small mute">המאמנים והעובדים שמופיעים בעמוד של העסק, לפי הסדר. מוסיפים רק מי שהסכימו להופיע.</p>${D.team.map(vMember).join('')}${D.team.length < MAX_TEAM ? `<button type="button" class="btn g" style="justify-self:start" data-act="mem-add">${ic('plus')}הוספה לצוות</button>` : ''}</fieldset>${vCerts()}${vRevs()}
+    <fieldset><legend>הצוות</legend><p class="small mute">המאמנים והעובדים שמופיעים בעמוד של העסק, לפי הסדר. מוסיפים רק מי שהסכימו להופיע.</p>${D.team.map(vMember).join('')}${D.team.length < MAX_TEAM ? `<button type="button" class="btn g" style="justify-self:start" data-act="mem-add">${ic('plus')}הוספה לצוות</button>` : ''}</fieldset>${vCerts()}${vPapers()}${vRevs()}
     <fieldset><legend>רק לצוות</legend><div class="grid"><label>טלפון ליצירת קשר<input name="phone" type="tel" dir="ltr" maxlength="40" value="${esc(D.phone)}"></label><label>הערות<input name="notes" maxlength="1000" value="${esc(D.notes)}"></label></div></fieldset>
-    <div class="foot"><label class="ck"><input type="checkbox" name="published" ${D.published ? 'checked' : ''}>מופיע באפליקציה</label><span class="sp"></span><p class="err" role="alert"></p><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`);
+    ${vLacking()}<div class="foot"><label class="ck"><input type="checkbox" name="published" ${D.published ? 'checked' : ''}>מופיע באפליקציה</label><span class="sp"></span><p class="err" role="alert"></p><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`);
   if (was) d.scrollTop = y;
 }
 /* what is typed goes back into D before the form is drawn again */
@@ -241,7 +267,8 @@ function pull() {
   const on = $$('[name=cats]:checked', f).map(x => x.value); // the first one draws the icon on the map, so the order stays
   D.cats = [...D.cats.filter(c => on.includes(c)), ...on.filter(c => !D.cats.includes(c))]; D.note = v('note').trim();
   D.langs = $$('[name=langs]:checked', f).map(x => x.value); D.published = f.elements.published.checked;
-  $$('.mem', f).forEach((el, i) => { const g = n => $(`[name=m_${n}]`, el).value.trim(); Object.assign(D.team[i], { name: g('name'), role: g('role'), about: g('about') || null }); });
+  $$('.mem', f).forEach((el, i) => { const g = n => $(`[name=m_${n}]`, el).value.trim(); Object.assign(D.team[i], { name: g('name'), role: g('role'), about: g('about') || null, coach: $('[name=m_coach]', el).checked }); });
+  $$('[data-cname]', f).forEach(el => { D.certificates.find(c => c.id === el.dataset.cname).name = el.value.trim(); });
   D.open_hours = DAYS.map((_, i) => f.elements['o' + i].checked ? [v('f' + i) || '06:00', v('t' + i) || '22:00'] : null);
   $$('.svc', f).forEach((el, i) => {
     const g = n => $(`[name=l_${n}]`, el)?.value ?? '', l = D.listings[i];
@@ -260,8 +287,8 @@ async function locate(address, city) {
   }
   return { lat: null, lng: null };
 }
-async function shrink(file) {
-  const img = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+async function shrink(file, max = 1600) {
+  const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
   c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('image')), 'image/jpeg', .85));
 }
@@ -271,23 +298,38 @@ const upload = async blob => {
   must(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' }));
   return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
 };
-const picsOf = b => [b?.logo, ...(b?.photos || []), ...(b?.listings || []).map(l => l.photo), ...(b?.certificates || []).map(c => c.url), ...(b?.team || []).map(m => m.photo)].filter(Boolean);
+const picsOf = b => [b?.logo, ...(b?.photos || []), ...(b?.listings || []).map(l => l.photo), ...(b?.team || []).map(m => m.photo)].filter(Boolean);
 const must = r => { if (r.error) throw r.error; return r.data; };
+async function addCert(c) { // a paper goes up first and its row right after; our own uploads count as checked
+  const path = `${S.me.id}/${crypto.randomUUID()}.${c.file.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
+  must(await sb.storage.from('papers').upload(path, c.file, { contentType: c.file.type }));
+  const { data, error } = await sb.rpc('add_certificate', { p_business: D.id, p_kind: c.kind, p_member: c.member, p_name: c.name, p_path: path, p_shown: c.shown });
+  if (error) { await sb.storage.from('papers').remove([path]); throw error; }
+  Object.assign(c, { id: data, path, verified_at: new Date().toISOString(), file: null });
+}
+async function saveCerts(old) {
+  for (const c of D.certificates) if (c.file) await addCert(c); else if (old.find(x => x.id === c.id)?.shown === !c.shown) must(await sb.rpc('show_certificate', { p_id: c.id, p_shown: c.shown }));
+  if (!D.gone.length) return;
+  must(await sb.from('certificates').delete().in('id', D.gone.map(c => c.id)));
+  await sb.storage.from('papers').remove(D.gone.map(c => c.path));
+  D.gone = [];
+}
 async function saveBiz() {
   pull();
   if (!D.langs.length) throw { say: 'בחרו לפחות שפה אחת.' };
   if (!D.cats.length) throw { say: 'בחרו לפחות ענף אחד.' };
   if (D.city !== D.known && !TOWNS.includes(D.city)) throw { say: 'בחרו עיר מתוך הרשימה.' };
-  const old = S.biz.find(b => b.id === D.id);
-  const row = { name: D.name, kind: D.kind || null, cat: D.cats[0], cats: D.cats, city: D.city, address: D.address || null, bio: D.bio || null, langs: D.langs, open_hours: D.open_hours.some(Boolean) ? D.open_hours : null, published: D.published, updated_by: S.me.id };
+  const old = S.biz.find(b => b.id === D.id), lack = lacking(D);
+  if (D.published && !old?.published && lack.length) throw { say: `אי אפשר לפרסם. חסר: ${lack.join(', ')}. כדי לשמור בינתיים, בטלו את הסימון ״מופיע באפליקציה״.` };
+  const row = { name: D.name, kind: D.kind || null, cat: D.cats[0], cats: D.cats, city: D.city, address: D.address || null, bio: D.bio || null, langs: D.langs, open_hours: D.open_hours.some(Boolean) ? D.open_hours : null, published: D.published && !!old?.published, updated_by: S.me.id };
   if (!old || old.lat == null || old.city !== row.city || (old.address || null) !== row.address) Object.assign(row, await locate(row.address, row.city));
   for (const f of [...D.files]) { D.photos.push(await upload(f.blob)); D.files.splice(D.files.indexOf(f), 1); }
   for (const l of D.listings) if (l.file) { l.photo = await upload(l.file.blob); delete l.file; }
   for (const m of D.team) if (m.file) { m.photo = await upload(m.file.blob); delete m.file; }
   row.photos = D.photos; row.team = D.team;
-  // stays hidden until its services are in, so the app never shows half a business; D.id is kept so a retry does not add it twice
-  if (D.id) { if (!must(await sb.from('businesses').update(old ? row : { ...row, published: false }).eq('id', D.id).select('id')).length) throw { code: '42501' }; }
-  else D.id = must(await sb.from('businesses').insert({ ...row, published: false }).select('id').single()).id;
+  // stays hidden until its services and papers are in, so the app never shows half a business; D.id is kept so a retry does not add it twice
+  if (D.id) { if (!must(await sb.from('businesses').update(row).eq('id', D.id).select('id')).length) throw { code: '42501' }; }
+  else D.id = must(await sb.from('businesses').insert(row).select('id').single()).id;
   must(await sb.from('business_contacts').upsert({ business_id: D.id, phone: D.phone || null, notes: D.notes || null }));
   const gone = (old?.listings || []).filter(l => !D.listings.some(x => x.id === l.id)).map(l => l.id);
   if (gone.length) must(await sb.from('listings').delete().in('id', gone));
@@ -295,7 +337,8 @@ async function saveBiz() {
     const { id, created_at, business_id, ...v } = l;
     if (id) must(await sb.from('listings').update(v).eq('id', id)); else l.id = must(await sb.from('listings').insert({ ...v, business_id: D.id }).select('id').single()).id;
   }
-  if (!old && D.published) must(await sb.from('businesses').update({ published: true }).eq('id', D.id));
+  await saveCerts(old?.certificates || []);
+  if (D.published && !old?.published) must(await sb.from('businesses').update({ published: true }).eq('id', D.id));
   const dropped = picsOf(old).filter(p => !picsOf(D).includes(p)).map(picPath).filter(Boolean);
   if (dropped.length) await sb.storage.from('photos').remove(dropped);
   closeDlg();
@@ -414,6 +457,7 @@ async function staffCall(body) {
 const sure = (title, text, act, id, btn, bad = true) => ask(`<form data-form="sure" data-do="${act}" data-id="${id}"><h1>${title}</h1><p>${text}</p><div class="foot"><p class="err" role="alert"></p><span class="sp"></span><button type="button" class="btn g" data-act="close" autofocus>ביטול</button><button class="btn ${bad ? 'bad' : ''}">${btn}</button></div></form>`, true);
 
 /* ---------- actions ---------- */
+const dropCerts = f => { D.gone.push(...D.certificates.filter(c => f(c) && !c.file)); D.certificates = D.certificates.filter(c => !f(c)); };
 const A = {
   google: async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } }); if (error) vLogin(why(error)); },
   logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
@@ -422,7 +466,7 @@ const A = {
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
   'biz-new': () => openBiz(), 'biz-edit': v => openBiz(S.biz.find(b => b.id === v)),
-  pub: async v => { const b = S.biz.find(x => x.id === v); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
+  pub: async v => { const b = S.biz.find(x => x.id === v), l = lacking(b); if (!b.published && l.length) return toast(`אי אפשר לפרסם. חסר: ${l.join(', ')}.`); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
   link: v => { Object.assign(L, { biz: v, person: '', q: '' }); vLink(); }, 'link-person': v => { Object.assign(L, { biz: '', person: v, q: '' }); vLink(); },
   'link-pick': v => L.person ? vLinkSure(v, L.person) : vLinkSure(L.biz, v),
   unlink: v => { const b = S.biz.find(x => x.id === v); sure('לנתק את החשבון?', `${esc(accountName(b.owner_id))} לא יוכלו יותר לנהל את <strong>${esc(b.name)}</strong> באפליקציה. העסק וכל מה שמולא בו נשארים, ${b.published ? 'הוא ממשיך להופיע באפליקציה, ' : ''}ואפשר לחבר שוב בכל רגע.`, 'unlink', v, 'ניתוק'); },
@@ -433,10 +477,14 @@ const A = {
   'sell-pic-del': (v, el) => { pull(); const l = D.listings[el.closest('.svc').dataset.i]; l.photo = null; delete l.file; vBizForm(); },
   approve: async () => { must(await sb.rpc('review_business', { p_id: D.id, p_ok: true })); closeDlg(); await reload('אושר. העסק מופיע באפליקציה.'); },
   'send-back': async () => { pull(); if (!D.note) { $('#dlg [name=note]').focus(); return toast('כתבו לשותף מה צריך לתקן.'); } must(await sb.rpc('review_business', { p_id: D.id, p_ok: false, p_note: D.note })); closeDlg(); await reload('הוחזר לשותף עם ההערה.'); },
-  'cert-ok': async v => { pull(); must(await sb.from('certificates').update({ verified_at: new Date().toISOString() }).eq('id', v)); D.certificates.find(c => c.id === v).verified_at = true; await load(); vBizForm(); toast('התעודה אושרה.'); },
-  'cert-del': v => { const c = D.certificates.find(x => x.id === v); sure('להסיר את התעודה?', `<strong>${esc(c.name)}</strong> תרד מהעמוד של העסק. אי אפשר לבטל.`, 'cert', v, 'הסרה'); },
+  'cert-ok': async v => { pull(); must(await sb.from('certificates').update({ verified_at: new Date().toISOString() }).eq('id', v)); D.certificates.find(c => c.id === v).verified_at = true; await load(); vBizForm(); toast('המסמך אושר.'); },
+  'cert-del': v => { pull(); dropCerts(c => c.id === v); vBizForm(); toast('ההסרה תקרה כשתלחצו על שמירה.'); },
+  'cert-open': async v => {
+    const c = D.certificates.find(x => x.id === v), w = open('', '_blank'); // opened before the wait, or the browser blocks it
+    try { w.location = c.file ? URL.createObjectURL(c.file) : must(await sb.storage.from('papers').createSignedUrl(c.path, 300)).signedUrl; } catch (e) { w?.close(); throw e; }
+  },
   'rev-del': v => sure('למחוק את הביקורת?', 'היא תרד מהעמוד של העסק והדירוג יתעדכן. אי אפשר לבטל.', 'rev', v, 'מחיקה'),
-  'mem-add': () => { pull(); D.team.push({ name: '', role: '', about: null, photo: null }); vBizForm(); }, 'mem-del': v => { pull(); D.team.splice(v, 1); vBizForm(); },
+  'mem-add': () => { pull(); D.team.push({ id: crypto.randomUUID(), name: '', role: '', about: null, photo: null, coach: true }); vBizForm(); }, 'mem-del': v => { pull(); const [m] = D.team.splice(v, 1); dropCerts(c => c.member === m.id); vBizForm(); },
   'mem-up': v => { pull(); D.team.splice(v - 1, 0, ...D.team.splice(v, 1)); vBizForm(); }, 'mem-pic-del': v => { pull(); D.team[v].photo = null; delete D.team[v].file; vBizForm(); },
   'pic-del': v => { pull(); D.photos.splice(v, 1); vBizForm(); }, 'file-del': v => { pull(); D.files.splice(v, 1); vBizForm(); },
   'signup-csv': signupCsv, 'signup-del': v => sure('למחוק מהרשימה?', 'הנייד והמייל יימחקו ולא יקבלו עדכון על ההשקה. אי אפשר לבטל.', 'signup', v, 'מחיקה'),
@@ -448,9 +496,8 @@ const A = {
 const DO = {
   link: id => linkAccount(...id.split(':')),
   unlink: async id => { if (!await setOwner(S.biz.find(x => x.id === id), null)) throw CHANGED; closeDlg(); await reload('החשבון נותק. העסק נשאר אצלנו.'); },
-  cert: async id => { const c = S.biz.flatMap(b => b.certificates).find(x => x.id === id); must(await sb.from('certificates').delete().eq('id', id)); const p = picPath(c.url); if (p) await sb.storage.from('photos').remove([p]); closeDlg(); await reload('התעודה הוסרה.'); },
   rev: async id => { if (!must(await sb.from('reviews').delete().eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הביקורת נמחקה.'); },
-  biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = picsOf(b).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); closeDlg(); await reload('העסק נמחק.'); },
+  biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = picsOf(b).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); const f = b.certificates.map(c => c.path).filter(Boolean); if (f.length) await sb.storage.from('papers').remove(f); closeDlg(); await reload('העסק נמחק.'); },
   signup: async id => { must(await sb.from('launch_signups').delete().eq('id', id)); closeDlg(); await reload('נמחק מהרשימה.'); },
   sale: async id => { must(await sb.from('sales').delete().eq('id', id)); closeDlg(); await reload('המכירה נמחקה.'); },
   mate: async id => { if (!must(await sb.from('profiles').update({ staff_role: null }).eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הגישה הוסרה.'); },
@@ -485,7 +532,17 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const k = e.target.dataset.f;
-  if (k === 'lkind' || k === 'oh') { pull(); vBizForm(); }
+  if (['lkind', 'oh', 'bkind', 'coach'].includes(k)) { pull(); vBizForm(); }
+  if (k === 'cshow') D.certificates.find(c => c.id === e.target.dataset.v).shown = e.target.checked;
+  if (k === 'cfile' && e.target.files[0]) {
+    const f = e.target.files[0], [kind, member] = e.target.dataset.v.split(':'); pull();
+    try {
+      const file = f.type === 'application/pdf' ? f : await shrink(f, 2400);
+      if (file.size > 10 * 1024 * 1024) toast('הקובץ גדול מ-10MB. בחרו קובץ קטן יותר.');
+      else D.certificates.push({ id: crypto.randomUUID(), kind, member: member || null, name: PAPERS[kind] || 'תעודת מאמן/ת', shown: false, verified_at: null, file });
+    } catch { toast('הקובץ לא נפתח. נסו PDF, JPG או PNG.'); }
+    vBizForm();
+  }
   if (k === 'spic' && e.target.files[0]) {
     const i = e.target.closest('.svc').dataset.i, f = e.target.files[0]; pull();
     try { const blob = await shrink(f); D.listings[i].file = { blob, src: URL.createObjectURL(blob) }; } catch { toast('התמונה לא נפתחה. נסו JPG או PNG.'); }
