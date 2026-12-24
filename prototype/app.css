@@ -328,3 +328,17 @@ span.logo{background:var(--blue2);border:0}
 #res{padding-bottom:56px}
 /* only on an iPad, see ipad.css */
 .mapside,.tabs.inner,.tabs .rail{display:none}
+
+/* a result card, like a ticket: the photo fills one end from top to bottom */
+.card.tk{display:flex;align-items:stretch;width:100%;padding:0;overflow:hidden;text-align:start}
+.tk .pic{position:relative;flex:none;width:100px;display:grid;place-items:center}
+.tk .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tk .pic svg.i{width:40px;height:40px}.tk .pic b{font-size:30px;font-weight:900}
+.tk .pic .pill{position:absolute;top:8px;inset-inline-start:8px;color:var(--ink)}
+.tk .in{min-width:0;padding:14px 12px}
+.tk .in>*{max-width:100%}.tk .in>.pill{align-self:flex-start}
+.tk .nm{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.tk .what{font-size:14px;font-weight:600;line-height:1.35}
+.tk .meta{gap:4px 8px;flex-wrap:wrap;margin-top:4px}
+.tk .cost{flex:none;align-items:flex-end;justify-content:center;padding-inline-end:14px}
+@media (max-width:360px){.tk .pic{width:82px}.tk .in{padding-inline:10px 6px}.tk .cost{padding-inline-end:12px}}

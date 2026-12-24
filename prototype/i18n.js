@@ -1,6 +1,18 @@
 /* Screen texts in Arabic, Russian and English, keyed by the Hebrew text in app.js.
  * # stands for a number, in the order it appears in the Hebrew. A text missing here shows in Hebrew. */
 window.FITDAR_I18N={
+"מאמן/ת כושר":{ar:"مدرب/ة لياقة",ru:"Фитнес-тренер",en:"Fitness coach"},
+"מאמן/ת קרוספיט":{ar:"مدرب/ة كروسفت",ru:"Тренер по кроссфиту",en:"CrossFit coach"},
+"מאמן/ת פילאטיס":{ar:"مدرب/ة بيلاتس",ru:"Тренер по пилатесу",en:"Pilates coach"},
+"מאמן/ת יוגה":{ar:"مدرب/ة يوغا",ru:"Преподаватель йоги",en:"Yoga teacher"},
+"מאמן/ת ספינינג ורכיבה":{ar:"مدرب/ة سبينينغ وركوب دراجات",ru:"Тренер по велоспорту",en:"Spinning and cycling coach"},
+"מאמן/ת שחייה":{ar:"مدرب/ة سباحة",ru:"Тренер по плаванию",en:"Swimming coach"},
+"מאמן/ת ריצה":{ar:"مدرب/ة جري",ru:"Тренер по бегу",en:"Running coach"},
+"מאמן/ת טריאתלון":{ar:"مدرب/ة ترياتلون",ru:"Тренер по триатлону",en:"Triathlon coach"},
+"מאמן/ת אגרוף ואומנויות לחימה":{ar:"مدرب/ة ملاكمة وفنون قتالية",ru:"Тренер по боксу и единоборствам",en:"Boxing and martial arts coach"},
+"מאמן/ת ריקוד":{ar:"مدرب/ة رقص",ru:"Преподаватель танцев",en:"Dance teacher"},
+"מאמן/ת גלישה":{ar:"مدرب/ة ركوب أمواج",ru:"Тренер по сёрфингу",en:"Surfing coach"},
+"מאמן/ת טניס ופאדל":{ar:"مدرب/ة تنس وبادل",ru:"Тренер по теннису и паделу",en:"Tennis and padel coach"},
 "פילאטיס":{ar:"بيلاتس",ru:"Пилатес",en:"Pilates"},
 "מאמנת אישית":{ar:"مدربة شخصية",ru:"Персональный тренер",en:"Personal trainer"},
 "קרוספיט":{ar:"كروسفت",ru:"Кроссфит",en:"CrossFit"},

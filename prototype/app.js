@@ -84,17 +84,17 @@ const sportIc=id=>`<svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path
 
 /* shown to someone looking around without an account; signed in, S.places holds the real businesses */
 const PLACES=[
- {id:'galim',sport:'pilates',lat:32.8015,lng:34.9885,name:'סטודיו גלים',cat:'פילאטיס מכשירים',area:'חיפה, כרמל',km:0.8,rate:4.9,n:38,price:80,cls:'t-b',ver:1,tab:'gym',langs:['he','en']},
- {id:'box',sport:'crossfit',lat:32.8095,lng:34.999,name:'בוקס האוס',cat:'קרוספיט',area:'חיפה, הדר',km:1.4,rate:4.8,n:52,price:65,cls:'t-l',ver:1,tab:'gym',langs:['he','ar','en']},
- {id:'dana',sport:'pt',lat:32.793,lng:34.986,name:'דנה כהן',cat:'מאמנת אישית',area:'בחוץ או בפארק',km:2.1,rate:5.0,n:21,price:180,ini:'דכ',cls:'t-k',ver:1,tab:'pt',langs:['he','ru']},
- {id:'yoga',sport:'yoga',lat:32.785,lng:35.01,name:'יוגה בגינה',cat:'יוגה',area:'חיפה, נווה שאנן',km:2.6,rate:4.6,n:12,price:55,cls:'t-l',ver:0,tab:'gym',langs:['ar','he']},
- {id:'yam',sport:'swim',lat:32.833,lng:34.979,name:'שחייה בים השקט',cat:'שחייה',area:'בת גלים',km:3.0,rate:4.7,n:17,price:70,cls:'t-p',ver:0,tab:'gym',langs:['ru']},
- {id:'omar',sport:'gym',lat:32.7996,lng:35.001,name:'עומר חטיב',cat:'מאמן כוח',area:'נצרת + אונליין',km:5.2,rate:4.9,n:30,price:150,ini:'עח',cls:'t-b',ver:1,tab:'online',langs:['ar']},
- {id:'swim',sport:'swim',lat:32.7960,lng:34.9930,kind:'course',name:'בית הספר לשחייה גל',cat:'קורס שחייה למבוגרים',area:'חיפה, כרמל',km:1.9,rate:4.8,n:16,price:960,trial:60,meets:12,months:3,cls:'t-b',ver:1,tab:'course',langs:['he','ar','en'],
+ {id:'galim',type:'studio',sport:'pilates',lat:32.8015,lng:34.9885,name:'סטודיו גלים',cat:'פילאטיס מכשירים',area:'חיפה, כרמל',km:0.8,rate:4.9,n:38,price:80,cls:'t-b',ver:1,tab:'gym',langs:['he','en']},
+ {id:'box',type:'studio',sport:'crossfit',lat:32.8095,lng:34.999,name:'בוקס האוס',cat:'קרוספיט',area:'חיפה, הדר',km:1.4,rate:4.8,n:52,price:65,cls:'t-l',ver:1,tab:'gym',langs:['he','ar','en']},
+ {id:'dana',type:'pt',sport:'pt',lat:32.793,lng:34.986,name:'דנה כהן',cat:'מאמנת אישית',area:'בחוץ או בפארק',km:2.1,rate:5.0,n:21,price:180,ini:'דכ',cls:'t-k',ver:1,tab:'pt',langs:['he','ru']},
+ {id:'yoga',type:'group',sport:'yoga',lat:32.785,lng:35.01,name:'יוגה בגינה',cat:'יוגה',area:'חיפה, נווה שאנן',km:2.6,rate:4.6,n:12,price:55,cls:'t-l',ver:0,tab:'gym',langs:['ar','he']},
+ {id:'yam',type:'group',sport:'swim',lat:32.833,lng:34.979,name:'שחייה בים השקט',cat:'שחייה',area:'בת גלים',km:3.0,rate:4.7,n:17,price:70,cls:'t-p',ver:0,tab:'gym',langs:['ru']},
+ {id:'omar',type:'pt',sport:'gym',lat:32.7996,lng:35.001,name:'עומר חטיב',cat:'מאמן כוח',area:'נצרת + אונליין',km:5.2,rate:4.9,n:30,price:150,ini:'עח',cls:'t-b',ver:1,tab:'online',langs:['ar']},
+ {id:'swim',type:'center',sport:'swim',lat:32.7960,lng:34.9930,kind:'course',name:'בית הספר לשחייה גל',cat:'קורס שחייה למבוגרים',area:'חיפה, כרמל',km:1.9,rate:4.8,n:16,price:960,trial:60,meets:12,months:3,cls:'t-b',ver:1,tab:'course',langs:['he','ar','en'],
   about:'לומדים לשחות נכון, מהנשימה ועד ארבעת הסגנונות. קבוצה קבועה עם אותו מאמן לאורך כל הקורס.',
   facts:[['users','קבוצה קבועה','עד 8 משתתפים'],['cal','12 מפגשים','3 חודשים, פעם בשבוע'],['shield','מאמן מוסמך','מציל ומדריך שחייה']],
   groups:[['ראשון 19:00','3 מקומות','4 בינואר'],['רביעי 20:00','5 מקומות','7 בינואר'],['שישי 09:00','2 מקומות','9 בינואר']]},
- {id:'tri',sport:'tri',kind:'online',name:'מאיה רז',cat:'ליווי ריצה וטריאתלון',area:'אונליין',rate:4.9,n:27,price:390,ini:'מר',cls:'t-k',ver:1,tab:'online',langs:['he','en','ru'],
+ {id:'tri',type:'pt',sport:'tri',kind:'online',name:'מאיה רז',cat:'ליווי ריצה וטריאתלון',area:'אונליין',rate:4.9,n:27,price:390,ini:'מר',cls:'t-k',ver:1,tab:'online',langs:['he','en','ru'],
   about:'תוכנית אישית לריצה או לטריאתלון, שמתעדכנת כל שבוע לפי האימונים שלכם. מתאימה גם למי שגר רחוק.',
   facts:[['pulse','תוכנית שבועית','דרך TrainingPeaks'],['msg','ליווי בצ׳אט','תשובה תוך יום'],['trophy','לקראת מטרה','מ-5 ק״מ ועד איש הברזל']]}
 ];
@@ -229,7 +229,15 @@ const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple
 const mailField=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1);
 const mailFields=()=>mailField()+field('pass','סיסמה','type="password" autocomplete="current-password"',1);
 const forgot='<p class="small" style="margin:0 0 16px"><button class="b" style="color:var(--blue);min-height:44px" data-act="forgot">שכחתי סיסמה</button></p>';
-const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small"><span>${p.cat}</span> · <span>${p.area}</span></span><span class="row" style="gap:4px 8px;flex-wrap:wrap;margin-top:4px">${isPaused(p)?pausedPill:''}${where(p)?`<span class="pill">${where(p)}</span>`:''}${rating(p)}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
+/* What the business is, then its sports: "Studio · Pilates". A trainer with one sport is named by it: "Pilates coach". */
+function whatIs(p){
+ const kind=p.live?p.biz.kind:p.type,label=(KIND.find(([k])=>k==kind)||[])[1],cats=(p.live?p.biz.cats:[p.sport]).filter(k=>k!='pt'&&k!='other');
+ if(kind=='pt'&&cats.length==1)return [cats[0]=='gym'?'מאמן/ת כושר':`מאמן/ת ${sportOf(cats[0]).name}`];
+ const words=[label,...cats.map(k=>sportOf(k).name)].filter(Boolean);
+ return words.length?[...new Set(words)]:[p.cat];
+}
+/* a result card, like a ticket: the photo fills one end from top to bottom */
+const placeRow=p=>`<button class="card tk" data-place="${p.id}"><span class="pic ${p.cls}">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b>${p.ini}</b>`:sportIc(p.sport)}${p.rate?'':'<span class="pill w">חדש</span>'}</span><span class="col grow in"><span class="b nm">${p.name}</span><span class="what">${spans(whatIs(p))}</span>${p.kind?`<span class="small">${p.cat}</span>`:''}<span class="row meta">${where(p)?`<span class="pill">${where(p)}</span>`:''}${p.rate?rating(p):''}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}${p.kind=='online'?'':`<span class="small">${p.area}</span>`}</span>${isPaused(p)?pausedPill:''}${langLine(p)}</span><span class="col cost">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
 /* watch and apps: S.w is what the iPhone app really read (src/wearables.ts) */
 const isOn=id=>S.w.status[id]=='on';
 /* Apple Watch works only with an iPhone, so Android does not list it */
@@ -447,7 +455,7 @@ V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0],n=streak(),days=daysDone
 const searchTop=map=>`<div class="field" style="margin:0 0 10px;position:relative" ${map?'data-go="t-search"':''}><input id="sq" aria-label="חיפוש" value="${esc(S.query)}" ${map?'readonly':''} placeholder="מה בא לכם? פילאטיס, מאמן, שחייה…" style="padding-inline-start:46px;border:0"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
  <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול'],['pt','מאמנים אישיים'],['gym','חדרי כושר וסטודיו'],['course','קורסים'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${places().filter(p=>k=='all'||p.tab==k).length}</span></button>`).join('')}</div>`;
 /* the text search works in any app language */
-const found=p=>{const q=S.query.trim().toLowerCase();return !q||[p.name,p.cat,p.area,sportOf(p.sport).name,p.live?sportsText(p.biz):''].some(t=>(t+' '+tr(t)).toLowerCase().includes(q))};
+const found=p=>{const q=S.query.trim().toLowerCase();return !q||[p.name,p.cat,p.area,sportOf(p.sport).name,p.live?sportsText(p.biz):'',...whatIs(p)].some(t=>(t+' '+tr(t)).toLowerCase().includes(q))};
 const inTab=()=>places().filter(p=>(S.tab=='all'||p.tab==S.tab)&&found(p));
 /* the map shows each business once, courses included in its page */
 const onMap=()=>inTab().filter(p=>p.lat!=null&&p.kind!='online').filter((p,i,l)=>!p.live||l.findIndex(x=>x.biz==p.biz)==i).sort(nearest);
