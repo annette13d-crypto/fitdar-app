@@ -1,0 +1,33 @@
+appId: com.fitdar.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible: ".*להתאמן.*"
+    timeout: 400000
+- takeScreenshot: 1-welcome
+- tapOn: "להציץ בלי הרשמה"
+- extendedWaitUntil:
+    visible: "למפה"
+    timeout: 300000
+- takeScreenshot: 2-home
+- tapOn: "למפה"
+- extendedWaitUntil:
+    visible: ".*לוחצים על אייקון.*"
+    timeout: 300000
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 3-search
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 4-search-landscape
+- tapOn:
+    text: ".*סטודיו גלים.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 5-place-landscape
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: 6-place
