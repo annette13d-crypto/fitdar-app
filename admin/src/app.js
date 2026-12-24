@@ -28,7 +28,7 @@ const ICON = {
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- state ---------- */
-const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], signups: [], sales: [], rates: {}, team: [], reviews: [], q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
+const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], accounts: {}, signups: [], sales: [], rates: {}, team: [], reviews: [], q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
 const isOwner = () => S.me?.staff_role === 'owner';
 const isAdmin = () => ['owner', 'admin'].includes(S.me?.staff_role);
 
@@ -84,6 +84,7 @@ async function load() {
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
   S.team = people.filter(p => p.staff_role);
+  S.accounts = Object.fromEntries(people.map(p => [p.id, p]));
   const owners = new Set(biz.map(b => b.owner_id).filter(Boolean));
   S.people = people.filter(p => !p.staff_role && !owners.has(p.id) && !/@fitdar\.test$/.test(p.email || '')); // .test = our own test sign-ins
 }
@@ -177,15 +178,16 @@ function vHome() {
 /* ---------- businesses ---------- */
 function bizRows() {
   const q = S.q.trim().toLowerCase();
-  return S.biz.filter(b => (S.st === 'all' || { live: b.published, wait: sent(b), rest: !b.published && !sent(b) }[S.st]) && (!S.kind || b.kind === S.kind) && (!S.cat || b.cats.includes(S.cat)) && (!S.city || b.city === S.city) && (!q || [b.name, b.city, b.address, S.contacts[b.id]?.phone].join(' ').toLowerCase().includes(q)));
+  return S.biz.filter(b => (S.st === 'all' || { live: b.published, wait: sent(b), rest: !b.published && !sent(b), solo: !b.owner_id }[S.st]) && (!S.kind || b.kind === S.kind) && (!S.cat || b.cats.includes(S.cat)) && (!S.city || b.city === S.city) && (!q || [b.name, b.city, b.address, S.contacts[b.id]?.phone, S.accounts[b.owner_id]?.email].join(' ').toLowerCase().includes(q)));
 }
 const priceOf = b => { const p = b.listings.map(l => l.price_agorot); return p.length ? (p.length > 1 ? 'מ-' : '') + nis(Math.min(...p)) : '<span class="mute">אין</span>'; };
+const accountCell = b => b.owner_id ? `${esc(accountName(b.owner_id))}<br><button class="lnk" data-act="link" data-v="${b.id}">ניהול החיבור</button>` : `<button class="btn g s" data-act="link" data-v="${b.id}">חיבור חשבון</button>`;
 function vBiz() {
   const rows = bizRows(), n = f => S.biz.filter(f).length;
-  return `${head('עסקים', addBiz)}<div class="bar"><div class="seg">${[['all', 'הכול', S.biz.length], ['wait', 'מחכים לאישור', n(sent)], ['live', 'באפליקציה', n(b => b.published)], ['rest', 'עוד לא נשלחו', n(b => !b.published && !sent(b))]].map(([k, t, c]) => `<button data-act="st" data-v="${k}" aria-pressed="${S.st === k}">${t} ${c}</button>`).join('')}</div>
+  return `${head('עסקים', addBiz)}<div class="bar"><div class="seg">${[['all', 'הכול', S.biz.length], ['wait', 'מחכים לאישור', n(sent)], ['live', 'באפליקציה', n(b => b.published)], ['rest', 'עוד לא נשלחו', n(b => !b.published && !sent(b))], ['solo', 'בלי חשבון שותף', n(b => !b.owner_id)]].map(([k, t, c]) => `<button data-act="st" data-v="${k}" aria-pressed="${S.st === k}">${t} ${c}</button>`).join('')}</div>
     <input type="search" data-f="q" placeholder="חיפוש לפי שם, עיר או טלפון" aria-label="חיפוש עסק" value="${esc(S.q)}">
     <select data-f="kind" aria-label="סוג עסק">${opts(KINDS, S.kind, 'כל סוגי העסקים')}</select><select data-f="cat" aria-label="ענף">${opts(SPORTS, S.cat, 'כל הענפים')}</select><select data-f="city" aria-label="עיר">${opts(same(S.biz.map(b => b.city)), S.city, 'כל הערים')}</select></div>
-  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>עסק</th><th>ענף</th><th>עיר</th><th>טלפון</th><th>מחיר</th><th>מצב</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(b => `<tr><td><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(KINDS[b.kind] || 'סוג לא צוין')}</span></td><td>${esc(sportsOf(b))}</td><td>${esc(b.city)}${b.lat == null ? '<br><span class="small mute">לא על המפה</span>' : ''}</td><td class="n"><span class="ltr">${esc(S.contacts[b.id]?.phone || '')}</span></td><td class="n">${priceOf(b)}</td><td>${status(b)}</td>
+  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>עסק</th><th>ענף</th><th>עיר</th><th>טלפון</th><th>מחיר</th><th>חשבון השותף</th><th>מצב</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(b => `<tr><td><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(KINDS[b.kind] || 'סוג לא צוין')}</span></td><td>${esc(sportsOf(b))}</td><td>${esc(b.city)}${b.lat == null ? '<br><span class="small mute">לא על המפה</span>' : ''}</td><td class="n"><span class="ltr">${esc(S.contacts[b.id]?.phone || '')}</span></td><td class="n">${priceOf(b)}</td><td>${accountCell(b)}</td><td>${status(b)}</td>
     <td><div class="acts">${sent(b) ? '' : `<button class="btn g s" data-act="pub" data-v="${b.id}">${b.published ? 'הסתרה' : 'פרסום'}</button>`}<button class="btn ${sent(b) ? '' : 'g'} s" data-act="biz-edit" data-v="${b.id}">${sent(b) ? 'בדיקה ואישור' : 'עריכה'}</button>${isAdmin() ? `<button class="btn gbad s" data-act="biz-del" data-v="${b.id}">מחיקה</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">${S.biz.length ? 'אין עסקים שמתאימים לסינון.<button class="btn g s" data-act="clear">ניקוי הסינון</button>' : 'עוד אין עסקים. הוסיפו את הראשון, והוא יופיע באפליקציה ברגע שתפרסמו.' + addBiz}</div>`}</div>`;
 }
 
@@ -217,7 +219,7 @@ const vRevs = () => { const l = S.reviews.filter(x => x.business_id === D.id); r
 const reviewer = x => { const p = [...S.people, ...S.team].find(p => p.id === x.user_id); return p ? nameOf(p) || p.email : 'חשבון שנמחק או שותף'; };
 function vBizForm() {
   const d = $('#dlg'), y = d.scrollTop, was = d.open;
-  ask(`<form data-form="biz"><div class="row">${D.logo ? `<img class="cert" style="object-fit:contain" src="${esc(D.logo)}" alt="הלוגו של העסק">` : ''}<h1>${D.id ? 'עריכת עסק' : 'הוספת עסק'}</h1></div>${vReview(S.biz.find(b => b.id === D.id))}
+  ask(`<form data-form="biz"><div class="row">${D.logo ? `<img class="cert" style="object-fit:contain" src="${esc(D.logo)}" alt="הלוגו של העסק">` : ''}<h1>${D.id ? 'עריכת עסק' : 'הוספת עסק'}</h1></div>${vReview(S.biz.find(b => b.id === D.id))}${D.id ? `<p class="small mute">חשבון השותף: ${D.owner_id ? esc(accountName(D.owner_id)) : 'עוד לא מחובר. מחברים מרשימת העסקים.'}</p>` : ''}
     <div class="grid"><label>שם העסק<input name="name" required maxlength="120" value="${esc(D.name)}"></label><label>סוג עסק<select name="kind">${opts(KINDS, D.kind, D.kind ? undefined : 'בחירה')}</select></label>
       <label>עיר<input name="city" required maxlength="80" list="cities" value="${esc(D.city)}"><datalist id="cities">${TOWNS.map(c => `<option value="${esc(c)}">`).join('')}</datalist></label><label>רחוב ומספר<input name="address" maxlength="160" value="${esc(D.address)}"></label></div>
     <label>על העסק<textarea name="bio" maxlength="1000">${esc(D.bio)}</textarea></label>
@@ -300,11 +302,60 @@ async function saveBiz() {
   await reload(row.lat === null ? 'נשמר, אבל הכתובת לא נמצאה ולכן העסק לא על המפה.' : D.published ? 'נשמר. העסק מופיע באפליקציה.' : 'נשמר. העסק לא מופיע באפליקציה.');
 }
 
+/* ---------- which account runs a business ----------
+   The app opens the oldest business of an account, so an account is kept to one business at a time. */
+const accountName = id => { const p = S.accounts[id]; return p ? nameOf(p) || p.email || p.phone || 'חשבון בלי שם' : 'חשבון שלא נמצא'; };
+const accountLines = p => `<strong>${esc(nameOf(p) || 'לא מילאו שם')}</strong>${p.staff_role ? ' <span class="mute">(צוות Fitdar)</span>' : ''}<br><span class="small mute">${[p.email, p.phone].filter(Boolean).map(x => `<span class="ltr">${esc(x)}</span>`).join(' · ')}${p.email || p.phone ? ' · ' : ''}הצטרפות ${day(p.created_at)}</span>`;
+const bizOf = (pid, except) => S.biz.filter(b => b.owner_id === pid && b.id !== except);
+const L = { biz: '', person: '', q: '' }; // what the window connects: a chosen business or a chosen account, and the search in it
+function linkRows() {
+  const q = L.q.trim().toLowerCase(), has = (...x) => !q || x.join(' ').toLowerCase().includes(q);
+  if (L.person) {
+    const l = S.biz.filter(b => b.owner_id !== L.person && has(b.name, b.city, S.contacts[b.id]?.phone)).sort((a, b) => !!a.owner_id - !!b.owner_id);
+    return l.length ? l.slice(0, 30).map(b => `<div><div class="t"><strong>${esc(b.name)}</strong> ${status(b)}<br><span class="small mute">${esc(b.city)}${b.owner_id ? `, מחובר עכשיו ל-${esc(accountName(b.owner_id))}` : ''}</span></div><button type="button" class="btn g s" data-act="link-pick" data-v="${b.id}">בחירה</button></div>`).join('') : '<p class="empty">לא נמצא עסק מתאים.</p>';
+  }
+  const now = S.biz.find(b => b.id === L.biz).owner_id, l = Object.values(S.accounts).filter(p => p.id !== now && !p.deletion_requested_at && !/@fitdar\.test$/.test(p.email || '') && has(nameOf(p), p.email, p.phone, ...bizOf(p.id).map(b => b.name)));
+  return l.length ? l.slice(0, 30).map(p => { const own = bizOf(p.id); return `<div><div class="t">${accountLines(p)}${own.length ? `<br><span class="small">העסק בחשבון: ${own.map(b => esc(b.name)).join(', ')}</span>` : ''}</div><button type="button" class="btn g s" data-act="link-pick" data-v="${p.id}">בחירה</button></div>`; }).join('') : '<p class="empty">לא נמצא חשבון. בדקו שהשותף כבר נרשם באפליקציה, ולחצו על רענון במסך העסקים.</p>';
+}
+function vLink() {
+  const b = S.biz.find(x => x.id === L.biz), p = S.accounts[b ? b.owner_id : L.person];
+  ask(`<div class="pad"><h1>${b ? `החשבון של ${esc(b.name)}` : 'חיבור לעסק'}</h1>
+    ${b && b.owner_id ? `<section class="note stack"><div>${p ? accountLines(p) : accountName(b.owner_id)}</div><div class="row"><button type="button" class="btn gbad s" data-act="unlink" data-v="${b.id}">ניתוק החשבון</button></div></section><h2>החלפה לחשבון אחר</h2>` : b ? '<p class="mute">בחרו את החשבון שבעל העסק פתחו באפליקציה. אחרי החיבור העסק ייפתח אצלם, והם יוכלו לערוך אותו.</p>' : `<section class="note">${accountLines(p)}</section><p class="mute">איזה עסק החשבון הזה ינהל?</p>`}
+    <input type="search" id="lq" placeholder="${b ? 'חיפוש לפי שם, מייל או טלפון' : 'חיפוש לפי שם העסק, עיר או טלפון'}" aria-label="חיפוש" value="${esc(L.q)}"><div class="list" id="lrows">${linkRows()}</div>
+    <div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">סגירה</button></div></div>`);
+}
+function vLinkSure(bid, pid) {
+  const b = S.biz.find(x => x.id === bid), p = S.accounts[pid], own = bizOf(pid, bid), drafts = own.filter(x => !x.published), live = own.filter(x => x.published);
+  const names = l => l.map(x => `<strong>${esc(x.name)}</strong>`).join(', ');
+  sure(`לחבר את ${esc(b.name)}?`, `${accountLines(p)}<br><br>החשבון הזה ינהל את <strong>${esc(b.name)}</strong> באפליקציה: פרטים, שירותים, מחירים והזמנות. ודאו שזה באמת החשבון של בעל העסק.
+    ${b.owner_id ? `<br><br><strong>${esc(accountName(b.owner_id))}</strong> מחוברים לעסק עכשיו, ויאבדו את הגישה אליו.` : ''}
+    ${drafts.length ? `<br><br>בחשבון יש כבר עסק שלא פורסם: ${names(drafts)}. הוא ינותק מהחשבון ויישאר כאן כטיוטה. מה שמילאו בו לא עובר לעסק החדש.` : ''}
+    ${live.length ? `<br><br><strong>שימו לב:</strong> החשבון מנהל עכשיו עסק שמופיע באפליקציה: ${names(live)}. הוא ינותק מהחשבון, ימשיך להופיע, והצוות שלנו ינהל אותו.` : ''}`, 'link', `${bid}:${pid}`, 'חיבור', false);
+}
+const setOwner = async (b, owner, extra = {}) => { // only if nobody changed it since it was shown
+  const q = sb.from('businesses').update({ owner_id: owner, updated_by: S.me.id, ...extra }).eq('id', b.id);
+  return must(await (b.owner_id ? q.eq('owner_id', b.owner_id) : q.is('owner_id', null)).select('id')).length === 1;
+};
+const CHANGED = { say: 'החיבור השתנה בינתיים. סגרו, רעננו ונסו שוב.' };
+async function linkAccount(bid, pid) {
+  const b = S.biz.find(x => x.id === bid), known = bizOf(pid, bid).map(x => x.id).sort().join(), freed = [];
+  const own = must(await sb.from('businesses').select('id, owner_id, published, submitted_at').eq('owner_id', pid).neq('id', bid));
+  if (own.map(x => x.id).sort().join() !== known) throw CHANGED; // the partner has just made one: show it before taking it away
+  try {
+    for (const x of own) { if (!await setOwner(x, null, x.published ? {} : { submitted_at: null })) throw CHANGED; freed.push(x); }
+    if (!await setOwner(b, pid)) throw CHANGED;
+  } catch (e) {
+    for (const x of freed) await setOwner({ id: x.id, owner_id: null }, pid, x.published ? {} : { submitted_at: x.submitted_at }).catch(console.warn);
+    throw e;
+  }
+  closeDlg(); await reload('החשבון חובר. בעל העסק צריכים לסגור את האפליקציה ולפתוח אותה שוב.');
+}
+
 /* ---------- trainees ---------- */
 function vPeople() {
   const q = S.pq.trim().toLowerCase(), rows = S.people.filter(p => (!S.pcity || p.city === S.pcity) && (!S.psport || p.sports?.includes(S.psport)) && (!q || [nameOf(p), p.email, p.phone].join(' ').toLowerCase().includes(q)));
   return `${head('מתאמנים')}<div class="bar"><input type="search" data-f="pq" placeholder="חיפוש לפי שם, מייל או טלפון" aria-label="חיפוש מתאמן" value="${esc(S.pq)}"><select data-f="pcity" aria-label="עיר">${opts(same(S.people.map(p => p.city)), S.pcity, 'כל הערים')}</select><select data-f="psport" aria-label="ענף">${opts(SPORTS, S.psport, 'כל הענפים')}</select></div>
-  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>עיר</th><th>מתאמנים ב</th><th>הצטרפות</th></tr></thead><tbody>${rows.map(p => `<tr><td><strong>${esc(nameOf(p) || 'לא מילאו שם')}</strong>${p.deletion_requested_at ? '<br><span class="tag bad">ביקשו למחוק את החשבון</span>' : ''}</td><td><span class="ltr">${esc(p.email)}</span></td><td class="n"><span class="ltr">${esc(p.phone)}</span></td><td>${esc(p.city)}</td><td>${esc((p.sports || []).map(s => SPORTS[s] || s).join(', '))}</td><td class="n">${day(p.created_at)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="empty">${S.people.length ? 'אין מתאמנים שמתאימים לסינון.' : 'עוד אין מתאמנים רשומים. מי שנרשם באפליקציה מופיע כאן.'}</p>`}</div>`;
+  <div class="card">${rows.length ? `<div class="scroll"><table><thead><tr><th>שם</th><th>מייל</th><th>טלפון</th><th>עיר</th><th>מתאמנים ב</th><th>הצטרפות</th><th><span hidden>פעולות</span></th></tr></thead><tbody>${rows.map(p => `<tr><td><strong>${esc(nameOf(p) || 'לא מילאו שם')}</strong>${p.deletion_requested_at ? '<br><span class="tag bad">ביקשו למחוק את החשבון</span>' : ''}</td><td><span class="ltr">${esc(p.email)}</span></td><td class="n"><span class="ltr">${esc(p.phone)}</span></td><td>${esc(p.city)}</td><td>${esc((p.sports || []).map(s => SPORTS[s] || s).join(', '))}</td><td class="n">${day(p.created_at)}</td><td>${S.biz.length && !p.deletion_requested_at ? `<div class="acts"><button class="btn g s" data-act="link-person" data-v="${p.id}">חיבור לעסק</button></div>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<p class="empty">${S.people.length ? 'אין מתאמנים שמתאימים לסינון.' : 'עוד אין מתאמנים רשומים. מי שנרשם באפליקציה מופיע כאן.'}</p>`}</div>`;
 }
 
 /* ---------- early sign-ups from the website ---------- */
@@ -360,18 +411,21 @@ async function staffCall(body) {
   if (error) { const j = await error.context?.json?.().catch(() => null); throw { code: j?.error === 'not_allowed' ? '42501' : j?.error, message: error.message }; }
   return data;
 }
-const sure = (title, text, act, id, btn) => ask(`<form data-form="sure" data-do="${act}" data-id="${id}"><h1>${title}</h1><p>${text}</p><div class="foot"><p class="err" role="alert"></p><span class="sp"></span><button type="button" class="btn g" data-act="close" autofocus>ביטול</button><button class="btn bad">${btn}</button></div></form>`, true);
+const sure = (title, text, act, id, btn, bad = true) => ask(`<form data-form="sure" data-do="${act}" data-id="${id}"><h1>${title}</h1><p>${text}</p><div class="foot"><p class="err" role="alert"></p><span class="sp"></span><button type="button" class="btn g" data-act="close" autofocus>ביטול</button><button class="btn ${bad ? 'bad' : ''}">${btn}</button></div></form>`, true);
 
 /* ---------- actions ---------- */
 const A = {
   google: async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } }); if (error) vLogin(why(error)); },
-  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], signups: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
+  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
   retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
   tab: v => { S.tab = v; draw(); scrollTo(0, 0); }, 'go-biz': v => { Object.assign(S, { tab: 'biz', st: v, q: '', kind: '', cat: '', city: '' }); draw(); scrollTo(0, 0); },
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
   'biz-new': () => openBiz(), 'biz-edit': v => openBiz(S.biz.find(b => b.id === v)),
   pub: async v => { const b = S.biz.find(x => x.id === v); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
+  link: v => { Object.assign(L, { biz: v, person: '', q: '' }); vLink(); }, 'link-person': v => { Object.assign(L, { biz: '', person: v, q: '' }); vLink(); },
+  'link-pick': v => L.person ? vLinkSure(v, L.person) : vLinkSure(L.biz, v),
+  unlink: v => { const b = S.biz.find(x => x.id === v); sure('לנתק את החשבון?', `${esc(accountName(b.owner_id))} לא יוכלו יותר לנהל את <strong>${esc(b.name)}</strong> באפליקציה. העסק וכל מה שמולא בו נשארים, ${b.published ? 'הוא ממשיך להופיע באפליקציה, ' : ''}ואפשר לחבר שוב בכל רגע.`, 'unlink', v, 'ניתוק'); },
   'biz-del': v => { const b = S.biz.find(x => x.id === v); sure('למחוק את העסק?', `<strong>${esc(b.name)}</strong> יימחק מהאפליקציה עם כל השירותים, התמונות והפרטים שלו. אי אפשר לבטל. מכירות שנרשמו נשארות בהכנסות.<br><br>רוצים רק להסתיר אותו? סגרו ובחרו ״הסתרה״.`, 'biz', v, 'מחיקה לצמיתות'); },
   'sell-add': () => { pull(); D.listings.push(newSell()); vBizForm(); }, 'sell-del': (v, el) => { pull(); D.listings.splice(el.closest('.svc').dataset.i, 1); vBizForm(); },
   'time-add': (v, el) => { const s = el.closest('.svc'), t = { day: +$('[name=l_day]', s).value, at: $('[name=l_at]', s).value }; if (!t.at) return; pull(); const l = D.listings[s.dataset.i]; if (!l.times.some(x => x.day === t.day && x.at === t.at)) l.times.push(t); l.times.sort((a, b) => a.day - b.day || a.at.localeCompare(b.at)); vBizForm(); },
@@ -392,6 +446,8 @@ const A = {
   'mate-del': v => { const p = S.team.find(x => x.id === v); sure('להסיר את הגישה?', `${esc(nameOf(p) || p.email)} לא יוכלו להיכנס לניהול. אפשר להוסיף אותם שוב בכל רגע.`, 'mate', v, 'הסרת גישה'); },
 };
 const DO = {
+  link: id => linkAccount(...id.split(':')),
+  unlink: async id => { if (!await setOwner(S.biz.find(x => x.id === id), null)) throw CHANGED; closeDlg(); await reload('החשבון נותק. העסק נשאר אצלנו.'); },
   cert: async id => { const c = S.biz.flatMap(b => b.certificates).find(x => x.id === id); must(await sb.from('certificates').delete().eq('id', id)); const p = picPath(c.url); if (p) await sb.storage.from('photos').remove([p]); closeDlg(); await reload('התעודה הוסרה.'); },
   rev: async id => { if (!must(await sb.from('reviews').delete().eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הביקורת נמחקה.'); },
   biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = picsOf(b).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); closeDlg(); await reload('העסק נמחק.'); },
@@ -422,6 +478,7 @@ document.addEventListener('submit', async e => {
   try { await F[form.dataset.form](form.elements, form); } catch (x) { console.warn(x); if (err) err.textContent = x.say || why(x); } finally { btn.disabled = false; }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'lq') { L.q = e.target.value; $('#lrows').innerHTML = linkRows(); return; }
   const k = e.target.dataset.f; if (!k) return;
   if (k === 'fee') { const f = e.target.form.elements; f.commission.value = f.amount.value ? fee(f.kind.value, agorot(f.amount.value)) / 100 : ''; }
   else if (k in S) { S[k] = e.target.value; draw(); }
