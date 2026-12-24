@@ -119,7 +119,11 @@ const places=()=>allPlaces().filter(suits);
 const placeOf=id=>{const L=S.user&&S.user.staff?allPlaces():places();return L.find(p=>p.id==id)||L.find(p=>p.live&&p.biz.id==id)}; /* our staff checks pages in every language */
 /* their own sports first, then whatever is closest */
 const mySport=p=>(p.live?p.biz.cats:[p.sport]).some(k=>S.sports.includes(k));
-const likeMe=(a,b)=>mySport(b)-mySport(a)||nearest(a,b);
+const likeMe=(a,b)=>isPaused(a)-isPaused(b)||mySport(b)-mySport(a)||nearest(a,b);
+/* The business closed its registration for now (pauseCard): it is still shown, but nobody can book. Our server refuses it too. */
+const isPaused=p=>!!(p.live?p.biz.paused:p.id=='galim'&&SAMPLE_BIZ.paused);
+const pausedPill=`<span class="pill off">${ic('lock')}לא מקבלים לקוחות כרגע</span>`;
+const pausedNote=()=>`<div class="card row" style="margin-top:14px"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('lock')}</span><span class="col grow"><span class="b" style="font-size:17px">לא מקבלים לקוחות כרגע</span><span class="small">אי אפשר להזמין כאן עכשיו. לחצו על הלב כדי לשמור את המקום ולבדוק שוב בהמשך.</span></span></div>`;
 /* distance in a straight line, from where the person is or else from the middle of their city */
 const here=()=>S.loc.here||S.center[S.city];
 function dist(p){
@@ -145,8 +149,8 @@ function openUntil(b){
  return n<end?end:null;
 }
 /* classes of today that start between now and `until`, soonest first */
-const classesUntil=until=>places().filter(p=>p.live&&!p.kind&&inReach(p)).flatMap(p=>p.biz.listings.flatMap(l=>l.times.filter(t=>t.day==new Date().getDay()&&mins(t.at)>=nowMins()&&mins(t.at)<=until).map(t=>({p,l,at:t.at})))).sort((a,b)=>mins(a.at)-mins(b.at));
-const openNow=()=>places().filter(p=>p.live&&!p.kind&&inReach(p)&&openUntil(p.biz)!=null).sort(nearest);
+const classesUntil=until=>places().filter(p=>p.live&&!p.kind&&!isPaused(p)&&inReach(p)).flatMap(p=>p.biz.listings.flatMap(l=>l.times.filter(t=>t.day==new Date().getDay()&&mins(t.at)>=nowMins()&&mins(t.at)<=until).map(t=>({p,l,at:t.at})))).sort((a,b)=>mins(a.at)-mins(b.at));
+const openNow=()=>places().filter(p=>p.live&&!p.kind&&!isPaused(p)&&inReach(p)&&openUntil(p.biz)!=null).sort(nearest);
 const DEV=[
  {id:'apple',name:'Apple Watch',sub:'אימונים, דופק ושינה',bg:'#14161B',lbl:'',icon:'apple',gets:'אימונים, דופק, שינה'},
  {id:'garmin',name:'Garmin',sub:'Garmin Connect',bg:'#1868B7',lbl:'GARMIN',gets:'אימונים, מסלולים, דופק, שינה'},
@@ -225,7 +229,7 @@ const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple
 const mailField=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1);
 const mailFields=()=>mailField()+field('pass','סיסמה','type="password" autocomplete="current-password"',1);
 const forgot='<p class="small" style="margin:0 0 16px"><button class="b" style="color:var(--blue);min-height:44px" data-act="forgot">שכחתי סיסמה</button></p>';
-const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small"><span>${p.cat}</span> · <span>${p.area}</span></span><span class="row" style="gap:4px 8px;flex-wrap:wrap;margin-top:4px">${where(p)?`<span class="pill">${where(p)}</span>`:''}${rating(p)}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
+const placeRow=p=>`<button class="card row" data-place="${p.id}" style="width:100%;text-align:start">${thumb(p)}<span class="col grow"><span class="row" style="gap:6px"><span class="b" style="font-size:17px">${p.name}</span></span><span class="small"><span>${p.cat}</span> · <span>${p.area}</span></span><span class="row" style="gap:4px 8px;flex-wrap:wrap;margin-top:4px">${isPaused(p)?pausedPill:''}${where(p)?`<span class="pill">${where(p)}</span>`:''}${rating(p)}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}</span>${langLine(p)}</span><span class="col" style="align-items:flex-end">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
 /* watch and apps: S.w is what the iPhone app really read (src/wearables.ts) */
 const isOn=id=>S.w.status[id]=='on';
 /* Apple Watch works only with an iPhone, so Android does not list it */
@@ -436,7 +440,7 @@ V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0],n=streak(),days=daysDone
  <button class="card row" data-go="t-now" style="width:100%;margin-top:16px;text-align:start;border:2px solid var(--blue)"><span class="tile t-b" style="width:48px;height:48px;border-radius:14px">${ic('bolt')}</span><span class="col grow"><span class="b" style="font-size:17px">פנוי עכשיו</span></span>${ic('chev')}</button>
  </div></div>
  <h3 class="st">מתאים לכם, וקרוב <button data-go="t-map" style="min-height:44px">למפה</button></h3>
- ${S.user&&!allPlaces().length?placesState():!fits.length?noMatch():!near.length?farAway():`<div class="hs">${near.slice(0,8).map(p=>`<button class="pc" data-place="${p.id}" style="text-align:start"><span class="cover ${p.cls}" style="display:grid">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b style="font-size:34px">${p.ini}</b>`:sportIc(p.sport)}${kmText(p)?`<span class="pill w">${kmText(p)}</span>`:''}</span><span class="in col"><span class="b">${p.name}</span><span class="small">${p.cat}</span><span class="row" style="gap:6px;margin-top:4px">${rating(p)}${p.price?`<span class="small">מ־${nis(p.price)}</span>`:''}</span></span></button>`).join('')}</div>`}
+ ${S.user&&!allPlaces().length?placesState():!fits.length?noMatch():!near.length?farAway():`<div class="hs">${near.slice(0,8).map(p=>`<button class="pc" data-place="${p.id}" style="text-align:start"><span class="cover ${p.cls}" style="display:grid">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b style="font-size:34px">${p.ini}</b>`:sportIc(p.sport)}${kmText(p)?`<span class="pill w">${kmText(p)}</span>`:''}</span><span class="in col"><span class="b">${p.name}</span><span class="small">${p.cat}</span><span class="row" style="gap:6px;margin-top:4px">${rating(p)}${p.price?`<span class="small">מ־${nis(p.price)}</span>`:''}</span>${isPaused(p)?`<span style="margin-top:6px">${pausedPill}</span>`:''}</span></button>`).join('')}</div>`}
  ${long.length?`<h3 class="st">קורסים וליווי לאורך זמן</h3>${long.map(placeRow).join('')}`:''}
 </div>${tTabs('t-home')}</div>${S.sheet}`};
 
@@ -488,7 +492,7 @@ const NOW=[
  {p:'omar',what:'אימון כוח אונליין',start:'21:00',in:'בעוד שעה ורבע',left:4,of:10,price:60},
  {p:'yam',what:'שחייה חופשית',start:'21:15',in:'בעוד שעה וחצי',left:9,of:20,price:40},
  {p:'box',what:'קרוספיט מאוחר',start:'21:30',in:'בעוד שעה ו-45',left:5,of:14,price:65}];
-const nowSuits=n=>suits(PLACES.find(p=>p.id==n.p));
+const nowSuits=n=>{const p=PLACES.find(p=>p.id==n.p);return suits(p)&&!isPaused(p)};
 /* until when: in an hour, in two, or any hour they choose; a time already past means tomorrow morning, so: midnight */
 const untilMins=()=>{const w=S.win||2,n=nowMins();if(w<3)return n+w*60;const t=S.until?mins(S.until):1439;return t>n?t:1439};
 const nowResults=()=>{const until=untilMins(),open=openNow(),classes=classesUntil(until);return `
@@ -544,12 +548,13 @@ const teamCards=L=>L&&L.length?`<h3 class="st">הצוות</h3><div class="card l
 /* a real business: only what it told us */
 const livePlace=p=>{const b=p.biz,L=p.item?[p.item]:b.listings,open=openUntil(b),certs=b.certificates||[],pt=b.kind=='pt';return `<div class="screen"><div class="body page">${placeTop(p)}
  <div class="pl"><div class="pl-a">
-  <div class="row" style="gap:8px;flex-wrap:wrap">${b.cats.map(k=>`<span class="pill g">${sportOf(k).name}</span>`).join('')}${b.open_hours?open!=null?`<span class="pill">פתוח עד ${clock(open)}</span>`:'<span class="pill g">סגור עכשיו</span>':''}</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${b.cats.map(k=>`<span class="pill g">${sportOf(k).name}</span>`).join('')}${b.paused?pausedPill:b.open_hours?open!=null?`<span class="pill">פתוח עד ${clock(open)}</span>`:'<span class="pill g">סגור עכשיו</span>':''}</div>
   <div class="row" style="margin-top:8px">${b.logo?bizLogo(b,56):''}<div class="grow"><h2 class="t" style="margin:0">${p.kind?p.cat:p.name}</h2>${p.kind?`<p class="sub" style="margin:0">${p.name}</p>`:''}</div></div>
   <div class="row" style="gap:10px;margin:4px 0">${rating(p)}${p.n?`<span class="small">${p.n==1?'ביקורת אחת':`${p.n} ביקורות`}</span>`:''}${certs.length?`<span class="verified">${ic('shield')}תעודה מאומתת</span>`:''}</div>
   <p class="sub at">${ic('pin')} <span>${p.area}</span>${kmText(p)&&p.kind!='online'?` · <span>${kmText(p)}</span>`:''}</p>
   ${langNames(p.langs)?`<div class="row" style="gap:8px;margin-top:10px">${ic('globe')}<span><span class="b">מדברים כאן:</span> <bdi>${langNames(p.langs)}</bdi></span></div>`:''}
   ${p.lat!=null&&p.kind!='online'?`<div class="row" style="gap:10px;margin-top:14px"><button class="btn ghost" data-act="route:${p.lat},${p.lng}">${ic('pin')}ניווט</button><button class="btn ghost" data-act="onmap:${p.id}">${ic('map')}במפה</button></div>`:''}
+  ${b.paused?pausedNote():''}
   ${b.bio?`<p style="margin:16px 0 0;white-space:pre-line">${esc(b.bio)}</p>`:''}
   </div><div class="pl-b">
   <h3 class="st">אימונים ומחירים</h3>
@@ -571,6 +576,7 @@ V['t-place']=()=>{const p=placeOf(S.place);if(!p)return `<div class="screen"><di
   <div class="row" style="gap:10px;margin:10px 0 0">${rating(p)}<span class="small">${p.n} ביקורות מאומתות</span></div>
   <div class="row" style="gap:8px;margin-top:10px">${ic('globe')}<span><span class="b">מדברים כאן:</span> <bdi>${langNames(p.langs)}</bdi></span></div>
   <div class="chips" style="margin-top:14px"><span class="chip">${ic('store')}במקום שלהם</span><span class="chip">${ic('sun')}בחוץ</span><span class="chip">${ic('users')}עד 8 משתתפים</span></div>
+  ${isPaused(p)?pausedNote():''}
   <p style="margin:16px 0 0">סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים. מדריכות מוסמכות.</p>
   </div><div class="pl-b">
   <h3 class="st">אימונים ומחירים</h3>
@@ -583,7 +589,7 @@ V['t-place']=()=>{const p=placeOf(S.place);if(!p)return `<div class="screen"><di
   <div class="card row" style="margin-top:16px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('lock')}</span><span class="col grow"><span class="b">טלפון של העסק</span><span class="small">אפשר להתקשר ברגע ששולחים בקשת הזמנה.</span></span></div>
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div></div>
  </div></div>
- <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s></span></span><button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button></div>
+ <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s></span></span>${isPaused(p)?pausedPill:'<button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button>'}</div>
 </div>${S.sheet}`};
 
 /* What one service consists of, before booking it. S.svc is its id; the partner sees the same page in the preview. */
@@ -618,7 +624,7 @@ const servicePage=(p,l,preview)=>{if(!p||!l)return `<div class="screen"><div cla
   ${pt?safetyCard():''}
   <div class="warn" style="margin-top:14px">${pt?NO_LIABILITY:'Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק.'} <span>מומלץ להתייעץ עם רופא לפני שמתחילים.</span></div></div>
  </div></div>
- <div class="foot row"><span class="col grow"><span class="b" style="font-size:20px">${paid(l.price_agorot)}</span><span class="small">${PRICE_FOR[l.kind]}</span></span><button class="btn" style="width:auto" ${p.live?`data-act="${pt?'bookpt':'ask'}"`:'data-go="t-book"'}>${BUY[l.kind]}</button></div></div>${S.sheet}`};
+ <div class="foot row"><span class="col grow"><span class="b" style="font-size:20px">${paid(l.price_agorot)}</span><span class="small">${PRICE_FOR[l.kind]}</span></span>${isPaused(p)?pausedPill:`<button class="btn" style="width:auto" ${p.live?`data-act="${pt?'bookpt':'ask'}"`:'data-go="t-book"'}>${BUY[l.kind]}</button>`}</div></div>${S.sheet}`};
 V['t-service']=()=>{const p=placeOf(S.place)||(S.user?null:PLACES[0]);return servicePage(p,p&&(p.live?p.biz.listings:SAMPLE_OFFERS).find(l=>l.id==S.svc)||(!S.user&&SAMPLE_OFFERS[0]))};
 V['p-service']=()=>{const L=S.services||[];return servicePage(mainRow({...myBiz(),listings:L}),L.find(l=>l.id==S.svc)||(!S.user&&L[0]),true)};
 
@@ -812,6 +818,7 @@ const askTime=(b,l)=>(l.times||[]).length?`<h3 class="st">באיזה מועד?</
  <h3 class="st">באיזו שעה?</h3><div class="field" style="margin:0"><input id="askat" type="time" step="300" value="${S.ask.at}" aria-label="שעה" style="border:0"></div>${hoursThatDay(b)?`<p class="note" style="margin:8px 0 0">${hoursThatDay(b)}</p>`:''}`;
 const HOW_BOOKING=[['msg','הבקשה נשלחת לעסק','הוא צריך לענות תוך 20 דקות, ולכל היותר 30.'],['check','העסק מאשר','מקבלים התראה וקוד להזמנה.'],['clock','לא ענו בזמן?','הבקשה מתבטלת לבד, ואפשר לבחור מועד או מקום אחר.'],['wallet','עכשיו לא מחייבים אתכם','אחרי האישור משלמים ישירות לעסק.']];
 V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><div class="body">${back('t-search','')}${S.user&&S.places===undefined?placesState():emptyCard('השירות הזה כבר לא מוצע','')}</div></div>`;
+ if(isPaused(p))return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}${pausedNote()}</div></div>`;
  const g=askGift(p,l);return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}
  <div class="card row">${bookPic({photo:l.photo||p.img},52)}<span class="col grow" style="min-width:0"><bdi class="b">${esc(l.name)}</bdi><bdi class="small">${p.name}</bdi></span><span class="b">${g&&S.ask.gift?giftPrice(g,l)?paid(giftPrice(g,l)):'חינם':paid(l.price_agorot)}</span></div>
  ${g?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">להשתמש במתנה מהעסק</span><span style="font-size:14px">${g.offer=='free'?'אימון חינם':'50% הנחה'}</span></span>${sw(S.ask.gift,'askgift')}</div>`:''}
@@ -896,7 +903,7 @@ function gotBookings({side,bookings}){
 function loadBookedReview(){const b=S.user&&S.scr=='t-ticket'&&bookingOnPage();if(b&&b.status=='withdrawn'&&(!S.reviews||S.reviews.biz!=b.business_id))loadReviews({id:b.business_id})}
 function bookingResult({action,result,id}){
  S.busy='';S.sheet='';
- if(result.status=='error')return toast(errorText(result.reason),true);
+ if(result.status=='error'){if(result.reason=='paused')loadPlaces();return toast(errorText(result.reason),true)}
  if(action=='booking:new'){S.bk=id;S.scr='t-home';hist.length=0;return go('t-ticket')} /* back never returns to a request that was sent */
  toast({approve:'ההזמנה אושרה',decline:'ההזמנה נדחתה','booking:cancel':'ההזמנה בוטלה','booking:withdraw':'ההזמנה בוטלה, והלקוח קיבל הודעה'}[action]);
 }
@@ -966,10 +973,21 @@ function sendPart(){
  return `<button class="btn lime" style="margin-top:12px" data-act="bizsend" ${left||S.busy?'disabled':''}>${S.busy=='send'?'שולחים…':'שליחה לאישור'}</button>
  <p class="note" style="margin:8px 0 0;text-align:center">${left?left==1?'נשאר עוד דבר אחד להשלים, ואז אפשר לשלוח.':`נשארו עוד ${left} דברים להשלים, ואז אפשר לשלוח.`:'הכול מוכן. אחרי השליחה הצוות שלנו בודק ומאשר, בדרך כלל תוך יום עבודה.'}</p>`;
 }
+/* the one button that closes the business to new customers, and opens it again */
+const pauseCard=b=>b.paused?`<div class="card" style="margin-bottom:14px;background:var(--ink);color:#fff"><div class="row"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px;color:var(--ink)">${ic('lock')}</span><span class="col grow"><span class="b" style="font-size:18px">ההרשמה סגורה</span><span style="font-size:14px">מתאמנים רואים שאתם לא מקבלים לקוחות כרגע, ואי אפשר להזמין.</span></span></div><button class="btn lime" style="margin-top:14px" data-act="reopen:${b.id}" ${S.busy?'disabled':''}>${S.busy=='pause'?'רגע…':'פתיחת ההרשמה מחדש'}</button></div>`
+ :`<div class="card" style="margin-bottom:14px"><div class="row"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('check')}</span><span class="col grow"><span class="b" style="font-size:18px">ההרשמה פתוחה</span><span class="small">מתאמנים יכולים להזמין אצלכם.</span></span></div><button class="btn ghost" style="margin-top:14px;background:var(--paper)" data-act="pause:${b.id}" ${S.busy?'disabled':''}>${ic('lock')}${S.busy=='pause'?'רגע…':'סגירת ההרשמה'}</button></div>`;
+const pauseSheet=id=>sheet('לסגור את ההרשמה?',`<p style="margin:0 0 6px">מתאים כשאתם מלאים, בחופשה, או כשמשהו התקלקל.</p><div class="list" style="margin-bottom:14px">${[['lock','מתאמנים יראו שאתם סגורים','הכיתוב יהיה "לא מקבלים לקוחות כרגע", ואי אפשר יהיה להזמין.'],['cal','הזמנות שכבר אישרתם נשארות','בקשות שכבר מחכות עדיין צריכות תשובה.'],['check','פותחים מחדש בלחיצה אחת','ההרשמה נשארת סגורה עד שתפתחו אותה.']].map(([i,a,t])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${t}</span></span></div>`).join('')}</div>
+ <button class="btn" data-act="pauseok:${id}">סגירת ההרשמה</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">להשאיר פתוח</button>`);
+function setPaused(id,paused){
+ S.sheet='';if(S.busy)return;
+ if(!S.user){SAMPLE_BIZ.paused=paused;return toast(PAUSED_SAID(paused))}
+ S.busy='pause';render();native({type:'business:pause',id,paused});
+}
+const PAUSED_SAID=on=>on?'ההרשמה נסגרה':'ההרשמה פתוחה שוב';
 const saleSum=(L,k)=>L.reduce((n,x)=>n+x[k],0);
 const thisMonth=()=>(S.sales||[]).filter(x=>x.sold_on.startsWith(ymd(new Date()).slice(0,7)));
 const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x.ok).length,st=bizState(b),M=thisMonth();return `
- <h2 class="t"><span>שלום,</span> <bdi>${esc(S.user.first)||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}
+ <h2 class="t"><span>שלום,</span> <bdi>${esc(S.user.first)||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}${st=='live'?pauseCard(b):''}
  ${bookingsPart('p',st=='live'?alertsCard()+(b.phone?'':`<div class="card"><div class="b">חסר מספר טלפון</div><p class="small" style="margin:4px 0 12px">מי שמזמין אצלכם צריך דרך להתקשר אליכם.</p><button class="btn sm" data-go="p-info">הוספת טלפון</button></div>`):'')}${st=='live'&&(S.book.p||[]).length?'<h3 class="st">החודש</h3>':'<div style="height:10px"></div>'}
  ${st=='live'?`<div class="kpis">${[['מכירות החודש',paid(saleSum(M,'amount_agorot'))],['רכישות החודש',M.length],['דירוג',b.reviews_count?b.rating.toFixed(1):'–'],['ביקורות',b.reviews_count]].map(([a,v],i)=>`<div class="kpi ${i?'':'hl'}"><span class="small" ${i?'':'style="color:var(--ink)"'}>${a}</span><div class="v">${v}</div></div>`).join('')}</div>`
  :`<div class="card"><div class="row"><span class="b grow">העמוד שלכם</span><span class="b">${ok}/${all.length}</span></div><div class="bar" style="margin-top:10px"><i style="width:${ok/all.length*100}%"></i></div></div>`}
@@ -983,7 +1001,7 @@ V['p-home']=()=>{const top=`<div class="top"><img class="wm" src="fitdar-wordmar
  const D={m:[6840,14,52,0,'+18%'],l:[5790,11,44,0,'+9%'],q:[17920,37,139,0,'+24%']}[S.period];D[3]={m:1163,l:984,q:3046}[S.period];const bars=[3.1,3.9,4.4,5.2,5.8,6.8];return `<div class="screen"><div class="body">
  ${top}
  <h2 class="t"><span>שלום,</span> <bdi>רונית</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${ver}</p>
- ${bookingsPart('p')}<div style="height:14px"></div>
+ ${pauseCard(SAMPLE_BIZ)}${bookingsPart('p')}<div style="height:14px"></div>
  <div class="duo"><div>
  <div class="seg">${[['m','החודש'],['l','חודש שעבר'],['q','רבעון']].map(([k,l])=>`<button class="${S.period==k?'on':''}" data-act="period:${k}">${l}</button>`).join('')}</div>
  <div class="kpis" style="margin-top:12px"><div class="kpi hl"><span class="small" style="color:var(--ink)">הכנסות מלקוחות Fitdar</span><div class="v">${nis(D[0])}</div><span class="d" style="color:var(--ink)">${D[4]} מהתקופה הקודמת</span></div><div class="kpi"><span class="small">לקוחות חדשים</span><div class="v">${D[1]}</div><span class="d">+3</span></div><div class="kpi"><span class="small">כניסות</span><div class="v">${D[2]}</div><span class="d">+8</span></div><div class="kpi"><span class="small">עמלה לתשלום</span><div class="v">${nis(D[3])}</div><span class="small">לפני מע״מ</span></div></div>
@@ -1049,7 +1067,7 @@ V['p-preview']=()=>livePlace(mainRow({...myBiz(),listings:S.services||[]}));
 const setRow=([i,a,act,sub])=>`<button class="it" style="width:100%;text-align:start;min-height:56px" ${/^[ps]-/.test(act)?`data-go="${act}"`:`data-act="${act}"`}>${ic(i)}<span class="grow b">${a}</span>${sub?`<span class="small">${sub}</span>`:''}${ic('chev')}</button>`;
 const bizLogo=(b,size)=>b.logo?`<img class="logo" src="${esc(b.logo)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="logo" style="width:${size}px;height:${size}px;font-size:${size*.4}px">${b.id?esc([...b.name.trim()][0]||''):ic('store')}</span>`;
 const STATE={live:['מופיע באפליקציה',''],waiting:['ממתין לאישור','bl'],returned:['צריך תיקון','g'],draft:['עוד לא נשלח','g']};
-const statePill=b=>{const [t,c]=STATE[bizState(b)];return `<span class="pill ${c}">${t}</span>`};
+const statePill=b=>{if(b.published&&b.paused)return `<span class="pill off">${ic('lock')}ההרשמה סגורה</span>`;const [t,c]=STATE[bizState(b)];return `<span class="pill ${c}">${t}</span>`};
 /* the partner's profile: who they are, then everything they can change */
 V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).length;return `<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">פרופיל</h2></div>
@@ -1082,7 +1100,7 @@ const reviewPart=b=>`<div class="card" style="margin-bottom:14px"><div class="b"
  <button class="btn lime" data-act="approve:${b.id}" ${S.busy?'disabled':''}>אישור ופרסום</button>
  <div style="height:14px"></div>${field('rnote','מה צריך לתקן?','maxlength="500" dir="auto"')}<button class="btn ghost" style="background:var(--paper)" data-act="sendback:${b.id}" ${S.busy?'disabled':''}>החזרה לשותף</button></div>`;
 V['s-edit']=()=>{const b=(S.places||[]).find(x=>x.id==S.biz.id);return `<div class="screen"><div class="body">${back('s-list',S.biz.id?'פרטי העסק':'עסק חדש')}
- ${b&&!b.published?reviewPart(b):''}
+ ${b?b.published?pauseCard(b):reviewPart(b):''}
  ${b?`<h3 class="st">תמונות</h3>${photosPart(b)}${(b.certificates||[]).length?`<h3 class="st">תעודות</h3>${certsPart(b)}`:''}<h3 class="st">הצוות</h3>${teamPart(b)}${servicesPart()}<h3 class="st">פרטי העסק</h3>`:''}
  ${nameFields()}${whereFields()}${langFields()}${bioFields()}${hoursFields()}
  <button class="btn" style="margin-top:14px" data-act="bizok" ${S.busy?'disabled':''}>${S.busy=='biz'?'שומרים…':S.biz.id?'שמירה':'הוספה למפה'}</button>
@@ -1461,6 +1479,8 @@ document.addEventListener('click',e=>{
  else if(k=='pdetails')return go(S.user?'t-details':'p-auth');
  else if(k=='editbiz'){editBiz(v=='new'?null:S.places.find(b=>b.id==v));if(v=='new')S.f.bcity='';return go('s-edit')}
  else if(k=='publish'||k=='unpublish')return native({type:'business:publish',id:v,published:k=='publish'});
+ else if(k=='pause')S.sheet=pauseSheet(v);
+ else if(k=='pauseok'||k=='reopen')return setPaused(v,k=='pauseok');
  else if(k=='bizok')return saveBiz();
  else if(k=='cat'){S.biz.cats=S.biz.cats.includes(v)?S.biz.cats.filter(x=>x!=v):[...S.biz.cats,v];delete S.err.cats}
  else if(k=='geopin'){if(!inApp())return toast('המיקום פועל באפליקציה באייפון');S.busy='pin';native({type:'location:pin'})}
@@ -1737,7 +1757,7 @@ const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invali
  weak_password:'הסיסמה קלה מדי לניחוש. בחרו אחרת',same_password:'זו הסיסמה הקודמת. בחרו אחרת',email_address_invalid:'כתבו כתובת מייל מלאה',email_address_not_authorized:'עוד אי אפשר לשלוח מיילים לכתובת הזו. נסו Google או Apple',
  over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. בקשו קוד חדש למייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
  friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
- incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
+ incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',paused:'העסק לא מקבל לקוחות כרגע',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
  staff_account:'חשבון צוות של Fitdar לא נמחק מכאן. פנו לבעלי החשבון'};
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data must not wipe what someone is typing */
@@ -1756,6 +1776,7 @@ function partnerResult({action,result,user}){
  if(action=='business:team')S.sheet=result.status=='error'?memberSheet():'';
  if(result.status=='error')return toast(errorText(result.reason),true);
  if(action=='cert:add')S.f.cname='';
+ if(action=='business:pause'){return toast(PAUSED_SAID((S.scr=='s-edit'?picsBiz():S.user.business).paused))}
  if(action=='business:review')go('s-list',true);
  toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'התעודה נוספה','cert:remove':'התעודה הוסרה','cert:verify':'התעודה אושרה','business:submit':'נשלח. נבדוק ונחזור אליכם','business:review':'נשמר. השותף רואה את זה באפליקציה'}[action]);
 }

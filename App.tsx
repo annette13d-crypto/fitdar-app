@@ -76,6 +76,7 @@ type ScreenMessage =
   | { type: 'business:photos'; id: string; photos: string[]; add: string[] }
   | { type: 'business:logo'; id: string; photo: string }
   | { type: 'business:team'; id: string; team: Member[]; gone: string | null }
+  | { type: 'business:pause'; id: string; paused: boolean }
   | { type: 'business:submit' }
   | { type: 'business:review'; id: string; ok: boolean; note: string }
   | { type: 'cert:add'; business: string; name: string; photo: string }
@@ -358,6 +359,9 @@ export default function App() {
           break;
         case 'business:team':
           await finishPartner(message.type, await partner.saveTeam(message.id, message.team, message.gone));
+          break;
+        case 'business:pause':
+          await finishPartner(message.type, await partner.pauseBusiness(message.id, message.paused));
           break;
         case 'business:submit':
           await finishPartner(message.type, await partner.submitBusiness());

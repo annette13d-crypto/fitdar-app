@@ -70,6 +70,8 @@ h3.st button{font-size:14px;color:var(--blue);font-weight:600}
 .pill.bl{background:var(--blue2);color:var(--blue)}
 .pill.g{background:#F0EFEB;color:var(--ink);font-weight:600}
 .pill.w{background:#fff}
+.pill.off{background:var(--ink);color:#fff;white-space:normal;flex:0 1 auto;max-width:100%}
+.pill.off svg.i{width:14px;height:14px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font-weight:800;font-size:17px;width:100%;background:var(--blue);color:#fff;padding:0 18px}
 .btn.lime{background:var(--lime);color:var(--ink)}
 .btn.ghost{background:#fff;color:var(--ink)}

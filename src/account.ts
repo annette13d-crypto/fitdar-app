@@ -38,6 +38,8 @@ export type SavedBusiness = Business & {
   /** In the order they are shown. */
   team: Member[];
   published: boolean;
+  /** Not taking new customers for now: still shown, but nobody can book. */
+  paused: boolean;
   /** Sent to us and waiting for approval. */
   submitted_at: string | null;
   /** What we asked to fix. */
@@ -48,7 +50,7 @@ export type SavedBusiness = Business & {
 };
 
 export const BUSINESS_COLUMNS =
-  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, paused, submitted_at, review_note, rating, reviews_count, certificates (id, name, url, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {

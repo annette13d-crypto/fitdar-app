@@ -35,6 +35,11 @@ export function saveTeam(business: string, team: Member[], gone: string | null):
   });
 }
 
+/** Closes a business to new bookings, or opens it again. */
+export function pauseBusiness(business: string, paused: boolean): Promise<Outcome> {
+  return run(async () => supabase.rpc('set_business_paused', { p_id: business, p_paused: paused }));
+}
+
 export function addCertificate(business: string, name: string, photo: string): Promise<Outcome> {
   return run(async () => {
     const url = await uploadPartnerPhoto(await myId(), photo);
