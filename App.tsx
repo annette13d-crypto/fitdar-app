@@ -115,6 +115,7 @@ type ScreenMessage =
 type NativeMessage =
   | { type: 'prefs:load'; prefs: Prefs | null }
   | { type: 'auth:session'; user: AppUser | null }
+  | { type: 'account:fresh'; user: AppUser | null }
   | { type: 'auth:result'; provider?: Provider; result: SignInResult }
   | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'pay:state'; payments: Payments }
@@ -248,6 +249,8 @@ export default function App() {
       sendPlaces();
       sendNews();
       send({ type: 'booking:ping' });
+      // our staff may have connected or approved their business in the meantime
+      currentUser().then((user) => send({ type: 'account:fresh', user }));
       location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
     });
     return () => listener.remove();
@@ -346,6 +349,14 @@ export default function App() {
           send({ type: 'pay:done', ok: await shareInvoice(message) });
           break;
         case 'business:save': {
+          if (!message.business.id) {
+            // Our staff may have connected a business we prepared while they were signing up: it is not written over.
+            const user = await currentUser();
+            if (user?.business && !user.staff) {
+              send({ type: 'account:fresh', user });
+              break;
+            }
+          }
           const { outcome, id } = await saveBusiness(message.business, message.point);
           if (outcome.status === 'ok') await sendPlaces();
           send({ type: 'business:saved', result: outcome, id, user: await currentUser() });

@@ -1762,6 +1762,14 @@ const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invali
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data must not wipe what someone is typing */
 const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+/* what may have changed while the app was in the background: only the business, so nothing they are typing is lost */
+function refreshed(u){
+ if(!u||!S.user||u.email!=S.user.email)return;
+ const joined=!S.user.business&&u.business;S.user.business=u.business;
+ if(joined&&S.scr=='join'&&S.role=='p'){S.busy=S.sheet='';S.bizNew=false;go(partnerStart());return toast('העסק שלכם כבר באפליקציה. עברו על הפרטים')}
+ if(!u.business&&/^p-/.test(S.scr)&&S.scr!='p-profile'){S.sheet='';return go('p-home')} /* disconnected: back to sign-up */
+ if(S.scr=='p-home'&&!S.sheet)render();
+}
 function businessSaved({result,id,user}){
  S.busy='';if(user)setUser(user);
  if(result.status=='error'){if(S.sheet)S.sheet='';return toast(errorText(result.reason),true)}
@@ -1799,6 +1807,7 @@ window.fitdarNative=m=>{
  if(m.type=='places:state'){S.places=m.places||(S.places||null);if(!S.sheet&&['t-home','t-search','t-map','t-now','t-saved','t-place','s-list','s-edit'].includes(S.scr)&&!typing())render();return}
  if(m.type=='places:center'){S.center[m.city]=m.point;if(!S.sheet&&['t-home','t-search','t-map','t-now','t-saved'].includes(S.scr)&&!typing())render();return}
  if(m.type=='map:pick'){S.pin=m.id;return ['t-map','t-search'].includes(S.scr)?render():undefined}
+ if(m.type=='account:fresh')return refreshed(m.user);
  if(m.type=='business:saved')return businessSaved(m);
  if(m.type=='partner:result')return partnerResult(m);
  if(m.type=='location:pin'){S.busy='';if(!m.point)return toast('לא הצלחנו לאתר את המיקום. בדקו שהמיקום פתוח ל-Fitdar',true);S.biz.pin=m.point;return render()}
