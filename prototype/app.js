@@ -95,7 +95,7 @@ const PLACES=[
   about:'תוכנית אישית לריצה או לטריאתלון, שמתעדכנת כל שבוע לפי האימונים שלכם. מתאימה גם למי שגר רחוק.',
   facts:[['pulse','תוכנית שבועית','דרך TrainingPeaks'],['msg','ליווי בצ׳אט','תשובה תוך יום'],['trophy','לקראת מטרה','מ-5 ק״מ ועד איש הברזל']]}
 ];
-/* real businesses (src/places.ts): one row for the place, if people can just come in, and one for each course or online program it sells */
+/* real businesses (src/places.ts): one row each, whatever it sells. Nobody is ever listed twice (Annette) */
 const DOOR=['session','pass','membership'];
 const cheapest=l=>Math.min(...l.map(x=>x.price_agorot))/100;
 const sportOf=k=>SPORTS[k]||SPORTS.other;
@@ -103,14 +103,19 @@ const sportsText=b=>b.cats.map(k=>sportOf(k).name).join(' · ');
 const isOnline=b=>PF.isOnline(b.facts);
 const areaOf=b=>isOnline(b)?tr('אונליין'):[b.address&&esc(b.address),townName(b.city)].filter(Boolean).join(', ');
 const baseRow=b=>({biz:b,sport:b.cat,cls:sportOf(b.cat).cls,name:esc(b.name),...(isOnline(b)?{lat:null,lng:null}:{lat:b.lat,lng:b.lng}),langs:b.langs,live:true,rate:b.rating,n:b.reviews_count});
-/* the business itself: one row, one page */
-function mainRow(b){const at=DOOR.map(k=>b.listings.filter(l=>l.kind==k)).find(l=>l.length);
- return {...baseRow(b),id:b.id,cat:sportsText(b),area:areaOf(b),img:(b.photos||[])[0],price:at?cheapest(at):0,tab:b.kind=='pt'?'pt':'gym'}}
-function placeRows(b){
- const at=b.listings.some(l=>DOOR.includes(l.kind)),long=b.listings.filter(l=>!DOOR.includes(l.kind)),row=mainRow(b);
- return [...(at||!long.length?[row]:[]),...long.map(l=>({...baseRow(b),id:`${b.id}/${l.id}`,kind:l.kind,item:l,cat:esc(l.name),img:l.photo||row.img,area:l.kind=='online'?'אונליין':row.area,price:l.price_agorot/100,tab:l.kind}))];
+/* `kind` is set only when people can't just come in: courses, or nothing but online programs. The price is of what comes first. */
+const sold=(b,k)=>b.listings.filter(l=>l.kind==k);
+function placeRowOf(b){
+ const kind=[...DOOR,'course','online'].find(k=>sold(b,k).length),at=kind?sold(b,kind):[],long=kind&&!DOOR.includes(kind);
+ return {...baseRow(b),id:b.id,cat:sportsText(b),area:kind=='online'?'אונליין':areaOf(b),img:(b.photos||[])[0]||at.map(l=>l.photo).find(Boolean),price:at.length?cheapest(at):0,tab:b.kind=='pt'?'pt':'gym',online:sold(b,'online').length>0,...(long?{kind}:{})};
 }
-const allPlaces=()=>S.user?(S.places||[]).filter(b=>b.published).flatMap(placeRows):PLACES;
+/* under "courses" and "online" the same row shows what it has of that */
+const hasTab=(p,k)=>k=='all'||p.tab==k||!!p.live&&['course','online'].includes(k)&&sold(p.biz,k).length>0;
+function asTab(p,k){
+ if(!p.live||!['course','online'].includes(k))return p;const L=sold(p.biz,k);
+ return {...p,kind:k,price:cheapest(L),cat:L.length==1?esc(L[0].name):p.cat};
+}
+const allPlaces=()=>S.user?(S.places||[]).filter(b=>b.published).map(placeRowOf):PLACES;
 /* A business is shown only to people who speak at least one of the languages it serves in: in the lists, the search, the map, "available now", saved places and its own page. */
 const suits=p=>p.langs.some(l=>S.langs.includes(l));
 const places=()=>allPlaces().filter(suits);
@@ -129,11 +134,11 @@ function dist(p){
  const rad=Math.PI/180,x=Math.sin((p.lat-h.lat)*rad/2)**2+Math.cos(h.lat*rad)*Math.cos(p.lat*rad)*Math.sin((p.lng-h.lng)*rad/2)**2;
  return 12742*Math.asin(Math.sqrt(x));
 }
-const inReach=p=>p.kind=='online'||dist(p)==null||dist(p)<=S.km;
+const inReach=p=>p.kind=='online'||p.online||dist(p)==null||dist(p)<=S.km;
 const nearest=(a,b)=>(dist(a)??1e4)-(dist(b)??1e4);
 /* how far, and what the price is for: courses are sold whole, online programs by the month */
 const kmText=p=>{const d=dist(p);return d==null?'':`${d<10?d.toFixed(1):Math.round(d)} ק״מ`};
-const where=p=>p.kind=='online'?'מכל מקום':kmText(p);
+const where=p=>p.kind=='online'?'מכל מקום':p.online&&dist(p)>S.km?'אונליין':kmText(p);
 const per=p=>p.kind=='online'?'לחודש':p.kind=='course'?'לקורס':'החל מ־';
 /* open_hours: seven days from Sunday, ["06:00","22:00"] or null; closing before opening means after midnight */
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
@@ -235,7 +240,7 @@ function whatIs(p){
  return words.length?[...new Set(words)]:[p.cat];
 }
 /* a result card, like a ticket: the photo fills one end from top to bottom */
-const placeRow=p=>`<button class="card tk" data-place="${p.id}"><span class="pic ${p.cls}">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b>${p.ini}</b>`:sportIc(p.sport)}${p.rate?'':'<span class="pill w">חדש</span>'}</span><span class="col grow in"><span class="b nm">${p.name}</span><span class="what">${spans(whatIs(p))}</span>${p.kind?`<span class="small">${p.cat}</span>`:''}<span class="row meta">${where(p)?`<span class="pill">${where(p)}</span>`:''}${p.rate?rating(p):''}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}${p.kind=='online'?'':`<span class="small">${p.area}</span>`}</span>${isPaused(p)?pausedPill:''}${langLine(p)}</span><span class="col cost">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
+const placeRow=p=>`<button class="card tk" data-place="${p.id}"><span class="pic ${p.cls}">${p.img?`<img src="${esc(p.img)}" alt="">`:p.ini?`<b>${p.ini}</b>`:sportIc(p.sport)}${p.rate?'':'<span class="pill w">חדש</span>'}</span><span class="col grow in"><span class="b nm">${p.name}</span><span class="what">${spans(whatIs(p))}</span>${p.kind&&(!p.live||p.cat!=sportsText(p.biz))?`<span class="small">${p.cat}</span>`:''}<span class="row meta">${where(p)?`<span class="pill">${where(p)}</span>`:''}${p.rate?rating(p):''}${p.n?`<span class="small">(${p.n})</span>`:''}${p.ver?`<span class="verified" aria-label="שותף מאומת">${ic('shield')}</span>`:''}${p.kind=='online'?'':`<span class="small">${p.area}</span>`}</span>${isPaused(p)?pausedPill:''}${langLine(p)}</span><span class="col cost">${p.kind||!p.price?'':'<span class="small">החל מ־</span>'}<span class="b">${p.price?nis(p.price):''}</span>${p.kind?`<span class="small">${per(p)}</span>`:''}</span></button>`;
 /* watch and apps: S.w is what the iPhone app really read (src/wearables.ts) */
 const isOn=id=>S.w.status[id]=='on';
 /* Apple Watch works only with an iPhone, so Android does not list it */
@@ -456,12 +461,11 @@ V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0],n=streak(),days=daysDone
 </div>${tTabs('t-home')}</div>${S.sheet}`};
 
 const searchTop=map=>`<div class="field" style="margin:0 0 10px;position:relative" ${map?'data-go="t-search"':''}><input id="sq" aria-label="חיפוש" value="${esc(S.query)}" ${map?'readonly':''} placeholder="מה בא לכם? פילאטיס, מאמן, שחייה…" style="padding-inline-start:46px;border:0"><span style="position:absolute;inset-inline-start:14px;top:15px;color:var(--mute)">${ic('search')}</span></div>
- <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול'],['pt','מאמנים אישיים'],['gym','חדרי כושר וסטודיו'],['course','קורסים'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${places().filter(p=>k=='all'||p.tab==k).length}</span></button>`).join('')}</div>`;
+ <div class="chips"><button class="chip" data-go="t-now" style="background:var(--blue);color:#fff">${ic('bolt')}עכשיו</button>${[['all','הכול'],['pt','מאמנים אישיים'],['gym','חדרי כושר וסטודיו'],['course','קורסים'],['online','אונליין']].map(([k,l])=>`<button class="chip ${S.tab==k?'on':''}" data-act="tab:${k}">${l} <span style="opacity:.6">${places().filter(p=>hasTab(p,k)).length}</span></button>`).join('')}</div>`;
 /* the text search works in any app language */
-const found=p=>{const q=S.query.trim().toLowerCase();return !q||[p.name,p.cat,p.area,sportOf(p.sport).name,p.live?sportsText(p.biz):'',...whatIs(p)].some(t=>(t+' '+tr(t)).toLowerCase().includes(q))};
-const inTab=()=>places().filter(p=>(S.tab=='all'||p.tab==S.tab)&&found(p));
-/* the map shows each business once, courses included in its page */
-const onMap=()=>inTab().filter(p=>p.lat!=null&&p.kind!='online').filter((p,i,l)=>!p.live||l.findIndex(x=>x.biz==p.biz)==i).sort(nearest);
+const found=p=>{const q=S.query.trim().toLowerCase();return !q||[p.name,p.cat,p.area,sportOf(p.sport).name,...(p.live?[sportsText(p.biz),...p.biz.listings.map(l=>l.name)]:[]),...whatIs(p)].some(t=>(t+' '+tr(t)).toLowerCase().includes(q))};
+const inTab=()=>places().filter(p=>hasTab(p,S.tab)&&found(p)).map(p=>asTab(p,S.tab));
+const onMap=()=>inTab().filter(p=>p.lat!=null&&p.kind!='online').sort(nearest);
 const noMatch=()=>`<div class="card"><div class="b">עוד אין כאן מקומות בשפות שבחרתם</div><p class="small" style="margin:4px 0 12px">מקומות חדשים מצטרפים כל הזמן. אפשר גם להוסיף שפה.</p><button class="btn sm" data-act="langs">השפות שלי</button></div>`;
 const results=()=>{
  if(S.user&&!allPlaces().length)return `<div style="margin-top:14px">${placesState()}</div>`;
@@ -567,10 +571,10 @@ const factsPart=b=>{const F=b.facts||{},row=(a,t)=>`<div class="it" style="align
   ${A.length?`<h3 class="st">מה יש במקום</h3><div class="chips wrap">${A.map(a=>`<span class="chip">${ic('check')}${say(a.t)}</span>`).join('')}</div>`:''}
   ${cover.length||b.house_rules?`<h3 class="st">ביטוח וכללים</h3><div class="card list">${cover.map(q=>row(COVER_NAMES[q.id],q.id=='ins.biz'&&F[q.id]=='both'?'צד שלישי ואחריות מקצועית':text(q))).join('')}${b.house_rules?`<div class="it" style="align-items:flex-start"><span class="col grow"><span class="small">חשוב לעסק</span><bdi style="white-space:pre-line">${esc(b.house_rules)}</bdi></span></div>`:''}</div>`:''}`};
 /* a real business: only what it told us */
-const livePlace=p=>{const b=p.biz,L=p.item?[p.item]:b.listings,open=openUntil(b),mine=S.scr=='p-preview',shown=(b.certificates||[]).filter(c=>c.kind=='coach'&&c.shown&&(c.verified_at||mine)),certs=shown.filter(c=>!c.member),pt=b.kind=='pt';return `<div class="screen"><div class="body page">${placeTop(p)}
+const livePlace=p=>{const b=p.biz,L=b.listings,open=openUntil(b),mine=S.scr=='p-preview',shown=(b.certificates||[]).filter(c=>c.kind=='coach'&&c.shown&&(c.verified_at||mine)),certs=shown.filter(c=>!c.member),pt=b.kind=='pt';return `<div class="screen"><div class="body page">${placeTop(p)}
  <div class="pl"><div class="pl-a">
   <div class="row" style="gap:8px;flex-wrap:wrap">${b.cats.map(k=>`<span class="pill g">${sportOf(k).name}</span>`).join('')}${b.paused?pausedPill:b.open_hours?open!=null?`<span class="pill">פתוח עד ${clock(open)}</span>`:'<span class="pill g">סגור עכשיו</span>':''}</div>
-  <div class="row" style="margin-top:8px">${b.logo?bizLogo(b,56):''}<div class="grow"><h2 class="t" style="margin:0">${p.kind?p.cat:p.name}</h2>${p.kind?`<p class="sub" style="margin:0">${p.name}</p>`:''}</div></div>
+  <div class="row" style="margin-top:8px">${b.logo?bizLogo(b,56):''}<div class="grow"><h2 class="t" style="margin:0">${p.name}</h2></div></div>
   <div class="row" style="gap:10px;margin:4px 0">${rating(p)}${p.n?`<span class="small">${p.n==1?'ביקורת אחת':`${p.n} ביקורות`}</span>`:''}${b.certified?`<span class="verified">${ic('shield')}תעודה מאומתת</span>`:''}</div>
   <p class="sub at">${ic('pin')} <span>${p.area}</span>${kmText(p)&&p.kind!='online'?` · <span>${kmText(p)}</span>`:''}</p>
   ${langNames(p.langs)?`<div class="row" style="gap:8px;margin-top:10px">${ic('globe')}<span><span class="b">מדברים כאן:</span> <bdi>${langNames(p.langs)}</bdi></span></div>`:''}
@@ -648,7 +652,7 @@ const servicePage=(p,l,preview)=>{if(!p||!l)return `<div class="screen"><div cla
  </div></div>
  <div class="foot row"><span class="col grow"><span class="b" style="font-size:20px">${paid(l.price_agorot)}</span><span class="small">${PRICE_FOR[l.kind]}</span></span>${isPaused(p)?pausedPill:`<button class="btn" style="width:auto" ${p.live?`data-act="${pt?'bookpt':'ask'}"`:'data-go="t-book"'}>${BUY[l.kind]}</button>`}</div></div>${S.sheet}`};
 V['t-service']=()=>{const p=placeOf(S.place)||(S.user?null:PLACES[0]);return servicePage(p,p&&(p.live?p.biz.listings:SAMPLE_OFFERS).find(l=>l.id==S.svc)||(!S.user&&SAMPLE_OFFERS[0]))};
-V['p-service']=()=>{const L=S.services||[];return servicePage(mainRow({...myBiz(),listings:L}),L.find(l=>l.id==S.svc)||(!S.user&&L[0]),true)};
+V['p-service']=()=>{const L=S.services||[];return servicePage(placeRowOf({...myBiz(),listings:L}),L.find(l=>l.id==S.svc)||(!S.user&&L[0]),true)};
 
 /* a course (sold whole, in person, maybe with a paid trial) or an online program (monthly, from anywhere, no door code) */
 const facts=l=>`<div class="card list">${l.map(([i,a,b])=>`<div class="it"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic(i)}</span><span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>`;
@@ -1141,7 +1145,7 @@ V['p-team']=()=>section('המאמנים והצוות','כל מאמן/ת עם פ�
 V['p-papers']=()=>section('מסמכי העסק','כך אנחנו מוודאים שהעסק אמיתי ומבוטח. רק Fitdar רואה אותם, המתאמנים לא.',papersPart(myBiz()));
 V['p-photos']=()=>section('תמונות',`עד ${PHOTOS_MAX} תמונות כלליות של המקום, הציוד והאימונים. צריך לפחות ${PHOTOS_MIN}.`,`${photosPart(myBiz())}<p class="note" style="margin-top:12px">התמונה הראשונה היא זו שמופיעה בחיפוש. לוחצים על תמונה כדי להחליף סדר או להסיר. תמונות של שירות מוסיפים בתוך השירות.</p>`);
 V['p-certs']=()=>section('תעודות מאמן/ת','בלי תעודת הסמכה אי אפשר לפרסם את העמוד. אתם מחליטים אם מתאמנים יראו אותה.',certsPart(myBiz()));
-V['p-preview']=()=>livePlace(mainRow({...myBiz(),listings:S.services||[]}));
+V['p-preview']=()=>livePlace(placeRowOf({...myBiz(),listings:S.services||[]}));
 /* everything about the account in one place */
 const setRow=([i,a,act,sub])=>`<button class="it" style="width:100%;text-align:start;min-height:56px" ${/^[ps]-/.test(act)?`data-go="${act}"`:`data-act="${act}"`}>${ic(i)}<span class="grow b">${a}</span>${sub?`<span class="small">${sub}</span>`:''}${ic('chev')}</button>`;
 const bizLogo=(b,size)=>b.logo?`<img class="logo" src="${esc(b.logo)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="logo" style="width:${size}px;height:${size}px;font-size:${size*.4}px">${b.id?esc([...b.name.trim()][0]||''):ic('store')}</span>`;
@@ -1166,7 +1170,7 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
 
 
 /* ---------- Fitdar staff: every business in one list; a new one is public at once ---------- */
-V['s-list']=()=>{const L=S.places||[],wait=L.filter(b=>!b.published&&b.submitted_at),draft=L.filter(b=>!b.published&&!b.submitted_at),live=L.filter(b=>b.published),row=b=>`<div class="card row">${thumb(mainRow(b),52)}<span class="col grow"><span class="b">${esc(b.name)}</span><span class="small">${spans([sportsText(b),townName(b.city)])}</span>${b.lat==null?'<span class="small" style="color:#B3261E">בלי מיקום, לא במפה</span>':''}${!b.published&&b.submitted_at?`<button class="btn sm lime" style="margin-top:8px;align-self:flex-start" data-act="editbiz:${b.id}">בדיקה ואישור</button>`:''}</span><button class="ib" style="background:var(--paper)" data-act="editbiz:${b.id}" aria-label="עריכה">${ic('edit')}</button></div>`;return `<div class="screen"><div class="body">${back('p-profile','ניהול עסקים')}
+V['s-list']=()=>{const L=S.places||[],wait=L.filter(b=>!b.published&&b.submitted_at),draft=L.filter(b=>!b.published&&!b.submitted_at),live=L.filter(b=>b.published),row=b=>`<div class="card row">${thumb(placeRowOf(b),52)}<span class="col grow"><span class="b">${esc(b.name)}</span><span class="small">${spans([sportsText(b),townName(b.city)])}</span>${b.lat==null?'<span class="small" style="color:#B3261E">בלי מיקום, לא במפה</span>':''}${!b.published&&b.submitted_at?`<button class="btn sm lime" style="margin-top:8px;align-self:flex-start" data-act="editbiz:${b.id}">בדיקה ואישור</button>`:''}</span><button class="ib" style="background:var(--paper)" data-act="editbiz:${b.id}" aria-label="עריכה">${ic('edit')}</button></div>`;return `<div class="screen"><div class="body">${back('p-profile','ניהול עסקים')}
  <button class="btn" data-act="editbiz:new">${ic('plus')}הוספת עסק</button><p class="note" style="margin:10px 0 0">עסק שמוסיפים מכאן מופיע מיד בחיפוש ובמפה.</p>
  <button class="btn ghost" style="margin-top:12px" data-act="newswrite">${ic('bell')}שליחת חדשות או מבצע</button>
  <div style="height:12px"></div>${bookingsPart('s',alertsCard())}
@@ -1415,7 +1419,7 @@ function inMyLanguage(root){
 }
 /* remembered on the phone, and on the account when signed in (App.tsx) */
 function savePrefs(){const p={ui:S.ui,languages:S.langs,chosen:S.langsSet,role:S.role||undefined,saved:S.saved,badges:S.badges};try{localStorage.setItem('fitdar-prefs',JSON.stringify(p))}catch{}native({type:'prefs:save',prefs:p})}
-function loadPrefs(p){if(!p||!LANGS.some(([k])=>k==p.ui))return;const l=(p.languages||[]).filter(x=>LANGS.some(([k])=>k==x));S.ui=p.ui;S.langs=l.length?l:[p.ui];S.langsSet=!!p.chosen;S.role=S.side||p.role||S.role;S.saved=p.saved||[];S.badges=[...new Set([...S.badges,...(p.badges||[])])]}
+function loadPrefs(p){if(!p||!LANGS.some(([k])=>k==p.ui))return;const l=(p.languages||[]).filter(x=>LANGS.some(([k])=>k==x));S.ui=p.ui;S.langs=l.length?l:[p.ui];S.langsSet=!!p.chosen;S.role=S.side||p.role||S.role;S.saved=[...new Set((p.saved||[]).map(x=>x.split('/')[0]))];S.badges=[...new Set([...S.badges,...(p.badges||[])])]}
 const toggle=(list,v)=>{const n=list.includes(v)?list.filter(x=>x!=v):[...list,v];return n.length?n:list}; /* never empty */
 
 /* ---------- render + events ---------- */
