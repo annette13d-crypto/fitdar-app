@@ -275,7 +275,6 @@ V.welcome=()=>`<div class="screen"><div class="body hero-w">
  <div class="col" style="gap:10px">
   <button class="btn lime" data-act="signup">הרשמה</button>
   <button class="btn line" data-go="${S.role||'t'}-auth">כניסה</button>
-  <button class="small b" style="min-height:44px" data-go="t-home">להציץ בלי הרשמה</button>
  </div>
 </div></div>${S.sheet}`;
 
@@ -294,7 +293,6 @@ const loginPage=r=>`<div class="screen"><div class="body">${back('welcome','כנ
  <div class="seg" style="margin-bottom:16px">${[['t','מתאמנים'],['p','שותפים']].map(([k,l])=>`<button class="${r==k?'on':''}" data-act="side:${k}" aria-pressed="${r==k}">${l}</button>`).join('')}</div>
  ${social()}${mailLogin()}
  <p class="small" style="text-align:center;margin:10px 0 0">עוד אין לכם חשבון? <button class="b" style="color:var(--blue);min-height:44px" data-act="signup">הרשמה</button></p>
- <button class="small b" style="display:block;margin:0 auto;min-height:44px" data-go="${r}-home">להציץ בלי הרשמה</button>
 </div></div>${S.sheet}`;
 V['t-auth']=()=>loginPage('t');
 V['p-auth']=()=>loginPage('p');
@@ -1437,7 +1435,10 @@ function sideMenu(){
  const mine=S.scr[0]!='t'||S.scr=='t-details'&&S.role=='p',on=TAB_OF[S.scr]||(mine?'p-profile':'t-search');
  page.insertAdjacentHTML('beforeend',(mine?pTabs(on=='t-profile'?'p-profile':on):tTabs(on)).replace('class="tabs"','class="tabs inner"'));
 }
+/* nobody sees the app without an account; only the design page in a browser shows every screen */
+const OPEN=['welcome','t-auth','p-auth','join'];
 function render(){
+ if(inApp()&&!S.user&&!OPEN.includes(S.scr)){S.scr='welcome';S.sheet='';hist.length=0}
  const f=V[S.scr]||V.welcome,screen=[S.scr,S.step].join(),spots=screen==drawn?[...phone.querySelectorAll(SCROLLS)].map(e=>[e.className,e.scrollTop,e.scrollLeft]):[];drawn=screen;
  let h=f();if(!S.user&&SAMPLE.includes(S.scr))h=h.replace('<div class="body">','<div class="body">'+sampleNote());if(S.sheet&&!h.includes(S.sheet))h+=S.sheet;if(S.toast)h+=`<div class="toast" role="status">${ic(S.toastBad?'alert':'check')}${S.toast}</div>`;phone.innerHTML=h;phone.dataset.scr=S.scr;sideMenu();
  phone.querySelectorAll('[data-f]').forEach(i=>i.value=S.f[i.dataset.f]??'');phone.querySelectorAll('[data-ok]').forEach(i=>i.checked=!!S.ok[i.dataset.ok]);
