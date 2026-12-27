@@ -321,7 +321,7 @@ const webLogin=()=>S.waking?`<div class="screen"><div class="body" style="displa
 /* signed in on the website, but no business belongs to this account */
 V['p-none']=()=>`<div class="screen"><div class="body"><div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar">${langBtn()}</div>
  <h2 class="t" style="margin-top:18px">עוד אין עסק בחשבון הזה</h2><p class="sub"><span>מחוברים בתור</span> <bdi>${esc(S.user&&S.user.email||'')}</bdi></p>
- <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
+ <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">הבדיקה אורכת כ-48 שעות עסקים. אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
  <div class="card" style="margin-top:12px"><div class="b">עוד לא הגשתם?</div><p class="small" style="margin:4px 0 12px">עונים על כמה שאלות באתר, ואנחנו חוזרים אליכם.</p><a class="btn sm ghost" href="/?lang=${S.ui}#apply">הגישו את העסק שלכם</a></div>
  <button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
 </div></div>${S.sheet}`;
@@ -1060,9 +1060,9 @@ const returnedNote=()=>S.user&&bizState(myBiz())=='returned'?`<div class="warn" 
 function sendPart(){
  const b=myBiz(),open=sections().filter(x=>!x.ok&&!x.extra),left=open.filter(x=>!x.later).length,st=bizState(b);
  if(!S.user||st=='live')return '';
- if(st=='waiting')return `<div class="card" style="margin-top:12px;background:var(--lime)"><div class="b" style="font-size:18px">ממתין לאישור של Fitdar</div><p style="margin:6px 0 0;font-size:15px">הצוות שלנו בודק את הפרטים ואולי יתקשר אליכם לוודא. עד האישור העמוד לא מופיע באפליקציה.</p><p style="margin:8px 0 0;font-size:14px"><span>נשלח בתאריך</span> <b>${longDate(b.submitted_at)}</b></p>${open.length?`<p style="margin:10px 0 0;font-size:14px"><span>העמוד יעלה אחרי שתשלימו:</span> <b>${open.map(x=>`<span>${x.name}</span>`).join(', ')}</b></p>`:''}</div>`;
+ if(st=='waiting')return `<div class="card" style="margin-top:12px;background:var(--lime)"><div class="b" style="font-size:18px">ממתין לאישור של Fitdar</div><p style="margin:6px 0 0;font-size:15px">הצוות שלנו בודק את הפרטים ואולי יתקשר אליכם לוודא. הבדיקה אורכת כ-48 שעות עסקים. עד האישור העמוד לא מופיע באפליקציה.</p><p style="margin:8px 0 0;font-size:14px"><span>נשלח בתאריך</span> <b>${longDate(b.submitted_at)}</b></p>${open.length?`<p style="margin:10px 0 0;font-size:14px"><span>העמוד יעלה אחרי שתשלימו:</span> <b>${open.map(x=>`<span>${x.name}</span>`).join(', ')}</b></p>`:''}</div>`;
  return `<button class="btn lime" style="margin-top:12px" data-act="bizsend" ${left||S.busy?'disabled':''}>${S.busy=='send'?'שולחים…':'שליחה לאישור'}</button>
- <p class="note" style="margin:8px 0 0;text-align:center">${left?left==1?'נשאר עוד דבר אחד להשלים, ואז אפשר לשלוח.':`נשארו עוד ${left} דברים להשלים, ואז אפשר לשלוח.`:open.length?'אפשר לשלוח עכשיו. את מה שסומן "לפני הפרסום" משלימים אחר כך, והעמוד יעלה כשהכול יהיה.':'הכול מוכן. אחרי השליחה הצוות שלנו בודק ומאשר, בדרך כלל תוך יום עבודה.'}</p>`;
+ <p class="note" style="margin:8px 0 0;text-align:center">${left?left==1?'נשאר עוד דבר אחד להשלים, ואז אפשר לשלוח.':`נשארו עוד ${left} דברים להשלים, ואז אפשר לשלוח.`:open.length?'אפשר לשלוח עכשיו. את מה שסומן "לפני הפרסום" משלימים אחר כך, והעמוד יעלה כשהכול יהיה.':'הכול מוכן. אחרי השליחה הצוות שלנו בודק את הפרטים. הבדיקה אורכת כ-48 שעות עסקים.'}</p>`;
 }
 /* the one button that closes the business to new customers, and opens it again */
 const pauseCard=b=>b.paused?`<div class="card" style="margin-bottom:14px;background:var(--ink);color:#fff"><div class="row"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px;color:var(--ink)">${ic('lock')}</span><span class="col grow"><span class="b" style="font-size:18px">ההרשמה סגורה</span><span style="font-size:14px">מתאמנים רואים שאתם לא מקבלים לקוחות כרגע, ואי אפשר להזמין.</span></span></div><button class="btn lime" style="margin-top:14px" data-act="reopen:${b.id}" ${S.busy?'disabled':''}>${S.busy=='pause'?'רגע…':'פתיחת ההרשמה מחדש'}</button></div>`
@@ -1969,7 +1969,7 @@ function partnerResult({action,result,user}){
  if(action=='business:review')go('s-list',true);
  if(action=='business:facts'&&S.scr=='p-team')return render();
  if(action=='business:facts'||action=='business:sign'){go(hist.pop()||'p-listing',true);return toast(action=='business:sign'?'נחתם ונשמר':'נשמר')}
- toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'הקובץ נוסף','cert:remove':'הקובץ הוסר','cert:verify':'המסמך אושר','cert:show':'נשמר','business:submit':'נשלח. נבדוק ונחזור אליכם','business:review':'נשמר. השותף רואה את זה באפליקציה'}[action]);
+ toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'הקובץ נוסף','cert:remove':'הקובץ הוסר','cert:verify':'המסמך אושר','cert:show':'נשמר','business:submit':'נשלח. הבדיקה אורכת כ-48 שעות עסקים','business:review':'נשמר. השותף רואה את זה באפליקציה'}[action]);
 }
 window.fitdarNative=m=>{
  if(m.type=='prefs:load'){if(m.prefs)loadPrefs(S.uiPicked?{...m.prefs,ui:S.ui}:m.prefs);return render()} /* a language picked just now wins */
