@@ -1262,7 +1262,7 @@ const svcSheet=()=>{const k=S.skind,course=k=='course',online=k=='online';return
  <div class="field"><label for="f-sabout">מה מחכה למתאמנים? (לא חובה)</label><textarea id="f-sabout" data-f="sabout" maxlength="1000" dir="auto" placeholder="מה עושים, למי זה מתאים ומה כדאי להביא"></textarea></div>
  <div class="field"><label for="f-sinc">מה כלול? כל דבר בשורה חדשה (לא חובה)</label><textarea id="f-sinc" data-f="sinc" maxlength="1000" dir="auto" placeholder="ציוד, מגבת, תוכנית אישית"></textarea></div>
  ${online?'':`${lbl('איך זה קורה?')}<div class="chips wrap" role="group" style="margin-bottom:14px">${Object.entries(MODES).map(([id,l])=>`<button class="chip ${S.smode==id?'on':''}" data-act="smode:${id}" aria-pressed="${S.smode==id}">${l}</button>`).join('')}</div>`}
- ${field('sprice',online?'מחיר לחודש, ₪':course?'מחיר לקורס, ₪':'מחיר, ₪','inputmode="decimal"',1)}
+ ${field('sprice',{session:'מחיר לאימון אחד, ₪',pass:'מחיר לכל הכרטיסייה, ₪',course:'מחיר לקורס, ₪'}[k]||'מחיר לחודש, ₪','inputmode="decimal"',1)}
  ${course||k=='pass'?field('ssessions','כמה מפגשים?','inputmode="numeric"',1):''}
  ${course||k=='pass'?field('smonths',course?'כמה חודשים?':'לכמה חודשים היא בתוקף? (לא חובה)','inputmode="numeric"',1):''}
  ${course||k=='session'?field('sgroup','עד כמה משתתפים? (לא חובה)','inputmode="numeric"',1):''}
