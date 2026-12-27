@@ -545,7 +545,7 @@ const DO = {
   next: () => { STEPS()[S.step].check(); if (Object.keys(M.err).length) return showError(); S.on = true; S.step++; return top(); },
   send: () => send(),
   more: () => { S.on = true; S.step = STEPS().length - 1; return top(); },
-  new: () => { const ui = S.ui; S = fresh(ui); thumbs = {}; return top(); }
+  new: () => { restart(); return top(); }
 };
 document.addEventListener('click', e => {
   if (e.target.classList?.contains('ap-back')) { M.item = null; return draw(); }
@@ -588,6 +588,12 @@ document.addEventListener('keydown', e => {
     else e.target.closest('.ap-sheet') ? document.querySelector('[data-ap=saveitem]').click() : document.querySelector('.ap-foot .btn:last-child').click();
   }
 });
-addEventListener('hashchange', () => { M.item = null; document.documentElement.classList.remove('ap-lock'); });
+/* "We got it" is shown only right after sending. Leaving the page, loading it again or pressing "join" there gives a new, empty form. */
+const sent = () => S.no && !S.on;
+function restart() { S = fresh(S.ui); thumbs = {}; M.err = {}; M.q = ''; keep(); }
+if (sent()) restart();
+addEventListener('hashchange', () => { M.item = null; document.documentElement.classList.remove('ap-lock'); if (sent()) { restart(); draw(); } });
+addEventListener('pageshow', e => { if (e.persisted && sent()) { restart(); draw(); } });
+document.addEventListener('click', e => { if (sent() && location.hash === '#apply' && e.target.closest?.('a[href="#apply"]')) { e.preventDefault(); restart(); top(); } });
 window.FitdarJoin = { section: () => `<section class="sec" id="partners-join"><div class="wrap">${intro()}</div></section>`, page };
 })();
