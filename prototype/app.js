@@ -440,7 +440,7 @@ const placesState=()=>S.places===undefined?'<p class="sub">טוענים…</p>':
 const farAway=()=>`<div class="card"><div class="b">אין מקומות במרחק שבחרתם</div><p class="small" style="margin:4px 0 12px"><span>עכשיו מחפשים עד ${S.km} ק״מ.</span></p><button class="btn sm" data-act="area">שינוי המרחק</button></div>`;
 V['t-home']=()=>{const g=onCount(),last=S.w.workouts[0],n=streak(),days=daysDone(),fits=places(),near=fits.filter(p=>!p.kind&&inReach(p)).sort(likeMe),long=fits.filter(p=>p.kind&&inReach(p)).sort(likeMe);
  return `<div class="screen"><div class="body">
- <div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><button class="ib" aria-label="התראות" data-act="notif">${ic('bell')}${unread()?'<span class="dot"></span>':''}</button><button data-go="t-profile" aria-label="פרופיל">${myFace()}</button></div></div>
+ <div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar"><div class="acts"><button class="ib" aria-label="התראות" data-act="notif">${ic('bell')}${unread()?'<span class="dot"></span>':''}</button></div></div>
  <h2 class="t"><span>${greeting()}</span>, <bdi>${S.user?esc(S.user.first)||myName():'אורח/ת'}</bdi></h2><p class="sub">${new Date().toLocaleDateString(LOCALE[S.ui],{weekday:'long',day:'numeric',month:'long'})}</p>
  <div class="duo"><div>
  <div class="streak"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('fire')}</span><span class="col grow"><span class="b" style="font-size:19px">${n==1?'רצף של שבוע אחד':`רצף של ${n} שבועות`}</span><span style="font-size:14px">${n?days.size?'התאמנתם השבוע, הרצף נשמר':'אימון אחד השבוע שומר עליו':'האימון הראשון שלכם יתחיל אותו'}</span></span><span class="b">${totalXp()} XP</span></div>
