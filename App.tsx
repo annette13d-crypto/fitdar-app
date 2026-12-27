@@ -93,7 +93,7 @@ type ScreenMessage =
   | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
   | { type: 'bookings:load'; side: bookings.Side }
-  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; note: string | null; intro: number | null; lang: string }
+  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; note: string | null; intro: number | null; credits: boolean; lang: string }
   | { type: 'booking:answer'; id: string; ok: boolean; startsAt: string | null; side: bookings.Side }
   | { type: 'booking:withdraw'; id: string; offer: bookings.Offer | null; side: bookings.Side }
   | { type: 'booking:cancel'; id: string }
@@ -131,7 +131,7 @@ type NativeMessage =
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
   | { type: 'business:saved'; result: Outcome; id: string | null; user: AppUser | null }
-  | { type: 'credits:state'; credits: Credit[] }
+  | { type: 'credits:state'; credits: Credit[]; open: boolean }
   | { type: 'partner:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'sales:state'; sales: partner.Sale[] }
   | { type: 'cert:address'; id: string; ok: boolean; url: string | null }
@@ -429,7 +429,7 @@ export default function App() {
           send({ type: 'sales:state', sales: await partner.loadSales() });
           break;
         case 'credits:load':
-          send({ type: 'credits:state', credits: await loadCredits() });
+          send({ type: 'credits:state', ...(await loadCredits()) });
           break;
         case 'reviews:load':
           await sendReviews(message.business, { status: 'ok' });
@@ -450,7 +450,7 @@ export default function App() {
           await sendBookings(message.side);
           break;
         case 'booking:new': {
-          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift, message.note, message.intro);
+          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift, message.note, message.intro, message.credits);
           await sendBookings('t');
           send({ type: 'booking:result', action: message.type, result, id });
           // Now there is an answer to wait for, so this is when the phone asks about notifications.

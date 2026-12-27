@@ -18,6 +18,7 @@ App Store Connect > TestFlight. Internal testing needs no Apple review.
 ## Accounts and payments
 
 Supabase project `fitdar`. Apply `supabase/migrations/` in order before releasing a build that uses them.
+`017_pay_with_credits.sql` waits for the connection to Grow: then apply it and make `payments_open()` return true. Until that, the app does not offer to pay with credits.
 The screens talk to these files through messages handled in `App.tsx`:
 
 - `src/auth.ts`: Google, Apple, a code by email, or email and password. Nothing is sent by SMS: it costs money, so phone numbers are saved but not verified. Links in our emails open the app at `fitdar://auth`.

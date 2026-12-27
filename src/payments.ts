@@ -53,14 +53,14 @@ export type Credit = {
   created_at: string;
 };
 
-/** What came back from purchases and what was used. Only the server writes these. */
-export async function loadCredits(): Promise<Credit[]> {
-  const { data, error } = await supabase
-    .from('credits')
-    .select('amount_agorot, reason, created_at')
-    .order('created_at', { ascending: false });
+/** What came back from purchases and what was used. Only the server writes these. `open`: paying in the app works already. */
+export async function loadCredits(): Promise<{ credits: Credit[]; open: boolean }> {
+  const [{ data, error }, open] = await Promise.all([
+    supabase.from('credits').select('amount_agorot, reason, created_at').order('created_at', { ascending: false }),
+    supabase.rpc('payments_open'),
+  ]);
   if (error) console.warn('Could not load the credits', error);
-  return (data as Credit[] | null) ?? [];
+  return { credits: (data as Credit[] | null) ?? [], open: open.data === true };
 }
 
 export async function removeCard(id: string): Promise<boolean> {

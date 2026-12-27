@@ -88,17 +88,19 @@ export async function loadBookings(side: Side): Promise<Booking[] | null> {
   );
 }
 
-/** `intro`: the price, in agorot, of the intro call the customer agreed to. The first request to a coach is for that call. */
+/** `intro`: the price, in agorot, of the intro call the customer agreed to. The first request to a coach is for that call.
+ *  `credits`: pay the whole price with credits. */
 export async function requestBooking(
   listing: string,
   startsAt: string | null,
   gift: string | null,
   note: string | null,
   intro: number | null,
+  credits: boolean,
 ): Promise<{ result: Outcome; id: string | null }> {
   let id: string | null = null;
   const result = await run(async () => {
-    const asked = await supabase.rpc('request_booking', {
+    const asked = await supabase.rpc(credits ? 'request_with_credits' : 'request_booking', {
       p_listing: listing,
       p_starts_at: startsAt,
       p_gift: gift,

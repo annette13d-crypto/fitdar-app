@@ -182,7 +182,7 @@ const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 /* the pages of the sign-up, see STEP */
 const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','bkind','niche','biz','bteam','bwhere','bhours','blangs']};
-const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',got:'',visit:null,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0,book:{},bk:'',ask:{day:0,at:'18:00',slot:0,gift:true},wd:{}};
+const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,payOpen:false,payBy:'card',sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,period:'m',cust:'all',got:'',visit:null,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0,book:{},bk:'',ask:{day:0,at:'18:00',slot:0,gift:true},wd:{}};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
 /* the signed-in person (AppUser in src/account.ts); without an account they are a guest */
@@ -389,7 +389,7 @@ const STEP={
  sports:['מה בא לכם לעשות?',()=>'בחרו כמה שרוצים. נתאים לכם המלצות.',()=>sportChips()],
  goals:['מה המטרה שלכם?',()=>'אפשר לבחור עד 3.',()=>goalChips()],
  where:['איפה אתם גרים?',()=>'כותבים כתובת או משתפים מיקום, ונראה לכם מה קרוב.',homeFields,()=>S.share?{}:{city:badTown('city'),addr:need('addr')}],
- friend:['חבר/ה הזמינו אתכם?',()=>'יש לכם קוד? כתבו אותו, ושניכם תקבלו ₪20 אחרי האימון הראשון. אין קוד? פשוט ממשיכים.',()=>field('friend','קוד מחבר/ה (לא חובה)','autocapitalize="characters" autocomplete="off" maxlength="12"',1)],
+ friend:['חבר/ה הזמינו אתכם?',()=>'יש לכם קוד? כתבו אותו, ושניכם תקבלו ₪20 קרדיט אחרי האימון הראשון. אין קוד? פשוט ממשיכים.',()=>field('friend','קוד מחבר/ה (לא חובה)','autocapitalize="characters" autocomplete="off" maxlength="12"',1)],
  langs:['אילו שפות אתם מדברים?',()=>'סמנו את כל השפות שאתם מדברים. תראו רק מקומות שנותנים שירות לפחות באחת מהן.',()=>langChips('lang',S.langs)],
  watch:['מתאמנים עם שעון?',()=>'חברו אותו ונספור כל אימון: גם הריצה של הבוקר נכנסת לרצף ול-XP.',()=>`${devList()}<p class="note" style="margin-top:12px">${ic('lock')} אנחנו רק קוראים נתונים ולא משתפים אותם עם עסקים בלי אישור שלכם.</p>`],
  bkind:['מה הכי מתאר אתכם?',()=>'השאלות הבאות מותאמות לבחירה הזאת.',()=>kindCards(),()=>({bkind:S.biz.kind?'':'בחרו אחת מהאפשרויות'})],
@@ -735,7 +735,7 @@ V['t-joined']=()=>{const p=joinPlace(),online=p.kind=='online',g=p.groups&&p.gro
 const DAYS=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
 const longDay=d=>d.toLocaleDateString(LOCALE[S.ui],{weekday:'long',day:'numeric',month:'long'});
 const SLOTS=[['07:00','3 מקומות'],['08:15','מלא'],['09:30','5 מקומות'],['12:00','2 מקומות'],['18:00','4 מקומות'],['19:15','מקום אחרון']];
-V['t-book']=()=>{const base=80,first=16,pts=S.pts?12:0,tot=base-first-pts;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
+V['t-book']=()=>{const base=80,first=16,tot=base-first,have=4000;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
  <div class="card row">${thumb(PLACES[0],52)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · 50 דק׳</span></span></div>
  <h3 class="st">מתי? <span class="small">${DAYS[S.day].toLocaleDateString(LOCALE[S.ui],{month:'long',year:'numeric'})}</span></h3>
  <div class="days">${DAYS.map((d,i)=>`<button class="day ${S.day==i?'on':''}" data-act="day:${i}"><small>${dayTag(d.getDay())}</small>${d.getDate()}</button>`).join('')}</div>
@@ -743,9 +743,8 @@ V['t-book']=()=>{const base=80,first=16,pts=S.pts?12:0,tot=base-first-pts;return
  <div class="slots">${SLOTS.map(([t,l],i)=>`<button class="slot ${S.slot==i?'on':''} ${l=='מלא'?'full':''}" ${l=='מלא'?'disabled':`data-act="slot:${i}"`}>${t}<small>${l}</small></button>`).join('')}</div>
  <h3 class="st">סיכום</h3>
  <div class="card sum"><div class="it"><span>אימון</span><span>${nis(base)}</span></div><div class="it" style="color:var(--blue);font-weight:700"><span>אימון ראשון דרך Fitdar, 20%</span><span>−${nis(first)}</span></div>
- <div class="it" style="align-items:center"><span>שימוש בקרדיט</span><span class="row" style="gap:10px">${S.pts?`−${nis(pts)}`:''}${sw(S.pts,'pts')}</span></div>
  <div class="it tot"><span>לתשלום</span><span>${nis(tot)}</span></div></div>
- <div class="card row" style="margin-top:10px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('wallet')}</span><span class="col grow"><span class="b">כרטיס שמור •••• 4821</span><span class="small">החיוב בפועל רק אחרי האימון · תשלום מאובטח ב-Grow</span></span><button class="small b" style="color:var(--blue);min-height:44px" data-go="t-pay">שינוי</button></div>
+ ${payPick(tot*100,'כרטיס שמור •••• 4821',have)}
  <h3 class="st">ביטול ואי-הגעה</h3>
  <div class="card list">${[['clock','ביטול חינם','עד 8 שעות לפני האימון'],['cal','ביטול מאוחר','פחות מ-8 שעות: 50% מהמחיר'],['user','לא הגעתם','100% מהמחיר, בלי קוד בכניסה']].map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
  <label class="row small" style="gap:10px;margin:12px 0 0;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>קראתי ואני מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול וההחזרים</button></span></label>
@@ -780,17 +779,20 @@ V['t-badges']=()=>{const n=BADGES.filter(gotBadge).length;return `<div class="sc
  <div class="badges board">${BADGES.map(badgeTile).join('')}</div>
 </div>${tTabs('t-activity')}</div>${S.sheet}`};
 
+/* Credits or the card, never both: credits pay only for something they cover completely. Our server has the same rule: request_with_credits in migration 017. */
+const payCredits=(price,have=balance())=>S.payBy=='credits'&&have>=price;
+const payPick=(price,card,have=balance())=>{const ok=have>=price,on=payCredits(price,have),row=(k,i,t,sub,x)=>`<button class="card row" data-act="payby:${k}" aria-pressed="${!!x}" ${k=='credits'&&!ok?'disabled':''} style="width:100%;text-align:start;margin-top:8px;${x?'box-shadow:inset 0 0 0 2px var(--blue)':''}"><span class="tile ${k=='credits'?'t-l':'t-p'}" style="width:44px;height:44px;border-radius:12px">${ic(i)}</span><span class="col grow"><span class="b">${t}</span><span class="small">${sub}</span></span>${x?`<span style="color:var(--blue)">${ic('check')}</span>`:''}</button>`;
+ return `<h3 class="st">איך משלמים?</h3>${row('card','card',card,'תשלום מאובטח ב-Grow',!on)}${row('credits','coin',`<span>קרדיט</span> · <span>${paid(have)}</span>`,ok?'הקרדיט מכסה את כל המחיר':`<span>חסרים ${paid(price-have)}.</span> <span>אפשר לשלם בקרדיט רק כשהוא מכסה את כל המחיר.</span>`,on)}`};
 const balance=()=>(S.credits||[]).reduce((n,c)=>n+c.amount_agorot,0);
 const CREDIT_WHY={purchase:'3% מרכישה',refund:'קרדיט שחזר',used:'שימוש בקרדיט',friend:'חבר מביא חבר',gift:'מתנה מ-Fitdar'};
 V['t-wallet']=()=>`<div class="screen"><div class="body">
  <div class="top"><h2 class="t" style="margin:0">ארנק והטבות</h2><span></span></div>
  <div class="duo"><div>
  <div class="wallet"><span style="font-size:14px;color:#DCE4FF">הקרדיט שלי</span><div class="big" style="margin-top:4px">${paid(balance())}</div><p style="margin:8px 0 0;font-size:14px;color:#DCE4FF">${CREDIT}% מכל רכישה חוזרים אליכם כקרדיט, ומשתמשים בו בכל מקום ב-Fitdar.</p></div>
- <div class="card row" style="margin-top:10px"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('coin')}</span><span class="col grow"><span class="b">קניתם ב-₪200? קיבלתם ₪6</span><span class="small">הקרדיט נכנס לארנק אחרי האימון, ומוריד מהמחיר של הרכישה הבאה.</span></span></div>
  <button class="card row" data-go="t-pay" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-p" style="width:48px;height:48px;border-radius:14px">${ic('card')}</span><span class="col grow"><span class="b">תשלומים וחשבוניות</span><span class="small">כרטיסים שמורים והורדת חשבוניות</span></span>${ic('chev')}</button>
  </div><div>
  <h3 class="st">חבר מביא חבר</h3>
- <div class="card" style="background:var(--lime)"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('gift')}</span><span class="col grow"><span class="b" style="font-size:17px">₪20 לך, ₪20 לחבר/ה</span><span style="font-size:14px">אחרי האימון הראשון שלהם דרך Fitdar</span></span></div>
+ <div class="card" style="background:var(--lime)"><div class="row"><span class="tile t-k" style="width:48px;height:48px;border-radius:14px">${ic('gift')}</span><span class="col grow"><span class="b" style="font-size:17px">₪20 קרדיט לכל אחד מכם</span><span style="font-size:14px">נכנסים לארנק אחרי האימון הראשון שלהם דרך Fitdar</span></span></div>
  <div class="row" style="margin-top:12px;gap:8px"><span class="card grow" style="padding:12px;text-align:center;font-weight:900;letter-spacing:2px" dir="ltr">${S.user?esc(S.user.friendCode):"••••••"}</span><button class="btn sm" style="background:var(--ink)" data-act="invite">${ic('share')}שיתוף</button></div></div>
  <h3 class="st">תנועות</h3>
  ${(S.credits||[]).length?`<div class="card list">${S.credits.map(c=>`<div class="it"><span class="col grow"><span class="b">${CREDIT_WHY[c.reason]}</span><span class="small">${longDate(c.created_at)}</span></span><span class="b" dir="ltr">${c.amount_agorot<0?'−':'+'}${paid(Math.abs(c.amount_agorot))}</span></div>`).join('')}</div>`:'<div class="card"><div class="b">עוד אין תנועות</div><p class="small" style="margin:4px 0 0">הקרדיט יופיע כאן אחרי האימון הראשון שתזמינו.</p></div>'}
@@ -899,9 +901,15 @@ const HOW_PERSONAL=(p,l)=>[['msg','הבקשה נשלחת למאמן','יש לו 
  ['clock','לא ענה בזמן?','הבקשה מתבטלת לבד, ואפשר לפנות למאמן אחר.'],HOW_BOOKING[3]];
 const noteMust=(p,l)=>l.kind=='session'||needsIntro(p,l);
 const askNote=(p,l)=>`<div class="field" style="margin-top:14px"><label for="f-anote">${noteMust(p,l)?'מתי נוח לכם, ומה כדאי שהמאמן ידע?':'מה כדאי שהמאמן ידע? (לא חובה)'}</label><textarea id="f-anote" data-f="anote" maxlength="300" dir="auto" style="min-height:120px" placeholder="${noteMust(p,l)?'למשל: ימי שני ורביעי אחרי 17:00. מתאמן לטריאתלון הראשון שלי.':'למשל: המטרה שלכם, ניסיון קודם ופציעות'}"></textarea></div>${ferr('anote')}`;
+/* what this request costs, and whether it can be paid in the app. Coaching renews every month, so it needs a card. */
+const askPay=(p,l,price)=>S.payOpen&&price>0&&(l.kind!='online'||needsIntro(p,l))?payPick(price,'כרטיס אשראי'):'';
+const askCredits=(p,l,price)=>!!askPay(p,l,price)&&payCredits(price);
+const CREDITS_NOW='הקרדיט נשמר להזמנה הזו. אם היא לא מאושרת, הוא חוזר לארנק.';
+const askPrice=(p,l)=>{const g=askGift(p,l);return needsIntro(p,l)?introOf(p.biz):g&&S.ask.gift?giftPrice(g,l):l.price_agorot};
+const payHow=(p,l)=>{const n=askPrice(p,l);return needsIntro(p,l)||!askPay(p,l,n)?HOW_BOOKING[3]:askCredits(p,l,n)?['coin','משלמים בקרדיט',CREDITS_NOW]:['card',HOW_BOOKING[3][1],'מחייבים את הכרטיס רק אחרי האימון.']};
 const introSheet=(p,l)=>sheet('קודם שיחת היכרות',`<p style="margin:0 0 12px">לפני שמתחילים להתאמן, חובה לדבר פעם אחת עם המאמן, כדי להכיר ולהבין מה מתאים לכם.</p>
- <div class="card row" style="background:var(--lime)">${ic('call')}<span class="b grow">מחיר השיחה</span><span class="b" style="font-size:28px">${introPaid(introOf(p.biz))}</span></div>
- <p class="small" style="margin:12px 0 16px">${introOf(p.biz)?'<span>עכשיו לא מחייבים אתכם. אחרי שהמאמן מאשר, משלמים לו על השיחה.</span> ':''}<span>המחיר של האימון עצמו משולם בנפרד, אחרי שמחליטים להמשיך.</span></p>
+ <div class="card row" style="background:var(--lime)">${ic('call')}<span class="b grow">מחיר השיחה</span><span class="b" style="font-size:28px">${introPaid(introOf(p.biz))}</span></div>${askPay(p,l,introOf(p.biz))}
+ <p class="small" style="margin:12px 0 16px">${askCredits(p,l,introOf(p.biz))?`<span>${CREDITS_NOW}</span> `:introOf(p.biz)?'<span>עכשיו לא מחייבים אתכם. אחרי שהמאמן מאשר, משלמים לו על השיחה.</span> ':''}<span>המחיר של האימון עצמו משולם בנפרד, אחרי שמחליטים להמשיך.</span></p>
  <button class="btn lime" data-act="introok" ${S.busy?'disabled':''}>אישור ושליחת הבקשה</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">חזרה</button>`);
 V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><div class="body">${back('t-search','')}${S.user&&S.places===undefined?placesState():emptyCard('השירות הזה כבר לא מוצע','')}</div></div>`;
  if(isPaused(p))return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}${pausedNote()}</div></div>`;
@@ -912,7 +920,8 @@ V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><di
  <div class="card row">${bookPic({photo:l.photo||p.img},52)}<span class="col grow" style="min-width:0"><bdi class="b">${esc(l.name)}</bdi><bdi class="small">${p.name}</bdi></span><span class="b">${g&&S.ask.gift?giftPrice(g,l)?paid(giftPrice(g,l)):'חינם':paid(l.price_agorot)}<span class="small" style="display:block">${priceFor(l)}</span></span></div>
  ${g?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">להשתמש במתנה מהעסק</span><span style="font-size:14px">${g.offer=='free'?'אימון חינם':'50% הנחה'}</span></span>${sw(S.ask.gift,'askgift')}</div>`:''}
  ${oneOnOne(p,l)?askNote(p,l):l.kind=='session'?askTime(p.biz,l):''}
- <h3 class="st">מה קורה עכשיו?</h3>${infoList(oneOnOne(p,l)?HOW_PERSONAL(p,l):HOW_BOOKING)}
+ ${needsIntro(p,l)?'':askPay(p,l,askPrice(p,l))}
+ <h3 class="st">מה קורה עכשיו?</h3>${infoList([...(oneOnOne(p,l)?HOW_PERSONAL(p,l):HOW_BOOKING).slice(0,-1),payHow(p,l)])}
 </div><div class="foot"><button class="btn lime" data-act="asksend" ${S.busy?'disabled':''}>${S.busy=='ask'?'שולחים…':'שליחת בקשה'}</button></div></div>${S.sheet}`};
 function sendAsk(introAgreed){
  const {p,l}=askedService();if(S.busy||!l)return;
@@ -921,7 +930,7 @@ function sendAsk(introAgreed){
  if(timed){if(!at)return toast('בחרו מועד',true);if(at<Date.now()+SOON)return toast(ERRORS.too_soon,true)}
  if(S.user.business&&S.user.business.id==p.biz.id)return toast('זה העסק שלכם',true);
  const intro=mine&&needsIntro(p,l);if(intro&&!introAgreed){S.sheet=introSheet(p,l);return render()}
- S.busy='ask';S.sheet='';render();native({type:'booking:new',listing:l.id,startsAt:at&&new Date(at).toISOString(),gift:S.ask.gift&&(askGift(p,l)||{}).id||null,note:note||null,intro:intro?introOf(p.biz):null,lang:S.ui});
+ S.busy='ask';S.sheet='';render();native({type:'booking:new',listing:l.id,startsAt:at&&new Date(at).toISOString(),gift:S.ask.gift&&(askGift(p,l)||{}).id||null,note:note||null,intro:intro?introOf(p.biz):null,credits:askCredits(p,l,askPrice(p,l)),lang:S.ui});
 }
 
 /* one booking, from the customer's side */
@@ -1618,11 +1627,11 @@ function enter(s){
  S.typed={};delete S.f.intro;loadBookings();
  if(s=='t-ticket')loadBookedReview();
  if(s=='p-scan'){S.got='';S.f.vcode=''}
- if(s=='t-ask')S.ask={day:0,at:'18:00',slot:0,gift:true},S.f.anote='';
+ if(s=='t-ask')S.ask={day:0,at:'18:00',slot:0,gift:true},S.f.anote='',S.payBy='card';
  if(s=='join')planJoin();
  if(s=='t-details'){const u=S.user,town=u&&townOf(u.city);Object.assign(S.f,u?{first:u.first,last:u.last,phone:u.phone.replace(/^\+972/,'0'),email:u.email,city:town?town.he:'',addr:u.address,bio:u.bio,friend:'',photo:''}:{first:'',last:'',phone:'',email:'',city:'',addr:'',photo:''})}
  if(s=='t-pay'){if(S.user){S.pay=undefined;native({type:'pay:load'})}else S.pay??=structuredClone(SAMPLE_PAY)}
- if(s=='t-wallet'&&S.user)native({type:'credits:load'});
+ if((s=='t-wallet'||s=='t-ask')&&S.user)native({type:'credits:load'});
  if(s=='t-place'){const p=placeOf(S.place);if(p&&p.live)loadReviews(p.biz)}
  if(['p-info','p-langs','p-where','p-hours','p-bio','p-certs','p-papers','p-special','p-cover','p-sign','p-team'].includes(s))editBiz(myBiz());
  if(PARTNER_DATA.includes(s)&&myBiz()){S.biz.id=myBiz().id;loadServices()}
@@ -1742,7 +1751,7 @@ document.addEventListener('click',e=>{
  else if(k=='codeok')return confirmCode();
  else if(k=='mail')return mailForm();
  else if(NOTES[k]&&!(k=='invite'&&S.user))S.sheet=NOTES[k]();
- else if(k=='invite')return share(`${tr('בואו להתאמן איתי ב-Fitdar. עם הקוד שלי שנינו מקבלים ₪20 אחרי האימון הראשון שלכם.')}\n${S.user.friendCode}\nhttps://fitdar-il.vercel.app`);
+ else if(k=='invite')return share(`${tr('בואו להתאמן איתי ב-Fitdar. עם הקוד שלי שנינו מקבלים ₪20 קרדיט אחרי האימון הראשון שלכם.')}\n${S.user.friendCode}\nhttps://fitdar-il.vercel.app`);
  else if(k=='shareplace'){const p=placeOf(S.place);return share(`${p.live?p.biz.name:tr(p.name)} · ${tr(p.cat)}\nFitdar: https://fitdar-il.vercel.app`)}
  else if(PICK[k]){S.picked=k;S.sheet=PICK[k]()}
  else if(k=='saveprefs')return savePicks();
@@ -1867,7 +1876,7 @@ document.addEventListener('click',e=>{
  else if(k=='pick')S.place=v;
  else if(k=='day')S.day=+v;
  else if(k=='slot')S.slot=+v;
- else if(k=='pts')S.pts=!S.pts;
+ else if(k=='payby'){S.payBy=v;if(S.sheet){const {p,l}=askedService();S.sheet=introSheet(p,l)}}
  else if(k=='pass')S.pass=+v;
  else if(k=='period')S.period=v;
  else if(k=='how')S.how=!S.how;
@@ -2064,7 +2073,7 @@ const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invali
  over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. בקשו קוד חדש למייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
  friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
  papers_missing:'אי אפשר לפרסם: חסרות תעודות של מאמנים או מסמכים של העסק',too_many_files:'יש כבר יותר מדי קבצים. הסירו ישנים ונסו שוב',
- incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',paused:'העסק לא מקבל לקוחות כרגע',short_code:'כתבו את כל 6 הספרות',bad_code:'הקוד לא נכון. בקשו מהלקוח לבדוק שוב',code_used:'הקוד הזה כבר נוצל',code_early:'מוקדם מדי. אפשר להזין את הקוד משעתיים לפני האימון',code_late:'עבר הזמן. אפשר להזין קוד עד יומיים אחרי האימון',used_up:'כל הכניסות בכרטיסייה או בקורס כבר נוצלו',too_many_codes:'יותר מדי קודים לא נכונים. נסו שוב בעוד 10 דקות',month_done:'החודש הזה כבר אושר',arrived:'אי אפשר לבטל אחרי שההגעה אושרה',no_intro:'המאמן עוד לא קבע מחיר לשיחת ההיכרות',intro_changed:'מחיר השיחה השתנה. בדקו את המחיר החדש ושלחו שוב',intro_waiting:'כבר ביקשתם שיחת היכרות עם המאמן הזה',intro_done:'כבר הייתה לכם שיחת היכרות. שלחו את הבקשה שוב',missing_note:'כתבו מתי נוח לכם, כדי שהמאמן יוכל להציע מועד',need_time:'בחרו יום ושעה',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
+ incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',paused:'העסק לא מקבל לקוחות כרגע',short_code:'כתבו את כל 6 הספרות',bad_code:'הקוד לא נכון. בקשו מהלקוח לבדוק שוב',code_used:'הקוד הזה כבר נוצל',code_early:'מוקדם מדי. אפשר להזין את הקוד משעתיים לפני האימון',code_late:'עבר הזמן. אפשר להזין קוד עד יומיים אחרי האימון',credits_short:'אין מספיק קרדיט לכל המחיר. אפשר לשלם בכרטיס',credits_closed:'עוד אי אפשר לשלם בקרדיט',credits_monthly:'ליווי חודשי משלמים בכרטיס',used_up:'כל הכניסות בכרטיסייה או בקורס כבר נוצלו',too_many_codes:'יותר מדי קודים לא נכונים. נסו שוב בעוד 10 דקות',month_done:'החודש הזה כבר אושר',arrived:'אי אפשר לבטל אחרי שההגעה אושרה',no_intro:'המאמן עוד לא קבע מחיר לשיחת ההיכרות',intro_changed:'מחיר השיחה השתנה. בדקו את המחיר החדש ושלחו שוב',intro_waiting:'כבר ביקשתם שיחת היכרות עם המאמן הזה',intro_done:'כבר הייתה לכם שיחת היכרות. שלחו את הבקשה שוב',missing_note:'כתבו מתי נוח לכם, כדי שהמאמן יוכל להציע מועד',need_time:'בחרו יום ושעה',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
  staff_account:'חשבון צוות של Fitdar לא נמחק מכאן. פנו לבעלי החשבון'};
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data must not wipe what someone is typing */
@@ -2125,7 +2134,7 @@ window.fitdarNative=m=>{
  if(m.type=='cert:address'){const c=allCerts().find(c=>c.id==m.id);if(!m.ok||!c)return toast('לא הצלחנו לפתוח את הקובץ. נסו שוב',true);if(m.url){S.prev=S.sheet;S.sheet=certSheet(c,m.url);render()}return}
  if(m.type=='location:pin'){S.busy='';if(!m.point)return toast('לא הצלחנו לאתר את המיקום. בדקו שהמיקום פתוח ל-Fitdar',true);S.biz.pin=m.point;return render()}
  if(m.type=='sales:state'){S.sales=m.sales;return ['p-home','p-money'].includes(S.scr)&&!S.sheet?render():undefined}
- if(m.type=='credits:state'){S.credits=m.credits;return S.scr=='t-wallet'&&!S.sheet?render():undefined}
+ if(m.type=='credits:state'){S.credits=m.credits;S.payOpen=m.open;return (S.scr=='t-wallet'||S.scr=='t-ask'&&m.open)&&!S.sheet?render():undefined}
  if(m.type=='reviews:state'){S.reviews={biz:m.business,list:m.reviews};
   if(m.saved){S.busy='';if(m.result.status=='error'){S.sheet='';return toast(errorText(m.result.reason),true)}S.sheet='';return toast(m.saved=='removed'?'הביקורת נמחקה':'תודה! הביקורת פורסמה')}
   return ['t-place','p-preview'].includes(S.scr)&&!S.sheet?render():undefined}
