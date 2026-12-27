@@ -1,11 +1,11 @@
 /* Partner sign-up, one step at a time. The questions themselves are in partner-form.js, shared with the app.
    Files go up as soon as they are picked (edge function partner-apply), the rest is kept in this browser until it is sent.
-   A direct link can choose the language: ?lang=ar#apply */
+   The language is the one of the site (lang.js); a direct link can choose it: ?lang=ar#apply */
 (() => {
 const P = window.FITDAR_PARTNER;
 const API = 'https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/partner-apply';
 const STORE = 'fitdar-partner', THUMBS = 'fitdar-partner-photos';
-const LANGS = [['he', 'עברית'], ['ar', 'العربية'], ['ru', 'Русский'], ['en', 'English']];
+const LANGS = [['he', 'עברית'], ['ar', 'العربية'], ['ru', 'Русский'], ['en', 'English']]; // also the training languages
 const PHOTOS = { min: 3, max: 6 }, TEAM_MAX = 20, NICHES_MAX = 10, SERVICES_MAX = 20, CERTS_MAX = 8, FILE_MAX = 10 * 1024 * 1024;
 
 /* key, then Hebrew|Arabic|Russian|English. # stands for a number or a name. */
@@ -157,7 +157,7 @@ ok.h קיבלנו, תודה!|استلمنا، شكرًا!|Получили, сп
 ok.no מספר הבקשה שלכם|رقم طلبكم|Номер вашей заявки|Your submission number
 ok.1 אנחנו עוברים על הפרטים והמסמכים. הבדיקה אורכת כ-48 שעות עסקים.|نراجع التفاصيل والمستندات. تستغرق المراجعة حوالي 48 ساعة عمل.|Мы проверяем данные и документы. Проверка занимает около 48 рабочих часов.|We review your details and papers. The review takes about 48 business hours.
 ok.2 אם משהו חסר, נכתוב לכם במייל או נתקשר לנייד.|إذا نقص شيء، نكتب لكم بالبريد أو نتصل بالجوال.|Если чего-то не хватает, напишем на email или позвоним.|If anything is missing, we'll email you or call your mobile.
-ok.3 3 החודשים בלי עמלה מתחילים רק אחרי שהעמוד אושר ועלה לאפליקציה, לא מיום השליחה.|تبدأ الأشهر الثلاثة بدون عمولة فقط بعد الموافقة على الصفحة وظهورها في التطبيق، وليس من يوم الإرسال.|3 месяца без комиссии начнутся только после того, как страницу одобрят и она появится в приложении, а не со дня отправки.|Your 3 months without commission start only once your page is approved and live in the app, not on the day you send it.
+ok.3 3 החודשים בלי עמלה מתחילים רק כשהאפליקציה זמינה ב-App Store והעמוד שלכם מאושר ובאוויר, לא מיום השליחה.|تبدأ الأشهر الثلاثة بدون عمولة فقط عندما يتوفّر التطبيق في App Store وتكون صفحتكم معتمدة ومنشورة، وليس من يوم الإرسال.|3 месяца без комиссии начнутся, только когда приложение выйдет в App Store, а ваша страница будет одобрена и опубликована, а не со дня отправки.|Your 3 months without commission start only once the app is in the App Store and your page is approved and live, not on the day you send it.
 ok.more השלמת מה שחסר|إكمال ما ينقص|Дополнить|Add what's missing
 ok.new הגשת עסק נוסף|تقديم مصلحة أخرى|Добавить другой бизнес|Submit another business
 privacy הפרטים משמשים את Fitdar לבדיקה, ליצירת קשר ולבניית העמוד שלכם. אין חובה חוקית למסור אותם, אבל בלעדיהם לא נוכל לצרף אתכם.|تستخدم Fitdar التفاصيل للمراجعة والتواصل وبناء صفحتكم. لا يوجد واجب قانوني لتقديمها، لكن بدونها لا يمكننا ضمّكم.|Fitdar использует данные для проверки, связи и создания вашей страницы. По закону вы не обязаны их давать, но без них мы не сможем вас подключить.|Fitdar uses these details to review, contact you and build your page. You aren't legally required to give them, but we can't add you without them.
@@ -201,15 +201,13 @@ const ic = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${LI
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 /* ---------- what is remembered ---------- */
-const asked = new URLSearchParams(location.search).get('lang');
 const blank = ui => ({ kind: '', nonprofit: false, niches: [], owner: {}, team: [], teamSize: 0, certs: [{}], services: [], facts: {}, langs: [ui], hours: Array(7).fill(null), photos: [], papers: {}, rules: '', declarations: { items: [] } });
 const fresh = ui => ({ draft: crypto.randomUUID(), ui, step: 0, on: false, no: 0, d: blank(ui) });
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 let S = read(STORE), thumbs = read(THUMBS) || {};
 /* a form started before the name had two boxes */
 if (S?.d?.owner?.name && S.d.owner.first === undefined) Object.assign(S.d.owner, P.nameParts(S.d.owner.name));
-if (!S || !S.draft || !S.d) S = fresh(P && LANGS.some(l => l[0] === asked) ? asked : 'he');
-else if (LANGS.some(l => l[0] === asked)) S.ui = asked;
+if (!S || !S.draft || !S.d) S = fresh(window.FitdarLang.ui);
 const M = { err: {}, busy: 0, item: null, q: '', sending: false }; // of this moment only
 function keep() {
   try { localStorage.setItem(STORE, JSON.stringify(S)); localStorage.setItem(THUMBS, JSON.stringify(thumbs)); } catch { /* full or private: it still works, only without continuing later */ }
@@ -390,7 +388,8 @@ function sheet() {
 }
 
 /* ---------- the page ---------- */
-const languages = () => `<div class="chips ap-ui" role="group">${LANGS.map(([k, n]) => `<button type="button" class="chip ${k === S.ui ? 'on' : ''}" aria-pressed="${k === S.ui}" data-ap="ui" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>`;
+/* the form speaks the language of the site; a new form starts with it as the first training language */
+function follow() { const ui = window.FitdarLang.ui; if (ui === S.ui) return; if (!S.step && S.d.langs.length === 1) S.d.langs = [ui]; S.ui = ui; keep(); }
 function inner() {
   if (S.no && !S.on) {
     const missing = P.missing(S.d);
@@ -400,7 +399,7 @@ function inner() {
   }
   const steps = STEPS(); S.step = Math.min(S.step, steps.length - 1);
   const s = steps[S.step], last = s.id === 'end';
-  return `<div class="ap-box"><div class="ap-top">${languages()}<a class="link" href="#partners">${t('exit')}</a></div>
+  return `<div class="ap-box"><div class="ap-top"><a class="link" href="#partners">${t('exit')}</a></div>
     <div class="ap-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${S.step + 1}"><i style="width:${(S.step + 1) / steps.length * 100}%"></i></div>
     <p class="ap-at"><b>${t('c' + s.c)}</b><span>${t('step', S.step + 1, steps.length)}</span></p>
     <h1 tabindex="-1">${s.title || t(s.h)}</h1><p class="ap-sub">${t(s.p)}</p>
@@ -408,9 +407,9 @@ function inner() {
     <div class="ap-foot">${S.step ? `<button type="button" class="btn ghost" data-ap="prev">${t('back')}</button>` : ''}<button type="button" class="btn" data-ap="${last ? 'send' : 'next'}" ${M.sending ? 'disabled' : ''}>${M.sending ? t('sending') : last ? t('send') : t('next')}</button></div></div>${M.item ? sheet() : ''}`;
 }
 const dir = () => S.ui === 'he' || S.ui === 'ar' ? 'rtl' : 'ltr';
-const page = () => `<section class="sec ap" id="ap" lang="${S.ui}" dir="${dir()}"><div class="wrap">${inner()}</div></section>`;
-const intro = () => `<div class="join jwrap" id="ap-intro" lang="${S.ui}" dir="${dir()}"><div><h2>${t('h')}</h2><p>${t('p')}</p><ul class="ticks">${['t1', 't2', 't3'].map(k => `<li>${ic('check')}${t(k)}</li>`).join('')}</ul></div>
-  <div class="panel">${languages()}<h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a><p class="p-in">${t('in')} <a href="/partners/?lang=${S.ui}">${t('inb')}</a></p></div></div>`;
+const page = () => `<section class="sec ap" id="ap" data-own lang="${S.ui}" dir="${dir()}"><div class="wrap">${inner()}</div></section>`;
+const intro = () => `<div class="join jwrap" id="ap-intro" data-own lang="${S.ui}" dir="${dir()}"><div><h2>${t('h')}</h2><p>${t('p')}</p><ul class="ticks">${['t1', 't2', 't3'].map(k => `<li>${ic('check')}${t(k)}</li>`).join('')}</ul></div>
+  <div class="panel"><h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a><p class="p-in">${t('in')} <a href="/partners/?lang=${S.ui}">${t('inb')}</a></p></div></div>`;
 function draw() {
   keep();
   const a = document.getElementById('ap'), b = document.getElementById('ap-intro');
@@ -500,7 +499,6 @@ async function send() {
 /* ---------- taps ---------- */
 const flip = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
 const DO = {
-  ui: v => { if (!S.step && S.d.langs.length === 1) S.d.langs = [v]; S.ui = v; },
   kind: v => { S.d.kind = v; },
   nonprofit: () => { S.d.nonprofit = !S.d.nonprofit; },
   niche: v => { if (S.d.niches.includes(v) || S.d.niches.length < NICHES_MAX) S.d.niches = flip(S.d.niches, v); M.q = ''; },
@@ -597,5 +595,5 @@ if (sent()) restart();
 addEventListener('hashchange', () => { M.item = null; document.documentElement.classList.remove('ap-lock'); if (sent()) { restart(); draw(); } });
 addEventListener('pageshow', e => { if (e.persisted && sent()) { restart(); draw(); } });
 document.addEventListener('click', e => { if (sent() && location.hash === '#apply' && e.target.closest?.('a[href="#apply"]')) { e.preventDefault(); restart(); top(); } });
-window.FitdarJoin = { section: () => `<section class="sec" id="partners-join"><div class="wrap">${intro()}</div></section>`, page };
+window.FitdarJoin = { section: () => { follow(); return `<section class="sec" id="partners-join"><div class="wrap">${intro()}</div></section>`; }, page: () => { follow(); return page(); } };
 })();

@@ -1,7 +1,7 @@
 /*
  * The terms and the privacy policy, in the four languages of the app. DRAFT, waiting for a lawyer: [..] are gaps for them to fill.
  * A line starting with # is a numbered heading, with - a bullet, @who is who runs Fitdar, @cancel the cancellation rules (CANCEL in app.js).
- * Change all four languages together. The website has its own Hebrew copy.
+ * Change all four languages together. The website shows the same text.
  */
 const LEGAL_WHO={
 he:'Fitdar מופעלת על ידי Annette Demirjian, עוסק מס׳ 314742552, אלנבי 90, חיפה 3566635, מייל: info@annettedemirjian.com.',
@@ -177,11 +177,11 @@ Fitdar היא פלטפורמה לחשיפה, לחיפוש ולחיבור בין 
 - מאמנים מצרפים תעודת הסמכה. כל שותף מצרף רישום עסק ואישור ביטוח, וחדרי כושר ומרכזי ספורט גם רישיון עסק. בלי המסמכים העמוד לא יפורסם. הבדיקה שלנו אינה מחליפה את האחריות של השותף.
 - השותף אחראי שיהיו לו כל הרישיונות, ההסמכות והביטוחים הנדרשים לפי דין, ובכלל זה ביטוח אחריות מקצועית וביטוח צד שלישי, וכן שיפעל לפי חוק מכוני הכושר (הסדרת פעילות), התשנ״ד-1994, ככל שהוא חל עליו.
 # עמלה ותשלום
-- **3 החודשים הראשונים בלי עמלה:** במשך 3 חודשים מהיום שבו העמוד של השותף עולה לראשונה, Fitdar אינה גובה עמלה, והשותף מקבל את מלוא הסכום שהלקוח שילם, בניכוי עמלת סליקה אם יש כזו.
+- **3 החודשים הראשונים בלי עמלה:** במשך 3 חודשים מהיום שבו האפליקציה זמינה לציבור ב-App Store והעמוד של השותף אושר ופורסם בה, לפי המאוחר, Fitdar אינה גובה עמלה, והשותף מקבל את מלוא הסכום שהלקוח שילם, בניכוי עמלת סליקה אם יש כזו.
 - **אחרי 3 החודשים:** על כל לקוח מופנה (כהגדרתו בסעיף 6) שמשלם לשותף דרך Fitdar, השותף משלם ל-Fitdar עמלה. שיעור העמלה תלוי בסוג העסק והשירות. Fitdar תמסור אותו לשותף בכתב מראש, והעמלה תתחיל רק אחרי שהשותף אישר אותה. שותף שאינו מאשר רשאי להסיר את העמוד בלי תשלום.
 - **עמותות ומלכ״רים:** שותף שהוא מלכ״ר אינו משלם עמלה, אחרי ש-Fitdar בדקה את האישור הרשמי שלו וכל עוד הוא בתוקף.
 - **מע״מ:** העמלה היא לפני מע״מ. מע״מ כדין מתווסף על העמלה בלבד, והשותף משלם אותו.
-- על אימון ניסיון, ביטול או מתאמן שלא הגיע השותף אינו משלם עמלה.
+- על ביטול או מתאמן שלא הגיע השותף אינו משלם עמלה.
 - Fitdar תוציא חשבונית מס, והתשלום יבוצע תוך [14] ימים ממועד החשבונית.
 # תשלום דרך האפליקציה, ביטולים ואי-הגעה
 כשהתשלום באפליקציה פעיל, חלים הכללים האלה:
@@ -234,11 +234,11 @@ Fitdar منصة للظهور والبحث والربط بين المتدربين
 - يرفق المدربون شهادة تأهيل. ويرفق كل شريك تسجيل المصلحة وشهادة تأمين، وترفق النوادي الرياضية ومراكز الرياضة أيضًا رخصة المصلحة. لن تُنشر الصفحة بدون هذه المستندات. فحصنا لا يحل محل مسؤولية الشريك.
 - الشريك مسؤول عن حيازة كل التراخيص والمؤهلات والتأمينات المطلوبة قانونًا، بما فيها تأمين المسؤولية المهنية وتأمين الطرف الثالث، وعن العمل بحسب قانون معاهد اللياقة (تنظيم النشاط) لعام 1994، بقدر ما ينطبق عليه.
 # العمولة والدفع
-- **أول 3 أشهر بدون عمولة:** خلال 3 أشهر من يوم نشر صفحة الشريك لأول مرة، لا تأخذ Fitdar عمولة، ويحصل الشريك على كامل المبلغ الذي دفعه الزبون، بعد خصم رسوم معالجة الدفع إن وُجدت.
+- **أول 3 أشهر بدون عمولة:** خلال 3 أشهر من اليوم الذي يكون فيه التطبيق متاحًا للجمهور في App Store وتكون صفحة الشريك معتمدة ومنشورة فيه، أيهما لاحق، لا تأخذ Fitdar عمولة، ويحصل الشريك على كامل المبلغ الذي دفعه الزبون، بعد خصم رسوم معالجة الدفع إن وُجدت.
 - **بعد الأشهر الثلاثة:** عن كل زبون مُحال (كما هو معرّف في البند 6) يدفع للشريك عبر Fitdar، يدفع الشريك لـFitdar عمولة. تعتمد نسبة العمولة على نوع المصلحة والخدمة. تبلّغ Fitdar الشريك بها خطيًا مسبقًا، ولا تبدأ العمولة إلا بعد موافقته. يحق للشريك الذي لا يوافق إزالة صفحته بدون أي دفع.
 - **الجمعيات والمؤسسات غير الربحية:** الشريك غير الربحي لا يدفع عمولة، بعد أن تفحص Fitdar شهادته الرسمية وما دامت سارية.
 - **ضريبة القيمة المضافة:** العمولة قبل الضريبة. تُضاف الضريبة بحسب القانون على العمولة فقط، ويدفعها الشريك.
-- لا يدفع الشريك عمولة عن تدريب تجريبي أو إلغاء أو متدرب لم يحضر.
+- لا يدفع الشريك عمولة عن إلغاء أو متدرب لم يحضر.
 - تُصدر Fitdar فاتورة ضريبية، ويتم الدفع خلال [14] يومًا من تاريخ الفاتورة.
 # الدفع عبر التطبيق والإلغاء وعدم الحضور
 عندما يكون الدفع في التطبيق فعّالًا، تسري هذه القواعد:
@@ -291,11 +291,11 @@ Fitdar — платформа, где спортсмены находят пар
 - Тренеры прилагают диплом. Каждый Партнёр прилагает регистрацию бизнеса и страховой сертификат, а залы и спортивные центры также лицензию. Без документов страница не публикуется. Наша проверка не заменяет ответственность Партнёра.
 - Партнёр отвечает за наличие всех лицензий, квалификаций и страховок, которых требует закон, включая страхование профессиональной ответственности и ответственности перед третьими лицами, и за соблюдение Закона о фитнес-клубах (регулирование деятельности) 1994 года, если он к нему применим.
 # Комиссия и оплата
-- **Первые 3 месяца без комиссии:** в течение 3 месяцев со дня первой публикации страницы Партнёра Fitdar не берёт комиссию, и Партнёр получает всю сумму, которую заплатил клиент, за вычетом платы за обработку платежа, если она есть.
+- **Первые 3 месяца без комиссии:** в течение 3 месяцев со дня, когда приложение доступно всем в App Store, а страница Партнёра одобрена и опубликована в нём (что наступит позже), Fitdar не берёт комиссию, и Партнёр получает всю сумму, которую заплатил клиент, за вычетом платы за обработку платежа, если она есть.
 - **После 3 месяцев:** за каждого привлечённого клиента (см. пункт 6), который платит Партнёру через Fitdar, Партнёр платит Fitdar комиссию. Её размер зависит от типа бизнеса и услуги. Fitdar заранее сообщает его Партнёру письменно, и комиссия начинается только после его согласия. Партнёр, который не согласен, может убрать страницу без оплаты.
 - **Некоммерческие организации:** некоммерческий Партнёр не платит комиссию после того, как Fitdar проверит официальный документ, и пока он действует.
 - **НДС:** комиссия указана без НДС. НДС по закону добавляется только к комиссии, и его платит Партнёр.
-- За пробную тренировку, отмену или неявку спортсмена Партнёр не платит комиссию.
+- За отмену или неявку спортсмена Партнёр не платит комиссию.
 - Fitdar выставляет налоговый счёт, оплата производится в течение [14] дней с даты счёта.
 # Оплата через приложение, отмена и неявка
 Когда оплата в приложении работает, действуют такие правила:
@@ -348,11 +348,11 @@ Fitdar is a platform for exposure, search and connection between trainees and pa
 - Coaches add a coaching certificate. Every Partner adds a business registration and an insurance certificate, and gyms and sports centres also a business licence. A page is not published without them. Our check does not replace the Partner's own responsibility.
 - The Partner is responsible for holding every licence, qualification and insurance required by law, including professional liability and third-party insurance, and for complying with the Fitness Clubs Law (Regulation of Activity), 1994, where it applies.
 # Commission and payment
-- **No commission for the first 3 months:** for 3 months from the day the Partner's page first goes live, Fitdar takes no commission and the Partner receives the full amount the customer paid, less any payment processing fee.
+- **No commission for the first 3 months:** for 3 months from the day the app is publicly available in the App Store and the Partner's page is approved and live in it, whichever is later, Fitdar takes no commission and the Partner receives the full amount the customer paid, less any payment processing fee.
 - **After the 3 months:** for every referred customer (as defined in section 6) who pays the Partner through Fitdar, the Partner pays Fitdar a commission. The rate depends on the type of business and service. Fitdar gives it to the Partner in writing in advance, and the commission starts only after the Partner has agreed to it. A Partner who does not agree may remove the page at no cost.
 - **Nonprofits:** a nonprofit Partner pays no commission once Fitdar has checked its official document, for as long as the document is valid.
 - **VAT:** the commission is before VAT. VAT as required by law is added to the commission only, and is paid by the Partner.
-- The Partner pays no commission on a trial session, a cancellation or a trainee who did not come.
+- The Partner pays no commission on a cancellation or a trainee who did not come.
 - Fitdar issues a tax invoice, and payment is made within [14] days of the invoice date.
 # Payment through the app, cancellations and no-shows
 When payment in the app is active, these rules apply:
@@ -405,6 +405,8 @@ he:`כאן מוסבר איזה מידע Fitdar אוספת על מתאמנים ו
 - **מתאמנים, מידע נוסף:** מרחק, סוגי ספורט, מטרה ושפות, כדי להציע לכם מקומות מתאימים. בנוסף הזמנות, הגעות, ביטולים, נקודות וביקורות. מיקום רק אם אישרתם, והוא נשאר בטלפון שלכם. נתוני שעון או אפליקציית ספורט רק אם חיברתם אותם.
 - **שותפים:** פרטי העסק, לוגו, איש קשר, טלפון ומייל, תמונות, תעודות הדרכה ומסמכי העסק (רק הצוות של Fitdar רואה אותם, אלא אם השותף בחר להציג תעודה), מחירים, שעות, פרטי חשבון בנק לתשלומים, ונתוני רכישות ועמלות.
 - **תשלומים:** פרטי כרטיס האשראי נשמרים רק אצל ספק התשלומים Grow (משולם), בתקן PCI-DSS. אנחנו לא שומרים מספרי כרטיס.
+- **הרשמה מוקדמת באתר:** נייד, מייל, שפה ומועד אישור התנאים. רק לעדכונים על ההשקה וכדי לעזור לכם להתחיל. אפשר לבקש מחיקה בכל רגע.
+- **בקשת הצטרפות של שותף:** גם מספר עוסק או תאגיד, תעודות אימון, רישיון, אישור ביטוח, שמות ותמונות של הצוות, והאישורים שנחתמו עם מועד החתימה. המסמכים נשמרים בתיקייה פרטית שרק הצוות שלנו רואה. קבצים של מי שהתחיל ולא שלח נמחקים אחרי 30 יום.
 - **שימוש באתר:** מידע טכני בסיסי ועוגיות הכרחיות. עוגיות סטטיסטיקה או שיווק רק בהסכמה.
 אין חובה חוקית למסור את המידע, אבל בלעדיו לא נוכל לתת את השירות.
 # כרטיס אשראי ותשלומים
@@ -421,7 +423,7 @@ he:`כאן מוסבר איזה מידע Fitdar אוספת על מתאמנים ו
 - חשבוניות, הנהלת חשבונות ודיווח לרשויות.
 - שיפור השירות. דיוור שיווקי רק בהסכמה, עם אפשרות הסרה בכל הודעה (סעיף 30א לחוק התקשורת).
 # עם מי המידע משותף
-- **השותף שאצלו הזמנתם:** שם, תמונה, טלפון והזמנה, רק כדי לתת את השירות. הטלפון נחשף רק אחרי שההזמנה הראשונה שולמה.
+- **השותף שאצלו הזמנתם:** שם, תמונה והזמנה, רק כדי לתת את השירות. הטלפון והמייל שלכם לא מוצגים לו.
 - **מתאמנים אחרים:** ביקורת שכתבתם מוצגת עם השם הפרטי והאות הראשונה של שם המשפחה.
 - **ספקי שירות:** ספק התשלומים Grow (משולם), אחסון ושרתים, שליחת הודעות. הם מחויבים בסודיות ובאבטחה.
 - **רשויות:** כשהחוק מחייב.
@@ -457,6 +459,8 @@ ar:`هنا نوضح أي معلومات تجمعها Fitdar عن المتدرب�
 - **المتدربون، معلومات إضافية:** المسافة وأنواع الرياضة والهدف واللغات، لنقترح عليكم أماكن مناسبة. وكذلك الحجوزات والحضور والإلغاءات والنقاط والمراجعات. الموقع فقط إذا وافقتم، ويبقى على هاتفكم. بيانات الساعة أو تطبيق الرياضة فقط إذا ربطتموها.
 - **الشركاء:** تفاصيل العمل والشعار وجهة الاتصال والهاتف والبريد والصور وشهادات التدريب وأوراق المصلحة (يراها فريق Fitdar فقط، إلا إذا اختار الشريك عرض شهادة) والأسعار والساعات وتفاصيل الحساب البنكي للدفعات، وبيانات المشتريات والعمولات.
 - **الدفعات:** تُحفظ تفاصيل بطاقة الائتمان فقط لدى مزوّد خدمة الدفع Grow (משולם)، وفق معيار PCI-DSS. نحن لا نحفظ أرقام البطاقات.
+- **التسجيل المبكر في الموقع:** رقم الجوال والبريد الإلكتروني واللغة وموعد الموافقة على الشروط. فقط لإخباركم عن الإطلاق ولمساعدتكم على البدء. يمكن طلب الحذف في أي وقت.
+- **طلب انضمام شريك:** أيضًا رقم المشغّل أو الشركة، شهادات التدريب، الرخصة، شهادة التأمين، أسماء وصور الطاقم، والموافقات الموقّعة مع موعد التوقيع. تُحفظ المستندات في مجلد خاص لا يراه إلا طاقمنا. ملفات من بدأ ولم يرسل تُحذف بعد 30 يومًا.
 - **استخدام الموقع:** معلومات تقنية أساسية وملفات تعريف ارتباط ضرورية. ملفات الإحصاء أو التسويق فقط بالموافقة.
 لا يوجد إلزام قانوني بتقديم المعلومات، لكن بدونها لا يمكننا تقديم الخدمة.
 # بطاقة الائتمان والدفعات
@@ -473,7 +477,7 @@ ar:`هنا نوضح أي معلومات تجمعها Fitdar عن المتدرب�
 - الفواتير والمحاسبة والتقارير للسلطات.
 - تحسين الخدمة. الرسائل التسويقية فقط بالموافقة، مع إمكانية إلغاء الاشتراك في كل رسالة (البند 30أ من قانون الاتصالات).
 # مع من نشارك المعلومات
-- **الشريك الذي حجزتم لديه:** الاسم والصورة والهاتف والحجز، فقط لتقديم الخدمة. يُكشف الهاتف فقط بعد دفع ثمن الحجز الأول.
+- **الشريك الذي حجزتم لديه:** الاسم والصورة والحجز، فقط لتقديم الخدمة. لا يظهر له هاتفكم أو بريدكم.
 - **متدربون آخرون:** تظهر المراجعة التي كتبتموها مع الاسم الشخصي والحرف الأول من اسم العائلة.
 - **مزوّدو الخدمات:** مزوّد خدمة الدفع Grow (משולם)، والتخزين والخوادم، وإرسال الرسائل. وهم ملزمون بالسرية والأمان.
 - **السلطات:** عندما يُلزم القانون بذلك.
@@ -509,6 +513,8 @@ ru:`Здесь объясняется, какие данные Fitdar собир
 - **Спортсмены, дополнительно:** расстояние, виды спорта, цель и языки, чтобы предлагать подходящие места. А также бронирования, посещения, отмены, баллы и отзывы. Местоположение — только с вашего согласия, и оно остаётся в вашем телефоне. Данные часов или спортивного приложения — только если вы их подключили.
 - **Партнёры:** данные бизнеса, логотип, контактное лицо, телефон и почта, фото, тренерские сертификаты и документы бизнеса (их видит только команда Fitdar, если партнёр не решил показать сертификат), цены, часы работы, банковский счёт для выплат, данные о покупках и комиссиях.
 - **Платежи:** данные карты хранятся только у платёжной компании Grow (משולם) по стандарту PCI-DSS. Мы не храним номера карт.
+- **Ранняя запись на сайте:** мобильный, email, язык и время согласия с условиями. Только для новостей о запуске и помощи на старте. Удаление можно запросить в любой момент.
+- **Заявка партнёра:** также номер бизнеса или компании, сертификаты тренера, лицензия, страховка, имена и фото команды и подписанные заявления со временем подписи. Документы хранятся в закрытой папке, которую видит только наша команда. Файлы тех, кто начал и не отправил заявку, удаляются через 30 дней.
 - **Пользование сайтом:** базовые технические данные и необходимые файлы cookie. Статистические и рекламные cookie — только с согласия.
 Закон не обязывает вас передавать данные, но без них мы не сможем оказать услугу.
 # Банковская карта и платежи
@@ -525,7 +531,7 @@ ru:`Здесь объясняется, какие данные Fitdar собир
 - Счета, бухгалтерия и отчётность перед властями.
 - Улучшение сервиса. Рекламные рассылки — только с согласия, отписаться можно в каждом сообщении (статья 30א Закона о связи).
 # Кому передаются данные
-- **Партнёру, у которого вы забронировали:** имя, фото, телефон и бронирование, только для оказания услуги. Телефон открывается только после оплаты первого бронирования.
+- **Партнёру, у которого вы забронировали:** имя, фото и бронирование, только для оказания услуги. Ваш телефон и почта ему не показываются.
 - **Другим спортсменам:** ваш отзыв показывается с именем и первой буквой фамилии.
 - **Поставщикам услуг:** платёжной компании Grow (משולם), хостингу и серверам, сервисам отправки сообщений. Они обязаны соблюдать конфиденциальность и безопасность.
 - **Властям:** когда этого требует закон.
@@ -561,6 +567,8 @@ We own the database and are responsible for it. For privacy questions: info@anne
 - **Trainees, more information:** distance, sports, goal and languages, to suggest places that suit you. Also bookings, arrivals, cancellations, points and reviews. Location only if you allowed it, and it stays on your phone. Data from a watch or sports app only if you connected it.
 - **Partners:** business details, logo, contact person, phone and email, photos, coaching certificates and business papers (seen only by Fitdar's team, unless the partner chooses to show a certificate), prices, hours, bank account details for payments, and purchase and commission data.
 - **Payments:** card details are stored only by the payment provider, Grow (משולם), under the PCI-DSS standard. We do not store card numbers.
+- **Early sign-up on the website:** mobile, email, language and when you accepted the terms. Only for launch updates and to help you get started. You can ask us to delete it at any time.
+- **A partner's submission:** also the business or company number, coaching certificates, licence, proof of insurance, names and photos of the team, and the signed declarations with the time of signing. The papers are kept in a private folder that only our team can see. Files of anyone who started and did not submit are deleted after 30 days.
 - **Using the website:** basic technical information and essential cookies. Statistics or marketing cookies only with consent.
 There is no legal duty to give us the information, but without it we cannot provide the service.
 # Credit card and payments
@@ -577,7 +585,7 @@ There is no legal duty to give us the information, but without it we cannot prov
 - Invoices, bookkeeping and reporting to the authorities.
 - Improving the service. Marketing messages only with consent, with a way to unsubscribe in every message (section 30A of the Communications Law).
 # Who the information is shared with
-- **The partner you booked with:** name, photo, phone and booking, only to provide the service. The phone is shown only after the first booking is paid.
+- **The partner you booked with:** name, photo and booking, only to provide the service. Your phone and email are not shown to them.
 - **Other trainees:** a review you wrote is shown with your first name and the first letter of your last name.
 - **Service providers:** the payment provider Grow (משולם), storage and servers, and message sending. They are bound to confidentiality and security.
 - **Authorities:** when the law requires it.
