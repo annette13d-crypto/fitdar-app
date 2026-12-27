@@ -652,16 +652,16 @@ V['t-place']=()=>{const p=placeOf(S.place);if(!p)return `<div class="screen"><di
   <p style="margin:16px 0 0">סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים. מדריכות מוסמכות.</p>
   </div><div class="pl-b">
   <h3 class="st">אימונים ומחירים</h3>
-  ${SAMPLE_OFFERS.map((l,i)=>svcRow(l.id,null,l.name,[svcLine(l)],l,i?'':`<span class="pill" style="align-self:flex-start;margin-top:6px">אימון ראשון ${nis(l.price_agorot/125)} במקום ${nis(l.price_agorot/100)}</span>`)).join('')}
+  ${SAMPLE_OFFERS.map(l=>svcRow(l.id,null,l.name,[svcLine(l)],l)).join('')}
   ${p.id=='galim'?factsPart(SAMPLE_BIZ)+teamCards(SAMPLE_BIZ.team):''}
   ${p.tab=='pt'?safetyCard():''}
   </div><div class="pl-c">
   <h3 class="st">מה אומרים מתאמנים</h3>
-  <div class="card"><div class="row"><span class="av s b">מש</span><span class="col grow"><span class="b">מיכל ש.</span><span class="verified">${ic('check')}הזמינה דרך Fitdar</span></span><span class="star">${starSvg}5</span></div><p style="margin:10px 0 0;font-size:15px">קבוצות קטנות באמת, מתייחסים לכל אחת. הגעתי פעם ראשונה עם ההנחה ונשארתי.</p></div>
+  <div class="card"><div class="row"><span class="av s b">מש</span><span class="col grow"><span class="b">מיכל ש.</span><span class="verified">${ic('check')}הזמינה דרך Fitdar</span></span><span class="star">${starSvg}5</span></div><p style="margin:10px 0 0;font-size:15px">קבוצות קטנות באמת, מתייחסים לכל אחת. באתי לשיעור אחד ונשארתי.</p></div>
   <div class="card row" style="margin-top:16px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('lock')}</span><span class="col grow"><span class="b">טלפון של העסק</span><span class="small">אפשר להתקשר ברגע ששולחים בקשת הזמנה.</span></span></div>
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div></div>
  </div></div>
- <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s> <span class="small">לאימון</span></span></span>${isPaused(p)?pausedPill:'<button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button>'}</div>
+ <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">מחיר</span><span class="b" style="font-size:20px">${nis(p.price)} <span class="small">לאימון</span></span></span>${isPaused(p)?pausedPill:'<button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button>'}</div>
 </div>${S.sheet}`};
 
 /* What one service consists of, before booking it. S.svc is its id; the partner sees the same page in the preview. */
@@ -738,14 +738,14 @@ V['t-joined']=()=>{const p=joinPlace(),online=p.kind=='online',g=p.groups&&p.gro
 const DAYS=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
 const longDay=d=>d.toLocaleDateString(LOCALE[S.ui],{weekday:'long',day:'numeric',month:'long'});
 const SLOTS=[['07:00','3 מקומות'],['08:15','מלא'],['09:30','5 מקומות'],['12:00','2 מקומות'],['18:00','4 מקומות'],['19:15','מקום אחרון']];
-V['t-book']=()=>{const base=80,first=16,tot=base-first,have=4000;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
+V['t-book']=()=>{const tot=80,have=4000;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
  <div class="card row">${thumb(PLACES[0],52)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · 50 דק׳</span></span></div>
  <h3 class="st">מתי? <span class="small">${DAYS[S.day].toLocaleDateString(LOCALE[S.ui],{month:'long',year:'numeric'})}</span></h3>
  <div class="days">${DAYS.map((d,i)=>`<button class="day ${S.day==i?'on':''}" data-act="day:${i}"><small>${dayTag(d.getDay())}</small>${d.getDate()}</button>`).join('')}</div>
  <h3 class="st">שעה</h3>
  <div class="slots">${SLOTS.map(([t,l],i)=>`<button class="slot ${S.slot==i?'on':''} ${l=='מלא'?'full':''}" ${l=='מלא'?'disabled':`data-act="slot:${i}"`}>${t}<small>${l}</small></button>`).join('')}</div>
  <h3 class="st">סיכום</h3>
- <div class="card sum"><div class="it"><span>אימון</span><span>${nis(base)}</span></div><div class="it" style="color:var(--blue);font-weight:700"><span>אימון ראשון דרך Fitdar, 20%</span><span>−${nis(first)}</span></div>
+ <div class="card sum"><div class="it"><span>אימון</span><span>${nis(tot)}</span></div>
  <div class="it tot"><span>לתשלום</span><span>${nis(tot)}</span></div></div>
  ${payPick(tot*100,'כרטיס שמור •••• 4821',have)}
  <h3 class="st">ביטול ואי-הגעה</h3>
@@ -1221,7 +1221,7 @@ const PAUSED_SAID=on=>on?'ההרשמה נסגרה':'ההרשמה פתוחה שו
 const saleSum=(L,k)=>L.reduce((n,x)=>n+x[k],0);
 const thisMonth=()=>(S.sales||[]).filter(x=>x.sold_on.startsWith(ymd(new Date()).slice(0,7)));
 /* the date is there only while the page is live: the count starts the day it is approved and in the app */
-const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">3 החודשים החינמיים כבר פועלים, כי העמוד באפליקציה. הסכום המלא נשאר אצלכם.</span></span></div>`:'';
+const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם. הספירה מתחילה רק כשהאפליקציה זמינה ב-App Store והעמוד שלכם מאושר ובאוויר.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">3 החודשים החינמיים כבר פועלים, כי העמוד באפליקציה. הסכום המלא נשאר אצלכם.</span></span></div>`:'';
 const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x.ok).length,st=bizState(b),M=thisMonth();return `
  <h2 class="t"><span>שלום,</span> <bdi>${esc(myOwn().split(' ')[0])||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}${st=='live'?pauseCard(b):''}
  ${bookingsPart('p',st=='live'?alertsCard()+(b.phone?'':`<div class="card"><div class="b">חסר מספר טלפון</div><p class="small" style="margin:4px 0 12px">מי שמזמין אצלכם צריך דרך להתקשר אליכם.</p><button class="btn sm" data-go="p-info">הוספת טלפון</button></div>`):'')}${st=='live'&&(S.book.p||[]).length?'<h3 class="st">החודש</h3>':'<div style="height:10px"></div>'}
@@ -1355,7 +1355,7 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
 /* what a partner pays, in words */
 const freeNow=()=>{const b=S.user&&S.user.business;return b&&b.published&&b.free_until&&new Date(b.free_until)>new Date()?b.free_until:null};
 const feeInfo=()=>`<div class="list">${[
- ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.'],
+ ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה רק כשהאפליקציה זמינה ב-App Store והעמוד שלכם מאושר ובאוויר.'],
  ['coin','אחר כך עמלה, רק על מה שנמכר דרך Fitdar','היא תלויה בסוג העסק. תקבלו אותה בכתב, ותאשרו לפני שהיא מתחילה.'],
  ['check','אין דמי הצטרפות ואין מנוי','אם לא מכרתם דרכנו, לא שילמתם.'],
  ['users','עמותות ומלכ״רים לא משלמים עמלה','אחרי שבדקנו את האישור הרשמי.']].map(([i,a,t])=>`<div class="it" style="align-items:flex-start">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${t}</span></span></div>`).join('')}</div>`;
@@ -1618,7 +1618,7 @@ function enter(s){
 }
 const PARTNER_DATA=['p-home','p-listing','p-profile','p-services','p-preview'];
 function loadReviews(b){if(!S.reviews||S.reviews.biz!=b.id)S.reviews=null;native({type:'reviews:load',business:b.id})}
-const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'place.mode':'phys','team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],'common.trial':'less',amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
+const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'place.mode':'phys','team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
 /* businesses are read again on every visit, so a new one shows up without restarting the app */
 function loadPlaces(){if(!S.user)return;native({type:'places:load'});const c=S.city.trim();if(!S.loc.here&&c&&!(c in S.center)){S.center[c]=null;native({type:'places:center',city:c})}}
 function loadServices(){if(!S.user)S.services??=structuredClone(SAMPLE_SERVICES);else if(S.biz.id){S.services=undefined;native({type:'listings:load',business:S.biz.id})}else S.services=[]}

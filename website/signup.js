@@ -1,9 +1,8 @@
 /* Early sign-up for trainees, before the app is out. Saves mobile + email in Supabase (function join_launch, which can only add).
-   A direct link can choose the language: ?lang=ar#signup */
+   The language is the one of the site (lang.js); a direct link can choose it: ?lang=ar#signup */
 (() => {
 const API = 'https://rbnjexnzefwlpkawwstj.supabase.co/rest/v1/rpc/join_launch';
 const KEY = 'sb_publishable_2FLrQsImwwWhf4LYkxTXww_CDiNnX_x'; // public by design
-const LANGS = [['he', 'עברית'], ['ar', 'العربية'], ['ru', 'Русский'], ['en', 'English']];
 const T = {
 he: { who: 'למתאמנים', biz: ['יש לך עסק או שאת/ה מאמן/ת?', 'ההרשמה לעסקים כאן'], h: 'נרשמים לפני כולם', p: 'ההרשמה הזו למי שרוצה להתאמן. משאירים נייד ומייל, ונעדכן אותך ברגע שהאפליקציה של Fitdar עולה.', t: ['בחינם ובלי התחייבות', 'חדרי כושר, סטודיו ומאמנים קרוב אליך', 'שפת האימון לבחירתך'],
   phone: 'טלפון נייד', mail: 'מייל', terms: ['קראתי ואני מסכים/ה ל', 'תנאי השימוש', ' ול', 'מדיניות הפרטיות', ''], go: 'הירשמו עכשיו', wait: 'רגע, שומרים…', note: 'נשתמש בפרטים רק לעדכונים על ההשקה וכדי לעזור לך להתחיל.',
@@ -24,8 +23,7 @@ en: { who: 'For people who train', biz: ['Have a business, or are you a trainer?
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tick = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-const asked = new URLSearchParams(location.search).get('lang');
-const J = { ui: T[asked] ? asked : 'he', phone: '', email: '', ok: false, err: '', busy: false, done: false, mail: '' };
+const J = { ui: window.FitdarLang.ui, phone: '', email: '', ok: false, err: '', busy: false, done: false, mail: '' };
 /* 050-123 4567, +972 50…, 00972…, and Arabic digits all become 0501234567 */
 const mobile = v => v.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/\D/g, '').replace(/^(00)?97[02]0?/, '0');
 
@@ -33,7 +31,7 @@ function inner() {
   const t = T[J.ui], e = t.eNet;
   const err = J.err === 'eNet' ? `${e[0]} <a class="link" href="${esc(`mailto:${J.mail}?subject=${encodeURIComponent('הרשמה מוקדמת ל-Fitdar')}&body=${encodeURIComponent(`${t.phone}: ${J.phone}\r\n${t.mail}: ${J.email}`)}`)}">${e[1]}</a>` : J.err ? t[J.err] : '';
   return `<div><span class="who-tag">${t.who}</span><h2>${t.h}</h2><p>${t.p}</p><ul class="ticks">${t.t.map(x => `<li>${tick}${x}</li>`).join('')}</ul></div>
-  <div class="panel"><div class="chips" role="group">${LANGS.map(([k, n]) => `<button type="button" class="chip ${k === J.ui ? 'on' : ''}" aria-pressed="${k === J.ui}" data-su="ui" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>
+  <div class="panel">
   ${J.done ? `<div class="sent" role="status" tabindex="-1"><h3>${t.ok}</h3><p>${t.okp}</p><button type="button" class="btn ghost" data-su="again">${t.more}</button></div>` : `
   <form class="form" id="su-form" novalidate>
     <label>${t.phone}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="25" required value="${esc(J.phone)}" ${J.err === 'ePhone' ? 'aria-invalid="true"' : ''}></label>
@@ -45,16 +43,16 @@ function inner() {
     <p class="note">${t.biz[0]} <a class="link" href="#apply">${t.biz[1]}</a></p>
   </form>`}</div>`;
 }
-const box = () => `<div class="join jwrap" id="su" lang="${J.ui}" dir="${J.ui === 'he' || J.ui === 'ar' ? 'rtl' : 'ltr'}">${inner()}</div>`;
+const box = () => `<div class="join jwrap" id="su" data-own lang="${J.ui}" dir="${J.ui === 'he' || J.ui === 'ar' ? 'rtl' : 'ltr'}">${inner()}</div>`;
 const draw = () => { const e = document.getElementById('su'); if (e) e.outerHTML = box(); };
 
 document.addEventListener('input', e => { if (!e.target.closest('#su-form')) return; const n = e.target.name; if (n === 'terms') J.ok = e.target.checked; else if (n === 'phone' || n === 'email') J[n] = e.target.value; });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-su]'); if (!b) return;
   J.err = '';
-  if (b.dataset.su === 'ui') J.ui = b.dataset.v; else Object.assign(J, { done: false, phone: '', email: '', ok: false });
+  Object.assign(J, { done: false, phone: '', email: '', ok: false });
   draw();
-  document.querySelector(b.dataset.su === 'ui' ? `#su [data-v="${J.ui}"]` : '#su [name=phone]')?.focus({ preventScroll: true });
+  document.querySelector('#su [name=phone]')?.focus({ preventScroll: true });
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'su-form') return;
@@ -73,5 +71,5 @@ document.addEventListener('submit', async e => {
   J.busy = false; draw();
   if (J.done) { const m = document.querySelector('#su .sent'); m?.focus({ preventScroll: true }); m?.scrollIntoView({ block: 'center' }); }
 }, true);
-window.FitdarSignup = { section(mail) { J.mail = mail; return `<section class="sec" id="signup"><div class="wrap">${box()}</div></section>`; } };
+window.FitdarSignup = { section(mail) { J.mail = mail; if (J.ui !== window.FitdarLang.ui) { J.ui = window.FitdarLang.ui; J.err = ''; } return `<section class="sec" id="signup"><div class="wrap">${box()}</div></section>`; } };
 })();
