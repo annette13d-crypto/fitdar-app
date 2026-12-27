@@ -38,7 +38,7 @@ export type Member = {
 };
 
 /** A coach's certificate, or a paper of the business that only our staff sees. */
-export type PaperKind = 'coach' | 'registration' | 'licence' | 'insurance' | 'other';
+export type PaperKind = 'coach' | 'registration' | 'licence' | 'insurance' | 'nonprofit' | 'other';
 export type Certificate = {
   id: string;
   kind: PaperKind;
@@ -77,7 +77,7 @@ export type SavedBusiness = Business & {
 };
 
 export const BUSINESS_COLUMNS =
-  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, paused, submitted_at, review_note, rating, reviews_count, certified, certificates (id, kind, member, name, path, shown, verified_at)';
+  'id, name, kind, cat, cats, city, address, bio, langs, open_hours, lat, lng, photos, logo, team, published, paused, submitted_at, review_note, rating, reviews_count, certified, niches, facts, house_rules, nonprofit_claimed, nonprofit, free_until, certificates (id, kind, member, name, path, shown, verified_at)';
 
 /** What the screens need to know about the signed-in person. */
 export type AppUser = {
@@ -152,14 +152,16 @@ async function photoAddress(stored: string | null): Promise<string> {
 export async function loadUser(user: User): Promise<AppUser> {
   const meta = user.user_metadata;
 
-  const [profile, business, phone] = await Promise.all([
+  const [profile, business, phone, own] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).single(),
     supabase.from('businesses').select(BUSINESS_COLUMNS).eq('owner_id', user.id).order('created_at').limit(1).maybeSingle(),
     supabase.rpc('my_business_phone'),
+    supabase.rpc('my_business_private'),
   ]);
   if (profile.error) throw profile.error;
   if (business.error) throw business.error;
   if (phone.error) throw phone.error;
+  if (own.error) throw own.error;
 
   const p = profile.data;
   const [first = '', ...rest] = String(p.full_name ?? '').split(' ');
@@ -180,7 +182,7 @@ export async function loadUser(user: User): Promise<AppUser> {
     friendCode: p.friend_code,
     onboarded: meta.onboarded === true,
     staff: p.staff_role !== null,
-    business: business.data && ({ ...business.data, phone: phone.data ?? '' } as unknown as SavedBusiness),
+    business: business.data && ({ ...business.data, phone: phone.data ?? '', private: own.data } as unknown as SavedBusiness),
     deletion: p.deletion_requested_at
       ? new Date(new Date(p.deletion_requested_at).getTime() + 30 * DAY * 1000).toISOString()
       : null,

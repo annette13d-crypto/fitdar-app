@@ -104,9 +104,40 @@ export function verifyCertificate(id: string): Promise<Outcome> {
   );
 }
 
-/** Sends one's own business for approval. The database refuses it while something is missing. */
+/** What makes a business special, its rules, and what only we know about it. Only the parts that are sent are saved. */
+export type Facts = {
+  niches?: string[];
+  /** Answers by question, see prototype/partner-form.js. */
+  facts?: Record<string, string | number | string[]>;
+  rules?: string;
+  nonprofit?: boolean;
+  email?: string;
+  owner?: string;
+  reg?: string;
+};
+
+export function saveFacts(business: string, facts: Facts): Promise<Outcome> {
+  return run(async () => supabase.rpc('save_business_facts', { p_id: business, p: facts }));
+}
+
+/** The owner's signature under the declarations of partner-form.js. The database keeps who, what and when. */
+export function signDeclarations(business: string, version: string, items: string[], name: string): Promise<Outcome> {
+  return run(async () =>
+    supabase.rpc('sign_declarations', { p_id: business, p_version: version, p_items: items, p_name: name }),
+  );
+}
+
+/** Sends one's own business for approval. The database refuses it while something is missing, except papers and team profiles. */
 export function submitBusiness(): Promise<Outcome> {
-  return run(async () => supabase.rpc('submit_business'));
+  return run(async () => {
+    const result = await supabase.rpc('submit_business');
+    // Our phones get a notification. The business is already sent, so a failure here is not the partner's problem.
+    if (!result.error) {
+      const told = await supabase.functions.invoke('partner-apply', { body: { action: 'sent' } });
+      if (told.error) console.warn('Could not notify the team', told.error);
+    }
+    return result;
+  });
 }
 
 /** Staff only: publish it, or send it back with what to fix. */

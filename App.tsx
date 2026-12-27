@@ -73,11 +73,13 @@ type ScreenMessage =
   | { type: 'pay:default' | 'pay:remove'; id: string }
   | { type: 'pay:invoice'; number: string; url: string }
   | { type: 'credits:load' }
-  | { type: 'business:save'; business: Business; point: location.Point | null }
+  | { type: 'business:save'; business: Business; point: location.Point | null; facts?: partner.Facts }
   | { type: 'business:photos'; id: string; photos: string[]; add: string[] }
   | { type: 'business:logo'; id: string; photo: string }
   | { type: 'business:team'; id: string; team: Member[]; gone: string | null; paper: partner.NewPaper | null; goneFiles: string[] }
   | { type: 'business:pause'; id: string; paused: boolean }
+  | { type: 'business:facts'; id: string; facts: partner.Facts }
+  | { type: 'business:sign'; id: string; version: string; items: string[]; name: string }
   | { type: 'business:submit' }
   | { type: 'business:review'; id: string; ok: boolean; note: string }
   | { type: 'cert:add'; business: string; paper: partner.NewPaper }
@@ -362,7 +364,10 @@ export default function App() {
               break;
             }
           }
-          const { outcome, id } = await saveBusiness(message.business, message.point);
+          const saved = await saveBusiness(message.business, message.point);
+          const { id } = saved;
+          let { outcome } = saved;
+          if (outcome.status === 'ok' && id && message.facts) outcome = await partner.saveFacts(id, message.facts);
           if (outcome.status === 'ok') await sendPlaces();
           send({ type: 'business:saved', result: outcome, id, user: await currentUser() });
           break;
@@ -378,6 +383,15 @@ export default function App() {
           break;
         case 'business:pause':
           await finishPartner(message.type, await partner.pauseBusiness(message.id, message.paused));
+          break;
+        case 'business:facts':
+          await finishPartner(message.type, await partner.saveFacts(message.id, message.facts));
+          break;
+        case 'business:sign':
+          await finishPartner(
+            message.type,
+            await partner.signDeclarations(message.id, message.version, message.items, message.name),
+          );
           break;
         case 'business:submit':
           await finishPartner(message.type, await partner.submitBusiness());

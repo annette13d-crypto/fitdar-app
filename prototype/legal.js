@@ -1,7 +1,6 @@
 /*
  * The terms and the privacy policy, in the four languages of the app. DRAFT, waiting for a lawyer: [..] are gaps for them to fill.
  * A line starting with # is a numbered heading, with - a bullet, @who is who runs Fitdar, @cancel the cancellation rules (CANCEL in app.js).
- * {session} {course} {online} {max} {talk} {vat} come from the rates in app.js, so the terms and the app always say the same.
  * Change all four languages together. The website has its own Hebrew copy.
  */
 const LEGAL_WHO={
@@ -175,12 +174,13 @@ Fitdar היא פלטפורמה לחשיפה, לחיפוש ולחיבור בין 
 # הצטרפות ופרטים
 - ההצטרפות והרישום באתר ובאפליקציה בחינם. עמוד של עסק מוצג למתאמנים אחרי ש-Fitdar בדקה ואישרה אותו.
 - השותף מצהיר שהפרטים והתעודות שמסר נכונים, ושיעדכן אותנו על כל שינוי.
-- מאמנים מצרפים תעודת הסמכה. חדרי כושר ומרכזי ספורט מצרפים גם רישום עסק, רישיון עסק ואישור ביטוח. בלי המסמכים העמוד לא יפורסם. הבדיקה שלנו אינה מחליפה את האחריות של השותף.
+- מאמנים מצרפים תעודת הסמכה. כל שותף מצרף רישום עסק ואישור ביטוח, וחדרי כושר ומרכזי ספורט גם רישיון עסק. בלי המסמכים העמוד לא יפורסם. הבדיקה שלנו אינה מחליפה את האחריות של השותף.
 - השותף אחראי שיהיו לו כל הרישיונות, ההסמכות והביטוחים הנדרשים לפי דין, ובכלל זה ביטוח אחריות מקצועית וביטוח צד שלישי, וכן שיפעל לפי חוק מכוני הכושר (הסדרת פעילות), התשנ״ד-1994, ככל שהוא חל עליו.
 # עמלה ותשלום
-- על כל לקוח מופנה (כהגדרתו בסעיף 6) שמשלם לשותף, השותף משלם ל-Fitdar עמלה של {session}% מכל רכישה שהלקוח מבצע אצל השותף דרך Fitdar, ולא יותר מ-₪{max} לרכישה.
-- **קורסים וליווי אונליין חודשי:** העמלה על קורס היא {course}% מכל תשלום, ועל ליווי אונליין חודשי {online}% מכל תשלום, במקום השיעור שלמעלה. בקורס שמחירו מעל ₪{talk} לחודש, השותף רשאי לפנות אלינו כדי לקבוע יחד אחוז אחר, בהסכמה בכתב.
-- **מע״מ:** כל העמלות הן לפני מע״מ. על העמלה בלבד מתווסף מע״מ כדין ({vat}% היום), והשותף משלם אותו. דוגמה: רכישה ב-₪200, עמלה ₪{fee200}, מע״מ על העמלה ₪{vat200}.
+- **3 החודשים הראשונים בלי עמלה:** במשך 3 חודשים מהיום שבו העמוד של השותף עולה לראשונה, Fitdar אינה גובה עמלה, והשותף מקבל את מלוא הסכום שהלקוח שילם, בניכוי עמלת סליקה אם יש כזו.
+- **אחרי 3 החודשים:** על כל לקוח מופנה (כהגדרתו בסעיף 6) שמשלם לשותף דרך Fitdar, השותף משלם ל-Fitdar עמלה. שיעור העמלה תלוי בסוג העסק והשירות. Fitdar תמסור אותו לשותף בכתב מראש, והעמלה תתחיל רק אחרי שהשותף אישר אותה. שותף שאינו מאשר רשאי להסיר את העמוד בלי תשלום.
+- **עמותות ומלכ״רים:** שותף שהוא מלכ״ר אינו משלם עמלה, אחרי ש-Fitdar בדקה את האישור הרשמי שלו וכל עוד הוא בתוקף.
+- **מע״מ:** העמלה היא לפני מע״מ. מע״מ כדין מתווסף על העמלה בלבד, והשותף משלם אותו.
 - על אימון ניסיון, ביטול או מתאמן שלא הגיע השותף אינו משלם עמלה.
 - Fitdar תוציא חשבונית מס, והתשלום יבוצע תוך [14] ימים ממועד החשבונית.
 # תשלום דרך האפליקציה, ביטולים ואי-הגעה
@@ -231,12 +231,13 @@ Fitdar منصة للظهور والبحث والربط بين المتدربين
 # الانضمام والتفاصيل
 - الانضمام والتسجيل في الموقع والتطبيق مجانيان. تظهر صفحة العمل للمتدربين بعد أن تفحصها Fitdar وتوافق عليها.
 - يصرّح الشريك بأن التفاصيل والشهادات التي قدّمها صحيحة، وبأنه سيبلغنا بكل تغيير.
-- يرفق المدربون شهادة تأهيل. وترفق النوادي الرياضية ومراكز الرياضة أيضًا تسجيل المصلحة ورخصتها وشهادة تأمين. لن تُنشر الصفحة بدون هذه المستندات. فحصنا لا يحل محل مسؤولية الشريك.
+- يرفق المدربون شهادة تأهيل. ويرفق كل شريك تسجيل المصلحة وشهادة تأمين، وترفق النوادي الرياضية ومراكز الرياضة أيضًا رخصة المصلحة. لن تُنشر الصفحة بدون هذه المستندات. فحصنا لا يحل محل مسؤولية الشريك.
 - الشريك مسؤول عن حيازة كل التراخيص والمؤهلات والتأمينات المطلوبة قانونًا، بما فيها تأمين المسؤولية المهنية وتأمين الطرف الثالث، وعن العمل بحسب قانون معاهد اللياقة (تنظيم النشاط) لعام 1994، بقدر ما ينطبق عليه.
 # العمولة والدفع
-- عن كل زبون مُحال (كما هو معرّف في البند 6) يدفع للشريك، يدفع الشريك لـFitdar عمولة بنسبة {session}% من كل عملية شراء يجريها الزبون لدى الشريك عبر Fitdar، وبما لا يزيد عن ₪{max} لعملية الشراء.
-- **الدورات والمرافقة الشهرية أونلاين:** العمولة على الدورة هي {course}% من كل دفعة، وعلى المرافقة الشهرية أونلاين {online}% من كل دفعة، بدل النسبة أعلاه. في دورة يزيد سعرها عن ₪{talk} في الشهر، يحق للشريك التوجه إلينا لنحدد معًا نسبة أخرى، باتفاق مكتوب.
-- **ضريبة القيمة المضافة:** كل العمولات قبل الضريبة. تُضاف الضريبة بحسب القانون ({vat}% اليوم) على العمولة فقط، ويدفعها الشريك. مثال: شراء بقيمة ₪200، عمولة ₪{fee200}، ضريبة على العمولة ₪{vat200}.
+- **أول 3 أشهر بدون عمولة:** خلال 3 أشهر من يوم نشر صفحة الشريك لأول مرة، لا تأخذ Fitdar عمولة، ويحصل الشريك على كامل المبلغ الذي دفعه الزبون، بعد خصم رسوم معالجة الدفع إن وُجدت.
+- **بعد الأشهر الثلاثة:** عن كل زبون مُحال (كما هو معرّف في البند 6) يدفع للشريك عبر Fitdar، يدفع الشريك لـFitdar عمولة. تعتمد نسبة العمولة على نوع المصلحة والخدمة. تبلّغ Fitdar الشريك بها خطيًا مسبقًا، ولا تبدأ العمولة إلا بعد موافقته. يحق للشريك الذي لا يوافق إزالة صفحته بدون أي دفع.
+- **الجمعيات والمؤسسات غير الربحية:** الشريك غير الربحي لا يدفع عمولة، بعد أن تفحص Fitdar شهادته الرسمية وما دامت سارية.
+- **ضريبة القيمة المضافة:** العمولة قبل الضريبة. تُضاف الضريبة بحسب القانون على العمولة فقط، ويدفعها الشريك.
 - لا يدفع الشريك عمولة عن تدريب تجريبي أو إلغاء أو متدرب لم يحضر.
 - تُصدر Fitdar فاتورة ضريبية، ويتم الدفع خلال [14] يومًا من تاريخ الفاتورة.
 # الدفع عبر التطبيق والإلغاء وعدم الحضور
@@ -287,12 +288,13 @@ Fitdar — платформа, где спортсмены находят пар
 # Регистрация и данные
 - Регистрация на сайте и в приложении бесплатна. Страница бизнеса видна спортсменам после проверки и одобрения со стороны Fitdar.
 - Партнёр заявляет, что его данные и сертификаты верны, и обязуется сообщать нам о любых изменениях.
-- Тренеры прилагают диплом. Залы и спортивные центры также прилагают регистрацию бизнеса, лицензию и страховой сертификат. Без документов страница не публикуется. Наша проверка не заменяет ответственность Партнёра.
+- Тренеры прилагают диплом. Каждый Партнёр прилагает регистрацию бизнеса и страховой сертификат, а залы и спортивные центры также лицензию. Без документов страница не публикуется. Наша проверка не заменяет ответственность Партнёра.
 - Партнёр отвечает за наличие всех лицензий, квалификаций и страховок, которых требует закон, включая страхование профессиональной ответственности и ответственности перед третьими лицами, и за соблюдение Закона о фитнес-клубах (регулирование деятельности) 1994 года, если он к нему применим.
 # Комиссия и оплата
-- За каждого привлечённого клиента (см. пункт 6), который платит Партнёру, Партнёр платит Fitdar комиссию {session}% от каждой покупки клиента у Партнёра через Fitdar, но не более ₪{max} за покупку.
-- **Курсы и ежемесячное онлайн-сопровождение:** комиссия за курс — {course}% от каждого платежа, за ежемесячное онлайн-сопровождение — {online}% от каждого платежа, вместо ставки выше. Если курс стоит больше ₪{talk} в месяц, Партнёр может обратиться к нам, чтобы письменно согласовать другой процент.
-- **НДС:** все комиссии указаны без НДС. НДС по закону ({vat}% сегодня) добавляется только к комиссии, и его платит Партнёр. Пример: покупка на ₪200, комиссия ₪{fee200}, НДС на комиссию ₪{vat200}.
+- **Первые 3 месяца без комиссии:** в течение 3 месяцев со дня первой публикации страницы Партнёра Fitdar не берёт комиссию, и Партнёр получает всю сумму, которую заплатил клиент, за вычетом платы за обработку платежа, если она есть.
+- **После 3 месяцев:** за каждого привлечённого клиента (см. пункт 6), который платит Партнёру через Fitdar, Партнёр платит Fitdar комиссию. Её размер зависит от типа бизнеса и услуги. Fitdar заранее сообщает его Партнёру письменно, и комиссия начинается только после его согласия. Партнёр, который не согласен, может убрать страницу без оплаты.
+- **Некоммерческие организации:** некоммерческий Партнёр не платит комиссию после того, как Fitdar проверит официальный документ, и пока он действует.
+- **НДС:** комиссия указана без НДС. НДС по закону добавляется только к комиссии, и его платит Партнёр.
 - За пробную тренировку, отмену или неявку спортсмена Партнёр не платит комиссию.
 - Fitdar выставляет налоговый счёт, оплата производится в течение [14] дней с даты счёта.
 # Оплата через приложение, отмена и неявка
@@ -343,12 +345,13 @@ Fitdar is a platform for exposure, search and connection between trainees and pa
 # Joining and details
 - Joining and being listed on the website and in the app is free. A business page is shown to trainees after Fitdar has checked and approved it.
 - The Partner declares that the details and certificates provided are correct, and will update us on any change.
-- Coaches add a coaching certificate. Gyms and sports centres also add their business registration, business licence and an insurance certificate. A page is not published without them. Our check does not replace the Partner's own responsibility.
+- Coaches add a coaching certificate. Every Partner adds a business registration and an insurance certificate, and gyms and sports centres also a business licence. A page is not published without them. Our check does not replace the Partner's own responsibility.
 - The Partner is responsible for holding every licence, qualification and insurance required by law, including professional liability and third-party insurance, and for complying with the Fitness Clubs Law (Regulation of Activity), 1994, where it applies.
 # Commission and payment
-- For every referred customer (as defined in section 6) who pays the Partner, the Partner pays Fitdar a commission of {session}% of every purchase the customer makes from the Partner through Fitdar, and no more than ₪{max} per purchase.
-- **Courses and monthly online coaching:** the commission on a course is {course}% of every payment, and on monthly online coaching {online}% of every payment, instead of the rate above. For a course priced above ₪{talk} a month, the Partner may contact us to agree on a different percentage in writing.
-- **VAT:** all commissions are before VAT. VAT as required by law ({vat}% today) is added to the commission only, and is paid by the Partner. Example: a purchase of ₪200, commission ₪{fee200}, VAT on the commission ₪{vat200}.
+- **No commission for the first 3 months:** for 3 months from the day the Partner's page first goes live, Fitdar takes no commission and the Partner receives the full amount the customer paid, less any payment processing fee.
+- **After the 3 months:** for every referred customer (as defined in section 6) who pays the Partner through Fitdar, the Partner pays Fitdar a commission. The rate depends on the type of business and service. Fitdar gives it to the Partner in writing in advance, and the commission starts only after the Partner has agreed to it. A Partner who does not agree may remove the page at no cost.
+- **Nonprofits:** a nonprofit Partner pays no commission once Fitdar has checked its official document, for as long as the document is valid.
+- **VAT:** the commission is before VAT. VAT as required by law is added to the commission only, and is paid by the Partner.
 - The Partner pays no commission on a trial session, a cancellation or a trainee who did not come.
 - Fitdar issues a tax invoice, and payment is made within [14] days of the invoice date.
 # Payment through the app, cancellations and no-shows
