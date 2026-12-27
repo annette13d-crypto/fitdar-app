@@ -109,3 +109,4 @@ dl{margin:0;display:grid;gap:10px}dl>div{display:grid;grid-template-columns:minm
 .note ul,fieldset ul{margin:0;padding-inline-start:20px;display:grid;gap:4px}
 a.btn{text-decoration:none}
 @media(max-width:600px){dl>div{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){.books>div{flex-wrap:wrap}.books .t{flex:1 1 100%}}

@@ -24,13 +24,14 @@ const VAT = 0.18;
 const ICON = {
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6', biz: 'M4 9v12h16V9M2 9l2-6h16l2 6M2 9a3.3 3.3 0 0 0 6.7 0 3.3 3.3 0 0 0 6.6 0A3.3 3.3 0 0 0 22 9M10 21v-6h4v6',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.2a4 4 0 0 1 0 7.6M22 21v-1a6 6 0 0 0-4-5.6',
+  books: 'M4 6h16v15H4zM4 11h16M8 3v5M16 3v5', news: 'M4 10v4h4l8 5V5L8 10zM19 9.5a4 4 0 0 1 0 5',
   apps: 'M7 3h10v18H7zM10 8h4M10 12h4M10 16h2', signups: 'M4 5h16v14H4zM4 7l8 6 8-6', down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   money: 'M3 6h18v13H3zM3 10h18M7 15h4', team: 'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6zM9 12l2 2 4-4', plus: 'M12 5v14M5 12h14', out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', key: 'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16 7l3 3', refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- state ---------- */
-const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], sales: [], rates: {}, team: [], reviews: [], aq: '', ast: 'open', q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
+const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], books: [], sales: [], rates: {}, team: [], reviews: [], aq: '', ast: 'open', q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
 const isOwner = () => S.me?.staff_role === 'owner';
 const isAdmin = () => ['owner', 'admin'].includes(S.me?.staff_role);
 
@@ -58,6 +59,10 @@ const why = e => {
   if (/papers_missing/.test(m)) return 'אי אפשר לפרסם: חסרות תעודות או מסמכים של העסק.';
   if (/too_many_files/.test(m)) return 'יש לעסק יותר מדי קבצים. הסירו קבצים ישנים ונסו שוב.';
   if (/missing_details/.test(m)) return 'כתבו לשותף מה צריך לתקן.';
+  if (/too_late/.test(m)) return 'עבר הזמן לענות, או שהלקוח ביטל. רעננו את הדף.';
+  if (/too_soon/.test(m)) return 'המועד קרוב מדי או שכבר עבר.';
+  if (/bad_time/.test(m)) return 'אפשר לקבוע עד 60 יום קדימה.';
+  if (/arrived/.test(m)) return 'הלקוח כבר הגיע, אי אפשר לבטל.';
   if (e?.code === '42501' || /not_allowed/.test(m)) return 'אין לכם הרשאה לפעולה הזאת.';
   return 'הפעולה לא הצליחה. נסו שוב.';
 };
@@ -73,7 +78,7 @@ async function all(table, cols, order) {
   }
 }
 async function load() {
-  const [biz, contacts, people, rates, signups, reviews, sales, apps] = await Promise.all([
+  const [biz, contacts, people, rates, signups, reviews, sales, apps, books] = await Promise.all([
     all('businesses', '*, listings(*), certificates(*)', 'created_at'),
     all('business_contacts', '*', 'business_id'),
     all('profiles', 'id, email, full_name, first_name, last_name, phone, city, sports, staff_role, active, created_at, deletion_requested_at', 'created_at'),
@@ -82,16 +87,18 @@ async function load() {
     all('reviews', '*', 'created_at'),
     isAdmin() ? all('sales', '*', 'sold_on') : [],
     all('partner_applications', '*', 'created_at'),
+    sb.rpc('load_bookings', { p_side: 's' }).then(must),
   ]);
   biz.forEach(b => b.listings.sort((x, y) => x.created_at.localeCompare(y.created_at)));
-  S.biz = biz; S.sales = sales; S.reviews = reviews; S.apps = apps;
+  S.biz = biz; S.sales = sales; S.reviews = reviews; S.apps = apps; S.books = books;
   S.signups = signups.filter(p => !p.email.endsWith('@example.com')); // our own test of the form
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
   S.team = people.filter(p => p.staff_role);
   S.accounts = Object.fromEntries(people.map(p => [p.id, p]));
+  // the same email can be a partner and a trainee; only trainees fill in a city
   const owners = new Set(biz.map(b => b.owner_id).filter(Boolean));
-  S.people = people.filter(p => !p.staff_role && !owners.has(p.id) && !/@fitdar\.test$/.test(p.email || '')); // .test = our own test sign-ins
+  S.people = people.filter(p => !p.staff_role && (!owners.has(p.id) || p.city) && !/@fitdar\.test$/.test(p.email || '')); // .test = our own test sign-ins
 }
 async function reload(msg) { try { await load(); draw(); if (msg) toast(msg); } catch (e) { console.warn(e); toast(why(e)); } }
 
@@ -133,15 +140,15 @@ async function start() {
 }
 
 /* ---------- frame ---------- */
-const TABS = () => [['home', 'סקירה'], ['apps', 'בקשות'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
+const TABS = () => [['home', 'סקירה'], ['apps', 'בקשות'], ['biz', 'עסקים'], ['books', 'הזמנות'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות'], ['news', 'חדשות']] : []), ['team', 'צוות']];
 function draw() {
   const tabs = TABS(); if (!tabs.some(([k]) => k === S.tab)) S.tab = 'home';
-  const wait = { biz: S.biz.filter(b => sent(b) || unchecked(b)).length, apps: S.apps.filter(a => a.status === 'new').length }, focus = document.activeElement?.dataset?.f, y = scrollY;
+  const wait = { biz: S.biz.filter(b => sent(b) || unchecked(b)).length, apps: S.apps.filter(a => a.status === 'new').length, books: S.books.filter(asking).length }, focus = document.activeElement?.dataset?.f, y = scrollY;
   $('#app').innerHTML = `<div class="shell"><aside class="side">${logo}
-    <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${wait[k] ? `<b title="${k === 'apps' ? 'בקשות חדשות' : 'ממתינים לאישור'}">${wait[k]}</b>` : ''}</button>`).join('')}</nav>
+    <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${wait[k] ? `<b title="${{ apps: 'בקשות חדשות', books: 'מחכות לתשובה' }[k] || 'ממתינים לאישור'}">${wait[k]}</b>` : ''}</button>`).join('')}</nav>
     <div class="me"><div class="row who"><span class="av">${esc(initials(nameOf(S.me) || S.me.email))}</span><div><strong>${esc(nameOf(S.me) || S.me.email)}</strong><span class="small mute">${ROLES[S.me.staff_role]}</span></div></div>
     <div class="row"><button class="btn g s" data-act="pw">${ic('key')}סיסמה</button><button class="btn g s" data-act="logout">${ic('out')}יציאה</button></div></div></aside>
-    <main>${{ home: vHome, apps: vApps, biz: vBiz, people: vPeople, signups: vSignups, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
+    <main>${{ home: vHome, apps: vApps, biz: vBiz, books: vBookings, news: vNews, people: vPeople, signups: vSignups, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
   if (focus) { const e = $(`[data-f="${focus}"]`); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } }
   scrollTo(0, y);
 }
@@ -470,8 +477,8 @@ const sure = (title, text, act, id, btn, bad = true) => ask(`<form data-form="su
 const dropCerts = f => { D.gone.push(...D.certificates.filter(c => f(c) && !c.file)); D.certificates = D.certificates.filter(c => !f(c)); };
 const A = {
   google: async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } }); if (error) vLogin(why(error)); },
-  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
-  ...APP_ACTIONS, retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
+  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], books: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
+  ...APP_ACTIONS, ...BOOK_ACTIONS, retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
   tab: v => { S.tab = v; draw(); scrollTo(0, 0); }, 'go-biz': v => { Object.assign(S, { tab: 'biz', st: v, q: '', kind: '', cat: '', city: '' }); draw(); scrollTo(0, 0); },
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
@@ -504,7 +511,7 @@ const A = {
   'mate-del': v => { const p = S.team.find(x => x.id === v); sure('להסיר את הגישה?', `${esc(nameOf(p) || p.email)} לא יוכלו להיכנס לניהול. אפשר להוסיף אותם שוב בכל רגע.`, 'mate', v, 'הסרת גישה'); },
 };
 const DO = {
-  app: deleteApp, link: id => linkAccount(...id.split(':')),
+  ...BOOK_DO, news: sendNews, app: deleteApp, link: id => linkAccount(...id.split(':')),
   unlink: async id => { if (!await setOwner(S.biz.find(x => x.id === id), null)) throw CHANGED; closeDlg(); await reload('החשבון נותק. העסק נשאר אצלנו.'); },
   rev: async id => { if (!must(await sb.from('reviews').delete().eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הביקורת נמחקה.'); },
   biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = picsOf(b).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); const f = b.certificates.map(c => c.path).filter(Boolean); if (f.length) await sb.storage.from('papers').remove(f); closeDlg(); await reload('העסק נמחק.'); },
@@ -516,7 +523,8 @@ const DO = {
 const F = {
   login: async f => { const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }); if (error) return vLogin(why(error), f.email.value.trim()); await start(); },
   password: async f => { if (f.p1.value !== f.p2.value) throw { say: 'הסיסמאות לא זהות.' }; must(await sb.auth.updateUser({ password: f.p1.value, data: { must_change: false } })); closeDlg(); await load(); draw(); toast('הסיסמה נשמרה.'); },
-  biz: saveBiz,
+  biz: saveBiz, news: checkNews,
+  booktime: (f, form) => answer(form.dataset.id, true, new Date(`${f.day.value}T${f.at.value}`).toISOString()),
   app: async f => { await saveApp({ status: f.status.value, staff_note: f.note.value.trim() || null }); closeDlg(); draw(); toast('נשמר.'); },
   sale: async (f, form) => { const b = S.biz.find(x => x.id === f.business.value), old = S.sales.find(s => s.id === form.dataset.id), a = agorot(f.amount.value), c = agorot(f.commission.value);
     if (c > a) throw { say: 'העמלה גבוהה מהסכום ששולם.' };
