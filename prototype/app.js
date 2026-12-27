@@ -337,7 +337,7 @@ const webLogin=()=>S.waking?`<div class="screen"><div class="body" style="displa
 /* signed in on the website, but no business belongs to this account */
 V['p-none']=()=>`<div class="screen"><div class="body"><div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar">${langBtn()}</div>
  <h2 class="t" style="margin-top:18px">עוד אין עסק בחשבון הזה</h2><p class="sub"><span>מחוברים בתור</span> <bdi>${esc(S.user&&S.user.email||'')}</bdi></p>
- <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
+ <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">הבדיקה אורכת כ-48 שעות עסקים. אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
  <div class="card" style="margin-top:12px"><div class="b">עוד לא הגשתם?</div><p class="small" style="margin:4px 0 12px">עונים על כמה שאלות באתר, ואנחנו חוזרים אליכם.</p><a class="btn sm ghost" href="/?lang=${S.ui}#apply">הגישו את העסק שלכם</a></div>
  <button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
 </div></div>${S.sheet}`;
@@ -1203,9 +1203,9 @@ const returnedNote=()=>S.user&&bizState(myBiz())=='returned'?`<div class="warn" 
 function sendPart(){
  const b=myBiz(),open=sections().filter(x=>!x.ok&&!x.extra),left=open.filter(x=>!x.later).length,st=bizState(b);
  if(!S.user||st=='live')return '';
- if(st=='waiting')return `<div class="card" style="margin-top:12px;background:var(--lime)"><div class="b" style="font-size:18px">ממתין לאישור של Fitdar</div><p style="margin:6px 0 0;font-size:15px">הצוות שלנו בודק את הפרטים ואולי יתקשר אליכם לוודא. עד האישור העמוד לא מופיע באפליקציה.</p><p style="margin:8px 0 0;font-size:14px"><span>נשלח בתאריך</span> <b>${longDate(b.submitted_at)}</b></p>${open.length?`<p style="margin:10px 0 0;font-size:14px"><span>העמוד יעלה אחרי שתשלימו:</span> <b>${open.map(x=>`<span>${x.name}</span>`).join(', ')}</b></p>`:''}</div>`;
+ if(st=='waiting')return `<div class="card" style="margin-top:12px;background:var(--lime)"><div class="b" style="font-size:18px">ממתין לאישור של Fitdar</div><p style="margin:6px 0 0;font-size:15px">הצוות שלנו בודק את הפרטים ואולי יתקשר אליכם לוודא. הבדיקה אורכת כ-48 שעות עסקים. עד האישור העמוד לא מופיע באפליקציה.</p><p style="margin:8px 0 0;font-size:14px"><span>נשלח בתאריך</span> <b>${longDate(b.submitted_at)}</b></p>${open.length?`<p style="margin:10px 0 0;font-size:14px"><span>העמוד יעלה אחרי שתשלימו:</span> <b>${open.map(x=>`<span>${x.name}</span>`).join(', ')}</b></p>`:''}</div>`;
  return `<button class="btn lime" style="margin-top:12px" data-act="bizsend" ${left||S.busy?'disabled':''}>${S.busy=='send'?'שולחים…':'שליחה לאישור'}</button>
- <p class="note" style="margin:8px 0 0;text-align:center">${left?left==1?'נשאר עוד דבר אחד להשלים, ואז אפשר לשלוח.':`נשארו עוד ${left} דברים להשלים, ואז אפשר לשלוח.`:open.length?'אפשר לשלוח עכשיו. את מה שסומן "לפני הפרסום" משלימים אחר כך, והעמוד יעלה כשהכול יהיה.':'הכול מוכן. אחרי השליחה הצוות שלנו בודק ומאשר, בדרך כלל תוך יום עבודה.'}</p>`;
+ <p class="note" style="margin:8px 0 0;text-align:center">${left?left==1?'נשאר עוד דבר אחד להשלים, ואז אפשר לשלוח.':`נשארו עוד ${left} דברים להשלים, ואז אפשר לשלוח.`:open.length?'אפשר לשלוח עכשיו. את מה שסומן "לפני הפרסום" משלימים אחר כך, והעמוד יעלה כשהכול יהיה.':'הכול מוכן. אחרי השליחה הצוות שלנו בודק את הפרטים. הבדיקה אורכת כ-48 שעות עסקים.'}</p>`;
 }
 /* the one button that closes the business to new customers, and opens it again */
 const pauseCard=b=>b.paused?`<div class="card" style="margin-bottom:14px;background:var(--ink);color:#fff"><div class="row"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px;color:var(--ink)">${ic('lock')}</span><span class="col grow"><span class="b" style="font-size:18px">ההרשמה סגורה</span><span style="font-size:14px">מתאמנים רואים שאתם לא מקבלים לקוחות כרגע, ואי אפשר להזמין.</span></span></div><button class="btn lime" style="margin-top:14px" data-act="reopen:${b.id}" ${S.busy?'disabled':''}>${S.busy=='pause'?'רגע…':'פתיחת ההרשמה מחדש'}</button></div>`
@@ -1220,7 +1220,8 @@ function setPaused(id,paused){
 const PAUSED_SAID=on=>on?'ההרשמה נסגרה':'ההרשמה פתוחה שוב';
 const saleSum=(L,k)=>L.reduce((n,x)=>n+x[k],0);
 const thisMonth=()=>(S.sales||[]).filter(x=>x.sold_on.startsWith(ymd(new Date()).slice(0,7)));
-const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם, מהיום שהעמוד עולה.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">הסכום המלא נשאר אצלכם.</span></span></div>`:'';
+/* the date is there only while the page is live: the count starts the day it is approved and in the app */
+const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">3 החודשים החינמיים כבר פועלים, כי העמוד באפליקציה. הסכום המלא נשאר אצלכם.</span></span></div>`:'';
 const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x.ok).length,st=bizState(b),M=thisMonth();return `
  <h2 class="t"><span>שלום,</span> <bdi>${esc(myOwn().split(' ')[0])||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}${st=='live'?pauseCard(b):''}
  ${bookingsPart('p',st=='live'?alertsCard()+(b.phone?'':`<div class="card"><div class="b">חסר מספר טלפון</div><p class="small" style="margin:4px 0 12px">מי שמזמין אצלכם צריך דרך להתקשר אליכם.</p><button class="btn sm" data-go="p-info">הוספת טלפון</button></div>`):'')}${st=='live'&&(S.book.p||[]).length?'<h3 class="st">החודש</h3>':'<div style="height:10px"></div>'}
@@ -1352,9 +1353,9 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
 
 
 /* what a partner pays, in words */
-const freeNow=()=>{const b=S.user&&S.user.business;return b&&b.free_until&&new Date(b.free_until)>new Date()?b.free_until:null};
+const freeNow=()=>{const b=S.user&&S.user.business;return b&&b.published&&b.free_until&&new Date(b.free_until)>new Date()?b.free_until:null};
 const feeInfo=()=>`<div class="list">${[
- ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה ביום שהעמוד עולה.'],
+ ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.'],
  ['coin','אחר כך עמלה, רק על מה שנמכר דרך Fitdar','היא תלויה בסוג העסק. תקבלו אותה בכתב, ותאשרו לפני שהיא מתחילה.'],
  ['check','אין דמי הצטרפות ואין מנוי','אם לא מכרתם דרכנו, לא שילמתם.'],
  ['users','עמותות ומלכ״רים לא משלמים עמלה','אחרי שבדקנו את האישור הרשמי.']].map(([i,a,t])=>`<div class="it" style="align-items:flex-start">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${t}</span></span></div>`).join('')}</div>`;
@@ -2072,7 +2073,7 @@ function partnerResult({action,result,user}){
  if(action=='business:facts'&&S.scr=='p-team')return render();
  if(stay)return toast('נשמר');
  if(action=='business:facts'||action=='business:sign'){go(hist.pop()||'p-listing',true);return toast(action=='business:sign'?'נחתם ונשמר':'נשמר')}
- toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'הקובץ נוסף','cert:remove':'הקובץ הוסר','cert:show':'נשמר','business:submit':'נשלח. נבדוק ונחזור אליכם'}[action]);
+ toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'הקובץ נוסף','cert:remove':'הקובץ הוסר','cert:show':'נשמר','business:submit':'נשלח. הבדיקה אורכת כ-48 שעות עסקים'}[action]);
 }
 window.fitdarNative=m=>{
  if(m.type=='prefs:load'){if(m.prefs)loadPrefs(S.uiPicked?{...m.prefs,ui:S.ui}:m.prefs);return render()} /* a language picked just now wins */
