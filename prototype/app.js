@@ -1183,7 +1183,7 @@ V['p-profile']=()=>{const b=myBiz(),all=b?sections():[],ok=all.filter(x=>x.ok).l
  <button class="card row" data-go="p-listing" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('store')}</span><span class="col grow"><span class="b" style="font-size:18px">העסק שלי</span><span class="small">שעות, על העסק, תמונות ומחירים</span></span>${S.user&&S.services&&ok<all.length?`<span class="pill bl">${ok}/${all.length}</span>`:''}${ic('chev')}</button>
  <button class="card row" data-go="p-langs" style="width:100%;margin-top:10px;text-align:start"><span class="tile t-l" style="width:48px;height:48px;border-radius:14px">${ic('globe')}</span><span class="col grow"><span class="b" style="font-size:18px">השפות שבהן אתם נותנים שירות</span><span class="small"><bdi>${langNames(b.langs)||'עוד לא בחרתם'}</bdi></span></span>${ic('chev')}</button>`:''}
  </div><div>
- ${[['החשבון שלי',[['user','פרטי בעל/ת העסק','pdetails'],['bell','התראות','notif',S.news.on?'פועלות':''],['globe','שפת האפליקציה','uis',langNames([S.ui])],...(S.user&&S.user.staff?[['users','ניהול עסקים','s-list']]:[])]],
+ ${[['החשבון שלי',[['user','פרטי בעל/ת העסק','pdetails'],['bell','התראות','notif',S.news.on?'פועלות':''],['globe','שפת האפליקציה','uis',langNames([S.ui])]]],
  ['פרטיות ותנאים',[['lock','מדיניות הפרטיות','legal:privacy'],['list','תנאי השותפים','legal:partner-terms']]],['עזרה',[['msg','יצירת קשר עם Fitdar','contact']]]].map(([t,rows])=>`<h3 class="st">${t}</h3><div class="card list" style="padding:4px 16px">${rows.map(setRow).join('')}</div>`).join('')}
  ${S.user?`<p class="note" style="margin:16px 0 8px;text-align:center"><span>מחוברים בתור</span> <bdi>${esc(S.user.email||S.user.phone)}</bdi></p>
  <button class="btn ghost" data-act="logout">${ic('out')}יציאה</button>
@@ -1474,8 +1474,8 @@ function render(){
  document.documentElement.lang=S.ui;document.documentElement.dir=rtl()?'rtl':'ltr';translate(phone);
  for(const e of phone.querySelectorAll(SCROLLS)){const i=spots.findIndex(s=>s[0]==e.className);if(i>=0){const[[,y,x]]=spots.splice(i,1);e.scrollTop=y;e.scrollLeft=x}}
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==S.scr));syncMap()}
-/* only the partners' pages exist on the website */
-const webPage=s=>!S.user||s=='welcome'?'p-auth':/^t-(?!details)/.test(s)||s=='join'?partnerStart():S.user.business||S.user.staff&&/^s-/.test(s)||['p-auth','p-profile','t-details'].includes(s)?s:partnerStart();
+/* only the partner's own pages exist on the website */
+const webPage=s=>!S.user||s=='welcome'?'p-auth':/^t-(?!details)/.test(s)||/^s-/.test(s)||s=='join'?partnerStart():S.user.business||['p-auth','p-profile','t-details'].includes(s)?s:partnerStart();
 /* back arrows return to the screen you came from; screens with a tab bar start a new trail */
 const ROOTS=['welcome','t-home','p-home'];
 function go(s,isBack){
@@ -1793,7 +1793,8 @@ function start(role){
  if(!S.user)return go(role+'-auth');
  go(role=='t'?traineeStart():partnerStart());
 }
-const partnerStart=()=>S.user.business?'p-home':S.user.staff?'s-list':WEB?'p-none':'join';
+/* also for our own staff: they manage all businesses in the founders' dashboard, not here */
+const partnerStart=()=>S.user.business?'p-home':WEB?'p-none':'join';
 function mailForm(){
  if(!check({email:badEmail(),pass:S.f.pass?'':'כתבו את הסיסמה',...mustAgree()})||!needsApp())return;
  S.busy='mail';render();native({type:'auth:password',email:val('email'),password:S.f.pass});
