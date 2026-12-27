@@ -215,7 +215,7 @@ begin
   insert into bookings (user_id, business_id, listing_id, service, kind, minutes, price_agorot, gift, starts_at, personal, note, expires_at)
   values (auth.uid(), l.business_id, l.id, l.name, case when v_intro is null then l.kind else 'intro' end,
     case when v_intro is null then l.minutes else 30 end, v_price, p_gift, p_starts_at, v_personal, case when v_personal then left(v_note, 300) end,
-    case when v_personal then now() + interval '24 hours' else least(now() + interval '30 minutes', p_starts_at) end)
+    case when v_personal or l.kind <> 'session' then now() + interval '24 hours' else least(now() + interval '30 minutes', p_starts_at) end)
   returning id into v_id;
   return v_id;
 end $$;
@@ -239,14 +239,14 @@ begin
   if not found then raise exception 'too_late'; end if;
 end $$;
 
--- As in 010. The reminder comes after 20 minutes, and for one-on-one after 20 hours.
+-- As in 010. The reminder comes after 20 minutes, and after 20 hours when there are 24 hours to answer.
 create or replace function public.tend_bookings() returns void
 language sql security definer set search_path = public as $$
   update bookings set status = 'expired', decided_at = now() where status = 'pending' and expires_at <= now();
   with late as (
     update bookings set reminded_at = now()
     where status = 'pending' and reminded_at is null
-      and created_at <= now() - case when personal then interval '20 hours' else interval '20 minutes' end returning id
+      and created_at <= now() - case when expires_at > created_at + interval '1 hour' then interval '20 hours' else interval '20 minutes' end returning id
   ) insert into booking_pushes (booking_id, event) select id, 'remind' from late;
 $$;
 
@@ -329,6 +329,89 @@ create function public.load_bookings(p_side text) returns table (
     when 's' then z.owner_id is null and my_role() is not null else false end
   order by b.created_at desc limit 200;
 $$;
+
+/* ---------- our own staff as partners ---------- */
+-- As in 013. The app manages only a person's own business (`own`), also when they work for Fitdar. Our dashboard adds and edits everyone's.
+create or replace function public.save_business(p_id uuid, p jsonb)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid := p_id;
+  v_staff boolean := my_role() is not null and not coalesce((p->>'own')::boolean, false);
+  v_langs text[] := array(select jsonb_array_elements_text(coalesce(p->'langs', '[]')));
+  v_cats text[] := array(select jsonb_array_elements_text(coalesce(p->'cats', '[]')));
+  v_before text[];
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if length(trim(coalesce(p->>'name', ''))) not between 1 and 120
+     or length(trim(coalesce(p->>'city', ''))) not between 1 and 80
+     or length(trim(coalesce(p->>'cat', ''))) not between 1 and 40
+     or length(p->>'address') > 160 or length(p->>'bio') > 1000 or length(p->>'phone') > 20 then
+    raise exception 'missing_details';
+  end if;
+  if not v_staff then
+    select id into v_id from businesses where owner_id = auth.uid() order by created_at limit 1;
+    if p_id is not null and v_id is distinct from p_id then raise exception 'not_allowed'; end if;
+  end if;
+  if v_id is null then
+    insert into businesses (name, cat, city, created_by, owner_id, published)
+    values (trim(p->>'name'), p->>'cat', trim(p->>'city'), auth.uid(), case when not v_staff then auth.uid() end, false)
+    returning id into v_id;
+  end if;
+  v_before := business_missing(v_id);
+  update businesses set name = trim(p->>'name'), kind = p->>'kind', cat = p->>'cat', city = trim(p->>'city'),
+    -- an app from before several sports sends only `cat`: the other sports stay
+    cats = case when p ? 'cats' then v_cats else cats end,
+    address = nullif(trim(p->>'address'), ''), bio = nullif(trim(p->>'bio'), ''), langs = v_langs,
+    lat = (p->>'lat')::double precision, lng = (p->>'lng')::double precision,
+    open_hours = nullif(p->'open_hours', 'null'), updated_by = auth.uid()
+  where id = v_id;
+  if not found then raise exception 'not_found'; end if;
+  if p ? 'phone' then
+    insert into business_contacts (business_id, phone) values (v_id, nullif(trim(p->>'phone'), ''))
+    on conflict (business_id) do update set phone = excluded.phone;
+  end if;
+  perform keep_complete(v_id, v_before);
+  return v_id;
+end $$;
+
+/* ---------- one email, two accounts ----------
+   The same email can be a trainee and a partner. They share only the way in: each has its own details, screens and
+   requests, and closing one leaves the other. Whoever has only one of them closes the whole account, as in 010. */
+create function public.close_account(p_side text) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_me uuid := auth.uid(); v_trainee boolean; v_partner boolean;
+begin
+  if v_me is null then raise exception 'not_signed_in'; end if;
+  if p_side is null or p_side not in ('t', 'p') then raise exception 'not_allowed'; end if;
+  select coalesce(raw_user_meta_data->>'onboarded', '') = 'true' into v_trainee from auth.users where id = v_me;
+  v_partner := exists (select 1 from businesses where owner_id = v_me);
+  if not (v_trainee and v_partner) then
+    perform request_account_deletion();
+    return 'all';
+  end if;
+  if p_side = 'p' then
+    update bookings set status = case status when 'pending' then 'declined' else 'withdrawn' end, decided_at = now()
+      where business_id in (select id from businesses where owner_id = v_me) and (status = 'pending' or status = 'approved' and (starts_at > now() or kind = 'online'));
+    update listings set photo = null where business_id in (select id from businesses where owner_id = v_me);
+    delete from certificates where business_id in (select id from businesses where owner_id = v_me);
+    delete from business_contacts where business_id in (select id from businesses where owner_id = v_me);
+    -- the row stays for the bookkeeping, without an owner
+    update businesses set published = false, submitted_at = null, photos = '{}', logo = null, team = '[]', owner_id = null where owner_id = v_me;
+  else
+    update bookings set status = 'cancelled', decided_at = now()
+      where user_id = v_me and (status = 'pending' or status = 'approved' and (starts_at > now() or kind = 'online'));
+    update reviews set user_id = null where user_id = v_me;
+    delete from credits where user_id = v_me;
+    delete from payment_methods where user_id = v_me;
+    delete from garmin_links where user_id = v_me;
+    update profiles set first_name = null, last_name = null, full_name = null, phone = null, avatar_url = null, city = null, address = null,
+      bio = null, share_location = false, sports = '{}', goals = '{}' where id = v_me;
+    update auth.users set raw_user_meta_data = raw_user_meta_data - 'onboarded' where id = v_me;
+  end if;
+  return p_side;
+end $$;
+revoke execute on function public.close_account from public, anon;
+grant execute on function public.close_account to authenticated;
 
 revoke execute on function public.fresh_code, public.prepare_booking, public.months_begun, public.check_in, public.confirm_month,
   public.refuse_after_arrival, public.is_personal, public.intro_price, public.business_missing, public.request_booking, public.answer_booking, public.tend_bookings, public.take_booking_push, public.remind_months, public.load_bookings from public, anon, authenticated;

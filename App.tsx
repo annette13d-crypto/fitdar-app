@@ -18,6 +18,7 @@ import {
   type Member,
   type Details,
   type Outcome,
+  type Side,
   type Training,
 } from './src/account';
 import {
@@ -42,7 +43,7 @@ import * as notifications from './src/notifications';
 import * as partner from './src/partner';
 import { loadCredits, loadPayments, removeCard, setDefaultCard, shareInvoice, type Credit, type Payments } from './src/payments';
 import * as bookings from './src/bookings';
-import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
+import { loadPlaces, saveBusiness, type Place } from './src/places';
 import { paperAddress } from './src/photos';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
 import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
@@ -68,7 +69,7 @@ type ScreenMessage =
   | { type: 'account:details'; details: Details }
   | { type: 'account:training'; training: Training }
   | { type: 'account:photo'; photo: string }
-  | { type: 'account:delete' }
+  | { type: 'account:delete'; side: Side }
   | { type: 'account:keep' }
   | { type: 'pay:load' }
   | { type: 'pay:default' | 'pay:remove'; id: string }
@@ -82,16 +83,13 @@ type ScreenMessage =
   | { type: 'business:facts'; id: string; facts: partner.Facts }
   | { type: 'business:sign'; id: string; version: string; items: string[]; name: string }
   | { type: 'business:submit' }
-  | { type: 'business:review'; id: string; ok: boolean; note: string }
   | { type: 'cert:add'; business: string; paper: partner.NewPaper }
   | { type: 'cert:remove'; id: string; path: string | null }
   | { type: 'cert:show'; id: string; shown: boolean }
   | { type: 'cert:open'; id: string; path: string }
-  | { type: 'cert:verify'; id: string }
   | { type: 'sales:load' }
   | { type: 'reviews:load' | 'reviews:remove'; business: string }
   | { type: 'reviews:save'; business: string; stars: number; body: string }
-  | { type: 'business:publish'; id: string; published: boolean }
   | { type: 'bookings:load'; side: bookings.Side }
   | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; note: string | null; intro: number | null; credits: boolean; lang: string }
   | { type: 'booking:answer'; id: string; ok: boolean; startsAt: string | null; side: bookings.Side }
@@ -118,8 +116,7 @@ type ScreenMessage =
   | { type: 'wearables:refresh' }
   | { type: 'news:load' | 'news:on' | 'news:off'; lang: string }
   | { type: 'news:later' }
-  | { type: 'news:seen'; at: string }
-  | { type: 'news:send'; title: notifications.Texts; body: notifications.Texts };
+  | { type: 'news:seen'; at: string };
 
 /** Messages the screens receive in `window.fitdarNative`. */
 type NativeMessage =
@@ -127,7 +124,7 @@ type NativeMessage =
   | { type: 'auth:session'; user: AppUser | null }
   | { type: 'account:fresh'; user: AppUser | null }
   | { type: 'auth:result'; provider?: Provider; result: SignInResult }
-  | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
+  | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null; closed?: Side | 'all' }
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
   | { type: 'business:saved'; result: Outcome; id: string | null; user: AppUser | null }
@@ -152,7 +149,6 @@ type NativeMessage =
   | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult | 'still_on' }
   | { type: 'news:state'; state: notifications.NotificationsState }
   | { type: 'news:result'; result: 'on' | 'off' | 'denied' | 'error' }
-  | { type: 'news:sent'; result: notifications.SendResult }
   | { type: 'news:open' }
   | { type: 'bookings:state'; side: bookings.Side; bookings: bookings.Booking[] | null }
   | { type: 'booking:result'; action: string; result: Outcome; id: string | null }
@@ -338,14 +334,14 @@ export default function App() {
           await finishAccount(message.type, await cancelDeletion());
           break;
         case 'account:delete': {
-          const result = await requestDeletion();
+          const { outcome: result, closed } = await requestDeletion(message.side);
           if (result.status === 'ok') {
             // These two need the account, so before signing out.
-            await Promise.all([notifications.forgetPhone(), wearables.disconnect('garmin')]);
-            await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
+            await Promise.all([notifications.forgetPhone(), closed !== 'p' && wearables.disconnect('garmin')]);
+            await Promise.all([signOut(), closed !== 'p' && wearables.forgetPhoneLinks()]);
             await sendWearables();
           }
-          send({ type: 'account:result', action: message.type, result, user: null });
+          send({ type: 'account:result', action: message.type, result, user: null, closed });
           break;
         }
         case 'pay:load':
@@ -365,7 +361,7 @@ export default function App() {
           if (!message.business.id) {
             // Our staff may have connected a business we prepared while they were signing up: it is not written over.
             const user = await currentUser();
-            if (user?.business && !user.staff) {
+            if (user?.business) {
               send({ type: 'account:fresh', user });
               break;
             }
@@ -402,9 +398,6 @@ export default function App() {
         case 'business:submit':
           await finishPartner(message.type, await partner.submitBusiness());
           break;
-        case 'business:review':
-          await finishPartner(message.type, await partner.reviewBusiness(message.id, message.ok, message.note));
-          break;
         case 'cert:add':
           await finishPartner(message.type, await partner.addCertificate(message.business, message.paper));
           break;
@@ -422,9 +415,6 @@ export default function App() {
           if (url && pdf) await WebBrowser.openBrowserAsync(url);
           break;
         }
-        case 'cert:verify':
-          await finishPartner(message.type, await partner.verifyCertificate(message.id));
-          break;
         case 'sales:load':
           send({ type: 'sales:state', sales: await partner.loadSales() });
           break;
@@ -440,12 +430,6 @@ export default function App() {
         case 'reviews:remove':
           await sendReviews(message.business, await removeReview(message.business), 'removed');
           break;
-        case 'business:publish': {
-          const result = await publishBusiness(message.id, message.published);
-          await sendPlaces();
-          send({ type: 'business:saved', result, id: message.id, user: null });
-          break;
-        }
         case 'bookings:load':
           await sendBookings(message.side);
           break;
@@ -587,10 +571,6 @@ export default function App() {
           break;
         case 'news:seen':
           await notifications.markSeen(message.at);
-          break;
-        case 'news:send':
-          send({ type: 'news:sent', result: await notifications.sendNews(message.title, message.body) });
-          await sendNews();
           break;
       }
     },

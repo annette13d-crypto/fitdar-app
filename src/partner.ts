@@ -97,13 +97,6 @@ export function showCertificate(id: string, shown: boolean): Promise<Outcome> {
   return run(async () => supabase.rpc('show_certificate', { p_id: id, p_shown: shown }));
 }
 
-/** Staff only; the database refuses anyone else. */
-export function verifyCertificate(id: string): Promise<Outcome> {
-  return run(async () =>
-    supabase.from('certificates').update({ verified_at: new Date().toISOString() }).eq('id', id).select('id').single(),
-  );
-}
-
 /** What makes a business special, its rules, and what only we know about it. Only the parts that are sent are saved. */
 export type Facts = {
   niches?: string[];
@@ -138,11 +131,6 @@ export function submitBusiness(): Promise<Outcome> {
     }
     return result;
   });
-}
-
-/** Staff only: publish it, or send it back with what to fix. */
-export function reviewBusiness(id: string, ok: boolean, note: string): Promise<Outcome> {
-  return run(async () => supabase.rpc('review_business', { p_id: id, p_ok: ok, p_note: note || null }));
 }
 
 export type Sale = {

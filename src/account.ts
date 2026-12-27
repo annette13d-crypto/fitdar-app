@@ -271,16 +271,25 @@ export function saveTraining({ city, sports, goals, km }: Training): Promise<Out
   });
 }
 
-/** Starts the 30 days. The photo and saved cards go at once, the rest when they are over. */
-export function requestDeletion(): Promise<Outcome> {
-  return run(async () => {
-    const requested = await supabase.rpc('request_account_deletion');
+/** One email can be a trainee ('t') and a partner ('p'), each an account of its own. */
+export type Side = 't' | 'p';
+
+/**
+ * Closes one side at once when the same email has the other one too ('t' or 'p').
+ * Otherwise the whole account starts its 30 days ('all'): the photo and saved cards go now, the rest when they are over.
+ */
+export async function requestDeletion(side: Side): Promise<{ outcome: Outcome; closed: Side | 'all' }> {
+  let closed: Side | 'all' = 'all';
+  const outcome = await run(async () => {
+    const requested = await supabase.rpc('close_account', { p_side: side });
     if (!requested.error) {
+      closed = requested.data as Side | 'all';
       const id = await myId();
-      await Promise.all([removePhotos(id), removePartnerFiles(id)]);
+      await Promise.all([closed !== 'p' && removePhotos(id), closed !== 't' && removePartnerFiles(id)]);
     }
     return requested;
   });
+  return { outcome, closed };
 }
 
 export function cancelDeletion(): Promise<Outcome> {

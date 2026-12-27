@@ -6,7 +6,7 @@ import { supabase } from './supabase';
 /** A business as the search and the map show it. */
 export type Place = SavedBusiness & { listings: Listing[] };
 
-/** Published businesses, and for our own staff also those waiting for approval. null when they could not be loaded. */
+/** The businesses this person may see. The screens show only published ones. null when they could not be loaded. */
 export async function loadPlaces(): Promise<Place[] | null> {
   const { data, error } = await supabase
     .from('businesses')
@@ -31,16 +31,11 @@ export async function saveBusiness({ id, ...values }: Business, point: Point | n
   try {
     const at = point ?? (await findAddress(values.address, values.city));
     if (!at) return { outcome: { status: 'error', reason: 'address_not_found' }, id };
-    const { data, error } = await supabase.rpc('save_business', { p_id: id, p: { ...values, ...at } });
+    const { data, error } = await supabase.rpc('save_business', { p_id: id, p: { ...values, ...at, own: true } });
     if (error) throw error;
     return { outcome: { status: 'ok' }, id: data as string };
   } catch (error) {
     console.warn('Could not save the business', error);
     return { outcome: { status: 'error', reason: reasonOf(error) }, id };
   }
-}
-
-/** Staff only; the database refuses anyone else, and a business whose certificates or papers are missing. */
-export function publishBusiness(id: string, published: boolean): Promise<Outcome> {
-  return run(async () => supabase.from('businesses').update({ published }).eq('id', id).select('id').single());
 }

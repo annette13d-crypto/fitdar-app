@@ -25,7 +25,7 @@ The screens talk to these files through messages handled in `App.tsx`:
 - `src/account.ts`: profile (photo, name, phone, email and city are required for trainees), partner business, deletion.
   Deletion takes effect after 30 days unless the person signs in and keeps the account. A nightly job erases what is due.
 - `src/payments.ts`: saved cards (type, last 4 digits and expiry only) and invoices. Grow takes the charge, stores the card and issues the invoice; the server that writes these rows is not built yet, so real accounts see empty lists.
-- `src/places.ts`: businesses for the lists and the map, read again on every visit to those screens. Our staff (a `staff_role` in `profiles`) add and approve businesses in the app: sign in as a partner, or the gear on the partner dashboard > ניהול עסקים. It is not shown in the trainee profile. What staff add is public at once, what partners register waits for approval.
+- `src/places.ts`: businesses for the lists and the map, read again on every visit to those screens. Nothing in the app is for our staff: adding and approving businesses, answering requests for businesses without an owner and sending news happen in the founders' dashboard (branch `founders-dashboard`).
 - `src/location.ts`: where the person is, only while the app is open. It never leaves the phone. It also turns an address into a point on the map.
 - `src/PlacesMap.tsx`: Apple's map, laid over the `#map` box of the screens. `syncMap()` in `prototype/app.js` sends the pins; sports, icons and colours are in `SPORTS` there.
 - `src/listings.ts`: what a business sells, with weekly class times. Commission by type is in the `commission_rates` table and worked out by `commission_for`.
@@ -62,14 +62,18 @@ How both sides agree that a workout took place (`supabase/migrations/016_check_i
 - Online: the digits only. The customer says or sends them to the coach after each session. Online coaching is also confirmed by the coach every month with a button, and has a QR code only for a session in person.
 - A session's code works from 2 hours before it starts until 48 hours after it ends. 10 wrong codes in 10 minutes, or 60 in a day, and the business has to wait.
 
-One-on-one services are asked for, not booked at an hour (`is_personal` in the migration, `oneOnOne` in `prototype/app.js`): online coaching, a group size of 1, and what a personal trainer or an online service offers without a group size. The customer writes when suits them, the coach has 24 hours to answer, and for a single session the coach sets the time. Classes keep their fixed hours and 30 minutes.
+One-on-one services are asked for, not booked at an hour (`is_personal` in the migration, `oneOnOne` in `prototype/app.js`): online coaching, a group size of 1, and what a personal trainer or an online service offers without a group size. The customer writes when suits them, the coach has 24 hours to answer, and for a single session the coach sets the time. Classes keep their fixed hours and 30 minutes. Everything longer than one class (course, pass, membership) also has 24 hours.
 
 Before the first one-on-one training with a coach there is always an intro call (a booking of kind `intro`). The coach sets one price for it (`facts['intro.price']`, 0 is free), the customer agrees to it before the request is sent, and the training can be requested once the call took place. Without a price the coach cannot be sent for approval or receive requests.
+
+## One email, two accounts
+
+The same email can be a trainee and a partner, and they are separate: the side is picked when signing in, each side shows only its own screens, details and requests, and the other one is reached by signing out (or by tapping one of its notifications, which asks first). A trainee's details are in `profiles`; a partner's name, email and phone are in `business_contacts`. `close_account` deletes one and leaves the other.
 
 ## Notifications
 
 - `src/notifications.ts`: news and deals from Fitdar. Everyone signed in reads them under the bell; a phone is notified only after its owner said yes. No purchase needed.
-- `supabase/functions/notify` sends them: Partner side > ניהול עסקים > שליחת חדשות או מבצע, owner and admins only. It goes straight to Apple, free of charge, and needs the secrets `APNS_KEY` (text of the .p8 key) and `APNS_KEY_ID`. Without them the message still shows in the app.
+- `supabase/functions/notify` sends them, from the founders' dashboard > חדשות, owner and admins only. It goes straight to Apple, free of charge, and needs the secrets `APNS_KEY` (text of the .p8 key) and `APNS_KEY_ID`. Without them the message still shows in the app.
 - Android phones need a Firebase project and sending through it: not built.
 
 ## Fonts

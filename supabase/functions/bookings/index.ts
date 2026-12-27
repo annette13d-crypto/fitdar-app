@@ -17,8 +17,6 @@ type Push = {
   /** Which month of online coaching. */
   month: number | null;
   offer: 'free' | 'half' | null;
-  /** One-on-one: 24 hours to answer instead of 30 minutes. */
-  personal: boolean;
   /** The call before the first training with a coach. */
   intro: boolean;
   booking: string;
@@ -44,11 +42,12 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
     : '';
   const what = [p.intro && INTRO[lang], p.service, when].filter(Boolean).join(' · ');
   const h = Math.max(1, Math.round(n / 60));
+  const long = n > 60; // 24 hours to answer: one-on-one, courses, passes and memberships. A single class has 30 minutes.
   const gift = (free: string, half: string) => (p.offer ? ` ${p.offer === 'free' ? free : half}.` : '');
   const texts: Record<Lang, Record<Push['event'], [string, string]>> = {
     he: {
-      request: [`בקשת הזמנה: ${p.customer}`, p.personal ? `${what}. יש ${h} שעות לענות.` : `${what}. צריך לאשר תוך ${Math.min(n, 20)} דקות.`],
-      remind: [`הבקשה עוד מחכה: ${p.customer}`, p.personal ? `${what}. שעות שנשארו לענות: ${h}. אחר כך היא מתבטלת.` : `${what}. נשארו ${n} דקות לאשר, ואז היא מתבטלת.`],
+      request: [`בקשת הזמנה: ${p.customer}`, long ? `${what}. יש ${h} שעות לענות.` : `${what}. צריך לאשר תוך ${Math.min(n, 20)} דקות.`],
+      remind: [`הבקשה עוד מחכה: ${p.customer}`, long ? `${what}. שעות שנשארו לענות: ${h}. אחר כך היא מתבטלת.` : `${what}. נשארו ${n} דקות לאשר, ואז היא מתבטלת.`],
       approved: [`ההזמנה אושרה: ${p.business}`, what],
       declined: [`ההזמנה לא אושרה: ${p.business}`, `${what}. לא חויבתם.`],
       expired: [`לא התקבלה תשובה: ${p.business}`, `${what}. ההזמנה בוטלה ולא חויבתם.`],
@@ -59,8 +58,8 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       month_due: [`לאשר את חודש ${p.month}: ${p.customer}`, `${p.service}. התחיל חודש חדש. מאשרים בלחיצה בלוח הבקרה.`],
     },
     ar: {
-      request: [`طلب حجز: ${p.customer}`, p.personal ? `${what}. الساعات المتاحة للرد: ${h}.` : `${what}. يجب الرد خلال ${Math.min(n, 20)} دقيقة.`],
-      remind: [`الطلب ما زال ينتظر: ${p.customer}`, p.personal ? `${what}. الساعات المتبقية للرد: ${h}، وبعدها يُلغى الطلب.` : `${what}. الدقائق المتبقية للرد: ${n}، وبعدها يُلغى الطلب.`],
+      request: [`طلب حجز: ${p.customer}`, long ? `${what}. الساعات المتاحة للرد: ${h}.` : `${what}. يجب الرد خلال ${Math.min(n, 20)} دقيقة.`],
+      remind: [`الطلب ما زال ينتظر: ${p.customer}`, long ? `${what}. الساعات المتبقية للرد: ${h}، وبعدها يُلغى الطلب.` : `${what}. الدقائق المتبقية للرد: ${n}، وبعدها يُلغى الطلب.`],
       approved: [`تم تأكيد الحجز: ${p.business}`, what],
       declined: [`لم يتم تأكيد الحجز: ${p.business}`, `${what}. لم يتم خصم أي مبلغ.`],
       expired: [`لم يصل رد: ${p.business}`, `${what}. أُلغي الحجز ولم يتم خصم أي مبلغ.`],
@@ -71,8 +70,8 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       month_due: [`تأكيد الشهر ${p.month}: ${p.customer}`, `${p.service}. بدأ شهر جديد. أكّدوه بضغطة من لوحة التحكم.`],
     },
     ru: {
-      request: [`Запрос на запись: ${p.customer}`, p.personal ? `${what}. Ответьте в течение ${h} ч.` : `${what}. Ответьте в течение ${Math.min(n, 20)} мин.`],
-      remind: [`Запрос ещё ждёт: ${p.customer}`, `${what}. Осталось ${p.personal ? `${h} ч` : `${n} мин`}, затем он отменится.`],
+      request: [`Запрос на запись: ${p.customer}`, long ? `${what}. Ответьте в течение ${h} ч.` : `${what}. Ответьте в течение ${Math.min(n, 20)} мин.`],
+      remind: [`Запрос ещё ждёт: ${p.customer}`, `${what}. Осталось ${long ? `${h} ч` : `${n} мин`}, затем он отменится.`],
       approved: [`Запись подтверждена: ${p.business}`, what],
       declined: [`Запись не подтверждена: ${p.business}`, `${what}. Деньги не списаны.`],
       expired: [`Ответа не было: ${p.business}`, `${what}. Запись отменена, деньги не списаны.`],
@@ -83,8 +82,8 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       month_due: [`Подтвердите месяц ${p.month}: ${p.customer}`, `${p.service}. Начался новый месяц. Подтвердите его в панели управления.`],
     },
     en: {
-      request: [`Booking request: ${p.customer}`, `${what}. Please answer within ${p.personal ? `${h} hours` : `${Math.min(n, 20)} minutes`}.`],
-      remind: [`Still waiting: ${p.customer}`, `${what}. ${p.personal ? `${h} hours` : `${n} minutes`} left to answer before it is cancelled.`],
+      request: [`Booking request: ${p.customer}`, `${what}. Please answer within ${long ? `${h} hours` : `${Math.min(n, 20)} minutes`}.`],
+      remind: [`Still waiting: ${p.customer}`, `${what}. ${long ? `${h} hours` : `${n} minutes`} left to answer before it is cancelled.`],
       approved: [`Booking approved: ${p.business}`, what],
       declined: [`Booking not approved: ${p.business}`, `${what}. You weren't charged.`],
       expired: [`No answer: ${p.business}`, `${what}. The booking was cancelled and you weren't charged.`],

@@ -19,10 +19,16 @@ const AT_ONCE = 50;
 type Texts = Record<string, string>;
 type Device = { token: string; lang: string };
 
+/** Sent from the founders' dashboard. */
+const cors = {
+  'Access-Control-Allow-Origin': 'https://fitdar-admin.vercel.app',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST',
+};
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
   });
 
 const base64url = (bytes: Uint8Array) =>
@@ -77,6 +83,7 @@ Deno.serve(async (req: Request) => {
     });
     return json({ apple: await ready });
   }
+  if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return json({ error: 'not_found' }, 404);
   const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}') as Record<string, string>;
   const secret = keys.default ?? Object.values(keys)[0] ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;

@@ -154,23 +154,6 @@ export async function markAsked(): Promise<void> {
 }
 export const markSeen = (at: string) => AsyncStorage.setItem(SEEN_KEY, at);
 
-/** Our owner and admins only; the server checks. */
-export async function sendNews(title: Texts, body: Texts): Promise<SendResult> {
-  try {
-    const { data } = await supabase.auth.getSession();
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/notify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-      body: JSON.stringify({ title, body }),
-    });
-    if (!res.ok) throw new Error(`Sending returned ${res.status}`);
-    return (await res.json()) as SendResult;
-  } catch (error) {
-    console.warn('The message was not sent', error);
-    return { ok: false };
-  }
-}
-
 /** The booking a notification is about, or null for news. */
 export type Tapped = { booking: string; side: string } | null;
 
