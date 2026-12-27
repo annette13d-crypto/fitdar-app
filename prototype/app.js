@@ -561,6 +561,9 @@ const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','�
 const dayTag=i=>rtl()?DAY_NAMES[i]:new Date(2026,1,1+i).toLocaleDateString(LOCALE[S.ui],{weekday:'short'});
 /* One-on-one: nobody picks an hour. The customer sends a request, and the coach has 24 hours to answer. Our server has the same rule: is_personal in migration 016. */
 const oneOnOne=(p,l)=>l.kind=='online'||(l.group_size||((p.live?p.biz.kind:p.type)=='pt'||l.mode=='online'?1:2))==1;
+/* Before the first training with a coach there is always an intro call, at the price the coach set (0 is free). null: not set yet. */
+const introOf=b=>{const n=(b.facts||{})['intro.price'];return typeof n=='number'?Math.round(n*100):null};
+const introPaid=n=>n?paid(n):'חינם';
 const timesText=l=>(l.times||[]).map(t=>`${DAY_NAMES[t.day]} ${esc(t.at)}`);
 const gallery=p=>p.live?[...new Set([p.item&&p.item.photo,...(p.biz.photos||[])].filter(Boolean))]:[];
 const placeTop=p=>`<div class="cover hero ${p.cls}" style="height:230px">${gallery(p).length?`<div class="gal">${gallery(p).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>${gallery(p).length>1?`<span class="pill w">${ic('cam')}${gallery(p).length}</span>`:''}`:p.ini?`<b style="font-size:64px">${p.ini}</b>`:sportIc(p.sport)}
@@ -651,6 +654,7 @@ const svcFacts=(l,p)=>[
  l.months&&['cal',l.kind=='pass'?'תוקף':'משך הקורס',monthsText(l.months)],
  l.group_size&&['users','כמה אנשים',l.group_size==1?'אחד על אחד':`עד ${l.group_size} משתתפים`],
  ['pin','איך זה קורה',l.kind=='online'?'אונליין':MODES[l.mode||'place']],
+ p.live&&oneOnOne(p,l)&&introOf(p.biz)!=null&&['call','שיחת היכרות לפני האימון הראשון',introPaid(introOf(p.biz))],
  oneOnOne(p,l)?l.kind=='session'&&['cal','מתי','קובעים יחד עם המאמן']:(l.times||[]).length&&['cal','מתי, כל שבוע',timesText(l).map(t=>`<span>${t}</span>`).join(' · ')],
  l.platform&&['phone','דרך אפליקציה',`<bdi>${esc(l.platform)}</bdi>`],
  l.kind!='online'&&l.mode!='online'&&p.area&&['map','איפה',`<bdi>${p.area}</bdi>`]].filter(Boolean);
@@ -836,7 +840,9 @@ const timeOf=wall=>{const t=wall-(wallOf(wall)-wall);return t-(wallOf(t)-wall)};
 const today=()=>Math.floor(wallOf(Date.now())/DAY_MS)*DAY_MS;
 const wallDay=(wall,o={weekday:'long',day:'numeric',month:'long'})=>new Date(wall).toLocaleDateString(LOCALE[S.ui],{timeZone:'UTC',...o});
 const wallClock=wall=>new Date(wall).toISOString().slice(11,16);
-const whenText=b=>{if(!b.starts_at)return `<span>${b.personal&&b.kind=='session'?'המועד עוד לא נקבע':KINDS[b.kind]}</span>`;const w=wallOf(Date.parse(b.starts_at));return `<span>${wallDay(w)}</span> · <span>${wallClock(w)}</span>`};
+/* a booking with one time of its own: a session, or an intro call */
+const once=b=>b.kind=='session'||b.kind=='intro';
+const whenText=b=>{if(!b.starts_at)return `<span>${b.personal&&once(b)?'המועד עוד לא נקבע':KINDS[b.kind]}</span>`;const w=wallOf(Date.parse(b.starts_at));return `<span>${wallDay(w)}</span> · <span>${wallClock(w)}</span>`};
 /* our server closes late requests once a minute; here they close on time */
 const stateOf=b=>b.status=='pending'&&Date.parse(b.expires_at)<=Date.now()?'expired':b.status;
 const minsLeft=b=>Math.max(1,Math.ceil((Date.parse(b.expires_at)-Date.now())/MIN));
@@ -848,7 +854,8 @@ const nextOf=L=>(L||[]).filter(isNext).sort(byStart);
 const BSTATE={pending:['ממתינה לאישור','bl'],approved:['אושרה',''],declined:['לא אושרה','g'],expired:['לא נענתה בזמן','g'],cancelled:['בוטלה','g'],withdrawn:['העסק ביטל','g']};
 const bookPill=b=>{const [t,c]=BSTATE[stateOf(b)];return `<span class="pill ${c}">${t}</span>${b.offer_open?` <span class="pill">${b.offer=='free'?'אימון חינם':'50% הנחה'}</span>`:''}`};
 const bookPic=(b,px)=>b.photo?`<img class="tile" src="${esc(b.photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="tile t-p" style="width:${px}px;height:${px}px">${ic('cal')}</span>`;
-const bookRow=b=>`<button class="card row" data-act="booking:${b.id}" style="width:100%;text-align:start">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi><span class="small">${whenText(b)}</span><span style="margin-top:4px">${bookPill(b)}</span></span>${ic('chev')}</button>`;
+const introTag=b=>b.kind=='intro'?'<span class="small b" style="color:var(--blue)">שיחת היכרות</span>':'';
+const bookRow=b=>`<button class="card row" data-act="booking:${b.id}" style="width:100%;text-align:start">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi>${introTag(b)}<span class="small">${whenText(b)}</span><span style="margin-top:4px">${bookPill(b)}</span></span>${ic('chev')}</button>`;
 const callBtn=b=>b.phone?`<button class="btn ghost" data-act="call:${esc(b.phone)}">${ic('call')}להתקשר</button>`:'';
 
 /* asking for one service: a class at one of its times, a session at a time of one's choice, or a pass, course or membership without a time */
@@ -865,42 +872,58 @@ const askTime=(b,l)=>(l.times||[]).length?`<h3 class="st">באיזה מועד?</
  :`<h3 class="st">באיזה יום?</h3><div class="days">${Array.from({length:7},(_,i)=>today()+i*DAY_MS).map((d,i)=>`<button class="day ${S.ask.day==i?'on':''}" data-act="askday:${i}" aria-pressed="${S.ask.day==i}"><small>${dayTag(new Date(d).getUTCDay())}</small>${new Date(d).getUTCDate()}</button>`).join('')}</div>
  <h3 class="st">באיזו שעה?</h3><div class="field" style="margin:0"><input id="askat" type="time" step="300" value="${S.ask.at}" aria-label="שעה" style="border:0"></div>${hoursThatDay(b)?`<p class="note" style="margin:8px 0 0">${hoursThatDay(b)}</p>`:''}`;
 const HOW_BOOKING=[['msg','הבקשה נשלחת לעסק','הוא צריך לענות תוך 20 דקות, ולכל היותר 30.'],['check','העסק מאשר','מקבלים התראה וקוד להזמנה.'],['clock','לא ענו בזמן?','הבקשה מתבטלת לבד, ואפשר לבחור מועד או מקום אחר.'],['wallet','עכשיו לא מחייבים אתכם','אחרי האישור משלמים ישירות לעסק.']];
-const HOW_PERSONAL=l=>[['msg','הבקשה נשלחת למאמן','יש לו עד 24 שעות לענות.'],l.kind=='session'?['cal','המאמן קובע את המועד','מקבלים התראה עם היום והשעה.']:['check','המאמן מאשר','מקבלים התראה, והליווי מתחיל.'],['clock','לא ענה בזמן?','הבקשה מתבטלת לבד, ואפשר לפנות למאמן אחר.'],HOW_BOOKING[3]];
-const askNote=l=>`<div class="field" style="margin-top:14px"><label for="f-anote">${l.kind=='session'?'מתי נוח לכם, ומה כדאי שהמאמן ידע?':'מה כדאי שהמאמן ידע? (לא חובה)'}</label><textarea id="f-anote" data-f="anote" maxlength="300" dir="auto" style="min-height:120px" placeholder="${l.kind=='session'?'למשל: ימי שני ורביעי אחרי 17:00. מתאמן לטריאתלון הראשון שלי.':'למשל: המטרה שלכם, ניסיון קודם ופציעות'}"></textarea></div>${ferr('anote')}`;
+/* the call they had with this business, or the one on its way */
+const introWith=biz=>{const L=(S.book.t||[]).filter(b=>b.kind=='intro'&&b.business_id==biz.id);
+ return {done:L.find(b=>b.status=='approved'&&b.starts_at&&Date.parse(b.starts_at)<=Date.now()),open:L.find(b=>stateOf(b)=='pending'||b.status=='approved'&&Date.parse(b.starts_at)>Date.now())}};
+const needsIntro=(p,l)=>oneOnOne(p,l)&&!introWith(p.biz).done;
+const HOW_PERSONAL=(p,l)=>[['msg','הבקשה נשלחת למאמן','יש לו עד 24 שעות לענות.'],
+ ...needsIntro(p,l)?[['call','קודם שיחת היכרות','המאמן קובע מתי, ואתם מכירים ומתאימים ציפיות.'],['cal','אחרי השיחה מתכננים את האימונים','שולחים בקשה לאימון, והמאמן קובע אותו לפי מה שסיכמתם.']]
+ :[l.kind=='session'?['cal','המאמן קובע את המועד','מקבלים התראה עם היום והשעה.']:['check','המאמן מאשר','מקבלים התראה, והליווי מתחיל.']],
+ ['clock','לא ענה בזמן?','הבקשה מתבטלת לבד, ואפשר לפנות למאמן אחר.'],HOW_BOOKING[3]];
+const noteMust=(p,l)=>l.kind=='session'||needsIntro(p,l);
+const askNote=(p,l)=>`<div class="field" style="margin-top:14px"><label for="f-anote">${noteMust(p,l)?'מתי נוח לכם, ומה כדאי שהמאמן ידע?':'מה כדאי שהמאמן ידע? (לא חובה)'}</label><textarea id="f-anote" data-f="anote" maxlength="300" dir="auto" style="min-height:120px" placeholder="${noteMust(p,l)?'למשל: ימי שני ורביעי אחרי 17:00. מתאמן לטריאתלון הראשון שלי.':'למשל: המטרה שלכם, ניסיון קודם ופציעות'}"></textarea></div>${ferr('anote')}`;
+const introSheet=(p,l)=>sheet('קודם שיחת היכרות',`<p style="margin:0 0 12px">לפני שמתחילים להתאמן, חובה לדבר פעם אחת עם המאמן, כדי להכיר ולהבין מה מתאים לכם.</p>
+ <div class="card row" style="background:var(--lime)">${ic('call')}<span class="b grow">מחיר השיחה</span><span class="b" style="font-size:28px">${introPaid(introOf(p.biz))}</span></div>
+ <p class="small" style="margin:12px 0 16px">${introOf(p.biz)?'<span>עכשיו לא מחייבים אתכם. אחרי שהמאמן מאשר, משלמים לו על השיחה.</span> ':''}<span>המחיר של האימון עצמו משולם בנפרד, אחרי שמחליטים להמשיך.</span></p>
+ <button class="btn lime" data-act="introok" ${S.busy?'disabled':''}>אישור ושליחת הבקשה</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">חזרה</button>`);
 V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><div class="body">${back('t-search','')}${S.user&&S.places===undefined?placesState():emptyCard('השירות הזה כבר לא מוצע','')}</div></div>`;
  if(isPaused(p))return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}${pausedNote()}</div></div>`;
+ if(needsIntro(p,l)){const o=introWith(p.biz).open,page=x=>`<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}${x}</div></div>${S.sheet}`;
+  if(o)return page(`<div class="card"><div class="b">קודם שיחת היכרות</div><p class="small" style="margin:4px 0 12px">כבר ביקשתם שיחה עם המאמן הזה. אחריה אפשר לשלוח בקשה לאימון.</p></div>${bookRow(o)}`);
+  if(introOf(p.biz)==null)return page(emptyCard('עוד אי אפשר לשלוח בקשה','המאמן עוד לא קבע מחיר לשיחת ההיכרות. נסו שוב מאוחר יותר.'))}
  const g=askGift(p,l);return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}
  <div class="card row">${bookPic({photo:l.photo||p.img},52)}<span class="col grow" style="min-width:0"><bdi class="b">${esc(l.name)}</bdi><bdi class="small">${p.name}</bdi></span><span class="b">${g&&S.ask.gift?giftPrice(g,l)?paid(giftPrice(g,l)):'חינם':paid(l.price_agorot)}<span class="small" style="display:block">${priceFor(l)}</span></span></div>
  ${g?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">להשתמש במתנה מהעסק</span><span style="font-size:14px">${g.offer=='free'?'אימון חינם':'50% הנחה'}</span></span>${sw(S.ask.gift,'askgift')}</div>`:''}
- ${oneOnOne(p,l)?askNote(l):l.kind=='session'?askTime(p.biz,l):''}
- <h3 class="st">מה קורה עכשיו?</h3>${infoList(oneOnOne(p,l)?HOW_PERSONAL(l):HOW_BOOKING)}
+ ${oneOnOne(p,l)?askNote(p,l):l.kind=='session'?askTime(p.biz,l):''}
+ <h3 class="st">מה קורה עכשיו?</h3>${infoList(oneOnOne(p,l)?HOW_PERSONAL(p,l):HOW_BOOKING)}
 </div><div class="foot"><button class="btn lime" data-act="asksend" ${S.busy?'disabled':''}>${S.busy=='ask'?'שולחים…':'שליחת בקשה'}</button></div></div>${S.sheet}`};
-function sendAsk(){
+function sendAsk(introAgreed){
  const {p,l}=askedService();if(S.busy||!l)return;
  const mine=oneOnOne(p,l),note=mine?val('anote'):'',timed=l.kind=='session'&&!mine,at=timed?askedAt(l):null;
- S.err=mine&&l.kind=='session'&&!note?{anote:ERRORS.missing_note}:{};if(S.err.anote){render();return phone.querySelector('#f-anote').focus()}
+ S.err=mine&&noteMust(p,l)&&!note?{anote:ERRORS.missing_note}:{};if(S.err.anote){S.sheet='';render();return phone.querySelector('#f-anote').focus()}
  if(timed){if(!at)return toast('בחרו מועד',true);if(at<Date.now()+SOON)return toast(ERRORS.too_soon,true)}
  if(S.user.business&&S.user.business.id==p.biz.id)return toast('זה העסק שלכם',true);
- S.busy='ask';render();native({type:'booking:new',listing:l.id,startsAt:at&&new Date(at).toISOString(),gift:S.ask.gift&&(askGift(p,l)||{}).id||null,note:note||null,lang:S.ui});
+ const intro=mine&&needsIntro(p,l);if(intro&&!introAgreed){S.sheet=introSheet(p,l);return render()}
+ S.busy='ask';S.sheet='';render();native({type:'booking:new',listing:l.id,startsAt:at&&new Date(at).toISOString(),gift:S.ask.gift&&(askGift(p,l)||{}).id||null,note:note||null,intro:intro?introOf(p.biz):null,lang:S.ui});
 }
 
 /* one booking, from the customer's side */
-const HEAD={pending:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של העסק'],approved:['check','t-l','ההזמנה אושרה','מחכים לכם שם'],online:['check','t-l','הליווי פעיל','המאמן מאשר כל חודש.'],remote:['check','t-l','ההזמנה אושרה','נפגשים אונליין'],asked:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של המאמן'],refused:['alert','t-k','הבקשה לא אושרה','המאמן לא יכול לקבל אתכם כרגע. לא חויבתם.'],arrived:['check','t-l','ההגעה אושרה','הקוד התקבל. אימון נעים!'],declined:['alert','t-k','ההזמנה לא אושרה','העסק לא יכול לקבל אתכם במועד הזה. לא חויבתם.'],expired:['clock','t-k','העסק לא ענה בזמן','הבקשה בוטלה ולא חויבתם. אפשר לבחור מועד אחר או להתקשר.'],cancelled:['alert','t-k','ההזמנה בוטלה','לא חויבתם.'],withdrawn:['alert','t-k','העסק ביטל את ההזמנה','מגיע לכם החזר מלא. אם כבר שילמתם, העסק מחזיר לכם הכול.']};
+const HEAD={pending:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של העסק'],approved:['check','t-l','ההזמנה אושרה','מחכים לכם שם'],online:['check','t-l','הליווי פעיל','המאמן מאשר כל חודש.'],remote:['check','t-l','ההזמנה אושרה','נפגשים אונליין'],call:['check','t-l','שיחת ההיכרות נקבעה','המאמן מדבר אתכם במועד הזה'],called:['check','t-l','שיחת ההיכרות התקיימה','עכשיו מתכננים את האימונים'],asked:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של המאמן'],refused:['alert','t-k','הבקשה לא אושרה','המאמן לא יכול לקבל אתכם כרגע. לא חויבתם.'],arrived:['check','t-l','ההגעה אושרה','הקוד התקבל. אימון נעים!'],declined:['alert','t-k','ההזמנה לא אושרה','העסק לא יכול לקבל אתכם במועד הזה. לא חויבתם.'],expired:['clock','t-k','העסק לא ענה בזמן','הבקשה בוטלה ולא חויבתם. אפשר לבחור מועד אחר או להתקשר.'],cancelled:['alert','t-k','ההזמנה בוטלה','לא חויבתם.'],withdrawn:['alert','t-k','העסק ביטל את ההזמנה','מגיע לכם החזר מלא. אם כבר שילמתם, העסק מחזיר לכם הכול.']};
 /* what the business gave for cancelling. It is used by booking there again: askGift */
 const giftCard=b=>b.offer_open?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:20px">${b.offer=='free'?'העסק נתן לכם אימון חינם':'העסק נתן לכם 50% הנחה על אימון אחר'}</div><p style="margin:4px 0 12px;font-size:15px"><span>${b.offer=='free'?`לכל אימון בודד שם, עד ${paid(b.price_agorot)}.`:'לכל אימון בודד שם.'}</span> <span>בתוקף עד</span> <span class="b">${longDate(b.offer_until)}</span></p><button class="btn sm" style="background:var(--ink)" data-act="usegift">לבחור אימון</button></div>`:b.offer?'<p class="note" style="text-align:center;margin:0 0 12px">המתנה מהעסק נוצלה, או שהתוקף שלה עבר.</p>':'';
 const giftPrice=(g,l)=>g.offer=='free'?0:Math.round(l.price_agorot/2);
 const askGift=(p,l)=>l.kind=='session'&&(S.book.t||[]).find(b=>b.offer_open&&b.business_id==p.biz.id&&(b.offer=='half'||l.price_agorot<=b.price_agorot));
-const bookPrice=b=>b.gift&&!b.price_agorot?'חינם':paid(b.price_agorot);
+const bookPrice=b=>(b.gift||b.kind=='intro')&&!b.price_agorot?'חינם':paid(b.price_agorot);
 /* ---------- showing up (migration 016) ----------
    In person: the customer shows a barcode and the business scans it; the digits below are for when the camera does not work.
    Online: the digits only, said or sent to the coach after each session. Online coaching is also confirmed every month by the coach,
    and has a barcode only for a session in person. Whatever has more than one visit gets a new code after each. */
 const remote=b=>b.kind=='online'||b.mode=='online';
-const came=b=>b.kind=='session'&&b.used>0;
-const usedUp=b=>b.sessions!=null&&b.kind!='session'&&b.used>=b.sessions;
+const came=b=>once(b)&&b.used>0;
+const usedUp=b=>b.sessions!=null&&!once(b)&&b.used>=b.sessions;
 const endOf=b=>Date.parse(b.starts_at)+(b.minutes||60)*MIN;
-const codeOpen=b=>stateOf(b)=='approved'&&!usedUp(b)&&(b.kind!='session'||!b.used&&Date.parse(b.starts_at)-120*MIN<=Date.now()&&Date.now()<endOf(b)+2*DAY_MS);
-const lateCode=b=>b.kind=='session'&&codeOpen(b)&&endOf(b)<Date.now();
+const codeOpen=b=>stateOf(b)=='approved'&&!usedUp(b)&&(!once(b)||!b.used&&Date.parse(b.starts_at)-120*MIN<=Date.now()&&Date.now()<endOf(b)+2*DAY_MS);
+const lateCode=b=>once(b)&&codeOpen(b)&&endOf(b)<Date.now();
 const atTime=t=>{const w=wallOf(Date.parse(t));return `<span>${wallDay(w)}</span> · <span>${wallClock(w)}</span>`};
 const codeText=b=>esc((b.code||'').replace(/^FD-(\d{3})/,'$1 '));
 const bigCode=b=>`<div class="code" style="margin-top:12px" dir="ltr">${codeText(b)}</div>`;
@@ -914,19 +937,20 @@ const arrivalCard=b=>{
  <details class="card meet" style="margin-top:10px"><summary><span class="b grow">נפגשים פנים אל פנים?</span><span class="small b" style="color:var(--blue)">הצגת הברקוד</span></summary><div style="text-align:center;margin-top:12px">${qr(b.code||'')}<p class="small" style="margin:10px 0 0">המאמן סורק את הברקוד במקום.</p></div></details>${visitList(b)}`}
  if(came(b))return visitList(b);
  if(usedUp(b))return `<div class="card"><div class="b" style="font-size:20px">כל הכניסות נוצלו</div><p class="small" style="margin:4px 0 0">${visitCount(b)}</p></div>${visitList(b)}`;
- if(b.kind=='session'&&!codeOpen(b)&&endOf(b)<Date.now())return '<p class="note" style="text-align:center;margin:0">הקוד לא נמסר לעסק בזמן, ולכן ההגעה לא אושרה.</p>';
+ if(once(b)&&!codeOpen(b)&&endOf(b)<Date.now())return '<p class="note" style="text-align:center;margin:0">הקוד לא נמסר לעסק בזמן, ולכן ההגעה לא אושרה.</p>';
  const late=lateCode(b)?'<div class="card" style="background:var(--lime)"><div class="b">עוד לא נתתם את הקוד</div><p style="margin:4px 0 0;font-size:15px">אם הייתם באימון, תנו אותו לעסק. אפשר עד יומיים אחרי האימון.</p></div>':'';
- if(remote(b))return `${late}${codeCard(b,b.kind=='session'?'נותנים את הקוד למאמן רק אחרי שהאימון התקיים.':'אחרי כל מפגש נותנים למאמן את הקוד. למפגש הבא מופיע קוד חדש.')}${b.kind=='session'?'':`<p class="b" style="margin:10px 0 0;text-align:center">${visitCount(b)}</p>`}<h3 class="st">איך נותנים את הקוד?</h3>${infoList(HOW_CODE)}${visitList(b)}`;
+ if(remote(b))return `${late}${codeCard(b,b.kind=='intro'?'נותנים את הקוד למאמן בסוף השיחה.':b.kind=='session'?'נותנים את הקוד למאמן רק אחרי שהאימון התקיים.':'אחרי כל מפגש נותנים למאמן את הקוד. למפגש הבא מופיע קוד חדש.')}${once(b)?'':`<p class="b" style="margin:10px 0 0;text-align:center">${visitCount(b)}</p>`}<h3 class="st">איך נותנים את הקוד?</h3>${infoList(HOW_CODE)}${visitList(b)}`;
  return `${late}<div class="card" style="text-align:center;padding:22px">${qr(b.code||'')}<p class="b" style="margin:12px 0 0">מראים את הברקוד בכניסה, והעסק סורק אותו</p><p class="small" style="margin:4px 0 0">${b.kind=='session'?'מראים אותו רק כשמגיעים לאימון.':'אחרי כל כניסה מופיע ברקוד חדש.'}</p>${b.kind=='session'?'':`<p class="b" style="margin:10px 0 0">${visitCount(b)}</p>`}</div>
  <div class="card row"><span class="col grow"><span class="b">הסריקה לא עובדת?</span><span class="small">נותנים לעסק את הספרות האלה.</span></span><span class="code" style="font-size:22px;letter-spacing:2px" dir="ltr">${codeText(b)}</span></div>${visitList(b)}`};
 const noteCard=(b,title,on)=>`<div class="card" style="margin-top:10px${on?`;background:${on}`:''}"><div class="small b">${title}</div><p style="margin:4px 0 0;font-size:15px;white-space:pre-line"><bdi>${esc(b.note)}</bdi></p></div>`;
-const bookingPage=b=>{const st=stateOf(b),[i,cls,title,sub]=HEAD[st=='pending'&&b.personal?'asked':st=='declined'&&b.personal?'refused':st!='approved'?st:b.kind=='online'?'online':came(b)?'arrived':remote(b)?'remote':st],open=st=='pending'||isNext(b)&&!came(b);return `
+const bookingPage=b=>{const st=stateOf(b),[i,cls,title,sub]=HEAD[st=='pending'&&b.personal?'asked':st=='declined'&&b.personal?'refused':st!='approved'?st:b.kind=='online'?'online':b.kind=='intro'?Date.parse(b.starts_at)<=Date.now()?'called':'call':came(b)?'arrived':remote(b)?'remote':st],open=st=='pending'||isNext(b)&&!came(b);return `
  <div style="text-align:center"><span class="tile ${cls}" style="width:64px;height:64px;border-radius:50%;margin:0 auto">${ic(i)}</span><h2 class="t" style="margin-top:12px">${title}</h2><p class="sub">${sub}</p></div>
  ${st=='pending'?`<div class="card" style="background:var(--blue2)"><div class="b" style="font-size:20px;color:var(--blue)">${leftText(b)}</div><p style="margin:4px 0 0;font-size:15px">אם העסק לא עונה עד אז, הבקשה מתבטלת לבד ולא מחייבים אתכם. נעדכן בהתראה.</p></div>`:''}
- ${st=='approved'&&b.personal&&b.kind=='session'&&open?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:20px">${whenText(b)}</div><p style="margin:4px 0 0;font-size:15px">זה המועד שהמאמן קבע. לא מתאים? אפשר לבטל ולבקש מועד אחר.</p></div>`:''}
+ ${st=='approved'&&b.personal&&once(b)&&open?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:20px">${whenText(b)}</div><p style="margin:4px 0 0;font-size:15px">זה המועד שהמאמן קבע. לא מתאים? אפשר לבטל ולבקש מועד אחר.</p></div>`:''}
+ ${st=='approved'&&b.kind=='intro'&&Date.parse(b.starts_at)<=Date.now()&&b.listing_id?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:20px">רוצים להמשיך?</div><p style="margin:4px 0 12px;font-size:15px">שלחו בקשה לאימון, וכתבו מה סיכמתם בשיחה.</p><button class="btn sm" style="background:var(--ink)" data-act="afterintro">בקשה לאימון</button></div>`:''}
  ${st=='withdrawn'?giftCard(b):''}
  ${st=='approved'?arrivalCard(b):''}
- <div class="card row" style="margin-top:12px">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi><span class="small">${whenText(b)}</span></span><span class="b">${bookPrice(b)}</span></div>
+ <div class="card row" style="margin-top:12px">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi>${introTag(b)}<span class="small">${whenText(b)}</span></span><span class="b">${bookPrice(b)}</span></div>
  ${b.note&&st=='pending'?noteCard(b,'מה שכתבתם'):''}
  ${!remote(b)&&b.address?`<div class="card row" style="margin-top:10px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><bdi class="b grow">${areaOf(b)}</bdi></div>`:''}
  <div class="row" style="gap:10px;margin-top:10px">${callBtn(b)}${b.lat!=null&&b.address&&!remote(b)?`<button class="btn ghost" data-act="route:${b.lat},${b.lng}">${ic('pin')}ניווט</button>`:''}</div>
@@ -945,12 +969,12 @@ const cancelSheet=(title,text,act,yes)=>sheet(title,`<p style="margin:0 0 16px">
 
 /* the business's side: who is asking, and two buttons */
 const customerFace=(b,px)=>b.customer_photo?`<img class="av" src="${esc(b.customer_photo)}" alt="" style="width:${px}px;height:${px}px">`:`<span class="av b" style="width:${px}px;height:${px}px">${esc([...tr(b.customer||'?')][0])}</span>`;
-const customerRow=(b,side,px)=>`${customerFace(b,px)}<span class="col grow who"><bdi class="b" style="font-size:17px">${esc(b.customer||'')}</bdi>${side=='s'?`<bdi class="small b">${esc(b.business)}</bdi>`:''}<bdi class="small">${esc(b.service)}</bdi><span class="small">${whenText(b)}</span>${b.gift?'<span class="pill" style="align-self:flex-start;margin-top:4px">מתנה מכם</span>':''}</span><span class="b">${bookPrice(b)}</span>`;
+const customerRow=(b,side,px)=>`${customerFace(b,px)}<span class="col grow who"><bdi class="b" style="font-size:17px">${esc(b.customer||'')}</bdi>${side=='s'?`<bdi class="small b">${esc(b.business)}</bdi>`:''}<bdi class="small">${esc(b.service)}</bdi>${introTag(b)}<span class="small">${whenText(b)}</span>${b.gift?'<span class="pill" style="align-self:flex-start;margin-top:4px">מתנה מכם</span>':''}</span><span class="b">${bookPrice(b)}</span>`;
 const askCard=(b,side)=>`<div class="card" style="border:2px solid var(--blue)"><div class="row">${customerRow(b,side,56)}</div>
  ${b.note?noteCard(b,'מה הלקוח כתב','var(--paper)'):''}
  <div class="row" style="gap:6px;margin-top:10px;color:var(--blue)">${ic('clock')}<span class="b">${leftText(b)}</span></div>
- <div class="row" style="gap:10px;margin-top:10px"><button class="btn lime" data-act="bkyes:${b.id}" ${S.busy?'disabled':''}>${b.personal&&b.kind=='session'?`${ic('cal')}<span>קביעת מועד</span>`:`${ic('check')}אישור`}</button><button class="btn ghost" style="background:var(--paper)" data-act="bkno:${b.id}" ${S.busy?'disabled':''}>דחייה</button></div></div>`;
-const arrivalPill=b=>b.kind=='online'?(b.months_done?`<span class="pill">${`חודש ${b.months_done} אושר`}</span>`:''):came(b)?`<span class="pill">${ic('check')}<span>הגיע/ה</span></span>`:b.kind=='session'?'':`<span class="pill">${visitCount(b)}</span>`;
+ <div class="row" style="gap:10px;margin-top:10px"><button class="btn lime" data-act="bkyes:${b.id}" ${S.busy?'disabled':''}>${b.personal&&once(b)?`${ic('cal')}<span>קביעת מועד</span>`:`${ic('check')}אישור`}</button><button class="btn ghost" style="background:var(--paper)" data-act="bkno:${b.id}" ${S.busy?'disabled':''}>דחייה</button></div></div>`;
+const arrivalPill=b=>b.kind=='intro'&&came(b)?`<span class="pill">${ic('check')}<span>השיחה התקיימה</span></span>`:b.kind=='online'?(b.months_done?`<span class="pill">${`חודש ${b.months_done} אושר`}</span>`:''):came(b)?`<span class="pill">${ic('check')}<span>הגיע/ה</span></span>`:b.kind=='session'?'':`<span class="pill">${visitCount(b)}</span>`;
 const comingRow=(b,side)=>{const off=isNext(b)&&!came(b),mine=stateOf(b)=='approved',due=mine&&b.months_due>0,code=codeOpen(b);return `<div class="card"><div class="row">${customerRow(b,side,44)}</div><div class="row" style="margin-top:8px">${mine?arrivalPill(b):''}<span class="grow"></span>${off?`<button class="small b" style="color:#B3261E;min-height:44px" data-act="bkoff:${b.id}">ביטול</button>`:''}</div>
  ${due||code?`<div class="row" style="gap:10px;margin-top:4px">${due?`<button class="btn lime" data-act="month:${b.id}">${ic('check')}<span>${`אישור חודש ${b.months_done+1}`}</span></button>`:''}${code?`<button class="btn ghost" style="background:var(--paper)" data-act="visit:${b.id}">${remote(b)?'קוד ממפגש':'סריקת ברקוד'}</button>`:''}</div>`:''}</div>`};
 const alertsCard=()=>S.user&&inApp()&&S.news.allowed===false?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:17px">כדי לא לפספס הזמנות</div><p style="margin:4px 0 12px;font-size:15px">מפעילים התראות, ויודעים מיד כשמישהו מבקש להזמין. לשיעור יש 30 דקות לענות, ולאימון אישי 24 שעות.</p><button class="btn sm" style="background:var(--ink)" data-act="${S.news.denied?'locset':'pushon'}">${S.news.denied?'פתיחת ההגדרות':'הפעלת התראות'}</button></div>`:'';
@@ -958,12 +982,12 @@ const alertsCard=()=>S.user&&inApp()&&S.news.allowed===false?`<div class="card" 
 const bookingsPart=(side,between='')=>{const L=S.book[side],wait=waitingOf(L),due=(L||[]).filter(b=>stateOf(b)=='approved'&&b.months_due>0).sort(byStart),late=(L||[]).filter(lateCode).sort(byStart),next=nextOf(L).filter(b=>!due.includes(b));return `${wait.length?`<h3 class="st">מחכים לתשובה שלכם <span class="small">${wait.length}</span></h3>${wait.map(b=>askCard(b,side)).join('')}`:''}${between}${due.length?`<h3 class="st">לאשר את החודש <span class="small">${due.length}</span></h3>${due.map(b=>comingRow(b,side)).join('')}`:''}${late.length?`<h3 class="st">עוד לא קיבלתם קוד <span class="small">${late.length}</span></h3><p class="small" style="margin:-4px 0 8px">האימון נגמר. אפשר להזין את הקוד עד יומיים אחריו.</p>${late.map(b=>comingRow(b,side)).join('')}`:''}${next.length?`<h3 class="st">הזמנות קרובות <span class="small">${next.length}</span></h3>${next.slice(0,20).map(b=>comingRow(b,side)).join('')}`:''}`};
 /* a one-on-one session was asked for without an hour, so approving it means choosing one */
 const isoDay=wall=>new Date(wall).toISOString().slice(0,10);
-const whenSheet=()=>{const b=S.visit;return sheet('מתי נפגשים?',`<div class="row" style="margin:6px 0 14px">${customerRow(b,bookSide(),44)}</div>${b.note?noteCard(b,'מה הלקוח כתב','var(--paper)'):''}
+const whenSheet=()=>{const b=S.visit;return sheet(b.kind=='intro'?'מתי מדברים?':'מתי נפגשים?',`<div class="row" style="margin:6px 0 14px">${customerRow(b,bookSide(),44)}</div>${b.note?noteCard(b,'מה הלקוח כתב','var(--paper)'):''}
  <div style="height:14px"></div>${field('wday','יום',`type="date" min="${isoDay(today())}" max="${isoDay(today()+59*DAY_MS)}"`)}${field('wat','שעה','type="time" step="300"')}
  <p class="note" style="margin:0 0 14px">הלקוח מקבל את המועד בהתראה, ויכול לבטל אם הוא לא מתאים.</p>
  <button class="btn lime" data-act="whenok" ${S.busy?'disabled':''}>${ic('check')}אישור ושליחת המועד</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">חזרה</button>`)};
 function approve(id){
- const b=(S.book[bookSide()]||[]).find(b=>b.id==id);if(!b||!(b.personal&&b.kind=='session'))return answer(id,true);
+ const b=(S.book[bookSide()]||[]).find(b=>b.id==id);if(!b||!(b.personal&&once(b)))return answer(id,true);
  S.visit=b;S.err={};S.f.wday=isoDay(today()+DAY_MS);S.f.wat='18:00';S.sheet=whenSheet();render();
 }
 function sendWhen(){
@@ -998,7 +1022,7 @@ function confirmMonth(id){
  S.busy='month';render();native({type:'booking:month',id,side});
 }
 /* cancelling something that was approved: the customer gets everything back, and the business says how it makes up for it */
-const sellsSessions=b=>{const L=S.scr=='s-list'?((S.places||[]).find(x=>x.id==b.business_id)||{}).listings:S.services;return !L||L.some(l=>l.kind=='session')};
+const sellsSessions=b=>{if(b.kind=='intro')return false;const L=S.scr=='s-list'?((S.places||[]).find(x=>x.id==b.business_id)||{}).listings:S.services;return !L||L.some(l=>l.kind=='session')};
 const wdChoice=(k,i,a,sub)=>`<button class="it" data-act="wdoffer:${k}" role="radio" aria-checked="${S.wd.offer==k}" style="width:100%;text-align:start;min-height:60px">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${sub}</span></span>${S.wd.offer==k?`<span class="done">${ic('check')}</span>`:''}</button>`;
 const withdrawSheet=()=>{const {b,offer}=S.wd,pick=!b.gift&&sellsSessions(b);return sheet('לבטל את ההזמנה?',`<p style="margin:0 0 12px"><span>הלקוח מקבל החזר מלא. אם כבר שילם לכם, אתם מחזירים לו הכול.</span></p>
  ${pick?`<div class="b" style="margin-bottom:4px">איך תפצו את הלקוח?</div><div class="list" role="radiogroup" aria-label="איך תפצו את הלקוח?">${wdChoice('free','heart','אימון חינם',`אימון בודד עד ${paid(b.price_agorot)}, תוך 60 יום`)}${wdChoice('half','coin','50% הנחה על אימון אחר','לכל אימון בודד אצלכם, תוך 60 יום')}${wdChoice('none','alert','בלי פיצוי','יש סיכוי גדול יותר לביקורת לא טובה, והיא מורידה את הדירוג שלכם.')}</div><p class="note" style="margin:10px 0 14px">בכל מקרה הלקוח יכול לכתוב עליכם ביקורת.</p>`
@@ -1030,7 +1054,7 @@ function loadBookedReview(){const b=S.user&&S.scr=='t-ticket'&&bookingOnPage();i
 function bookingResult({action,result,id}){
  if(action=='booking:checkin')return codeResult(result.status=='error'?{error:result.reason}:{booking:id});
  S.busy='';S.sheet='';
- if(result.status=='error'){if(result.reason=='paused')loadPlaces();return toast(errorText(result.reason),true)}
+ if(result.status=='error'){if(['paused','no_intro','intro_changed'].includes(result.reason))loadPlaces();return toast(errorText(result.reason),true)}
  if(action=='booking:new'){S.bk=id;S.scr='t-home';hist.length=0;return go('t-ticket')} /* back never returns to a request that was sent */
  toast({approve:'ההזמנה אושרה',decline:'ההזמנה נדחתה','booking:cancel':'ההזמנה בוטלה','booking:month':'החודש אושר, והלקוח קיבל הודעה','booking:withdraw':'ההזמנה בוטלה, והלקוח קיבל הודעה'}[action]);
 }
@@ -1048,7 +1072,7 @@ function sampleBooking(place,status,o={}){
  return {id:'sample',business:p.name,address:tr('שד׳ הנשיא 112'),city:'חיפה',lat:SAMPLE_BIZ.lat,lng:SAMPLE_BIZ.lng,photo:null,phone:SAMPLE_BIZ.phone,service:p.cat,kind:'session',minutes:50,price_agorot:p.price*100,sessions:null,months:null,approved_at:new Date(now).toISOString(),used:0,months_done:0,months_due:0,visits:[],starts_at:new Date(timeOf(today()+DAY_MS+18*60*MIN)).toISOString(),code:'FD-482703',created_at:new Date(now).toISOString(),expires_at:new Date(now+30*MIN).toISOString(),mode:'place',personal:false,note:null,status,...o};
 }
 const samplePartner=()=>[sampleBooking('galim','pending',{id:'ask1',customer:'נועה לוי'}),
- sampleBooking('galim','pending',{id:'ask2',customer:'סאמי נסאר',service:tr('אימון טריאתלון אישי'),starts_at:null,price_agorot:25000,personal:true,note:tr('ימי שני ורביעי אחרי 17:00. מתאמן לטריאתלון הראשון שלי.'),expires_at:new Date(Date.now()+22*60*MIN).toISOString()}),
+ sampleBooking('galim','pending',{id:'ask2',customer:'סאמי נסאר',service:tr('אימון טריאתלון אישי'),kind:'intro',mode:'online',minutes:30,starts_at:null,price_agorot:5000,personal:true,note:tr('ימי שני ורביעי אחרי 17:00. מתאמן לטריאתלון הראשון שלי.'),expires_at:new Date(Date.now()+22*60*MIN).toISOString()}),
  sampleBooking('galim','approved',{id:'b1',customer:'יעל ברק',starts_at:new Date(Math.ceil((Date.now()+10*MIN)/(15*MIN))*15*MIN).toISOString()}),
  sampleBooking('galim','approved',{id:'b2',customer:'דניאל מור',service:tr('כרטיסייה 10 כניסות'),kind:'pass',starts_at:null,price_agorot:69000,sessions:10,months:4,used:3,code:'FD-315940'}),
  sampleBooking('galim','approved',{id:'b3',customer:'אמל חורי',service:tr('ליווי ריצה וטריאתלון'),kind:'online',starts_at:null,price_agorot:39000,months_done:1,months_due:1,code:'FD-760218'})];
@@ -1124,7 +1148,7 @@ function sections(){
   {scr:'p-info',i:'store',name:'פרטי העסק',sub:'שם, תחומים, שפות ופרטי קשר',ok:!S.user||!!(b.phone&&b.kind&&(b.niches||[]).length&&b.langs.length&&me.email&&me.reg)},
   {scr:'p-where',i:'pin',name:'איפה מתאמנים',sub:'במקום, אונליין או גם וגם',ok:!S.user||!!(isOnline(b)?b.city:F[PF.MODE.id]&&b.address&&b.lat!=null)},
   {scr:'p-special',i:'star2',name:'מה מיוחד אצלכם',sub:'שאלות קצרות לפי התחום שלכם',ok:!S.user||(b.niches||[]).length>0&&answeredAll(b,specialQs(b))},
-  {scr:'p-services',i:'coin',name:'אימונים ומחירים',sub:'אימון, כרטיסייה, קורס או ליווי',ok:!S.user||L.length>0},
+  {scr:'p-services',i:'coin',name:'אימונים ומחירים',sub:'אימון, כרטיסייה, קורס או ליווי',ok:!S.user||L.length>0&&(introOf(b)!=null||!needsIntroPrice(b))},
   {scr:'p-hours',i:'clock',name:'שעות פעילות',sub:'באילו ימים ושעות',ok:!S.user||!!(b.open_hours&&b.open_hours.some(Boolean))},
   {scr:'p-bio',i:'edit',name:'כמה מילים על העסק',sub:'מי אתם ולמי זה מתאים',ok:(b.bio||'').trim().length>=BIO_MIN},
   {scr:'p-photos',i:'cam',name:'תמונות',sub:`לפחות ${PHOTOS_MIN}, עד ${PHOTOS_MAX}`,ok:!S.user||P.length>=PHOTOS_MIN},
@@ -1201,15 +1225,28 @@ V['p-customers']=()=>{if(S.user){const L=(S.book.p||[]).filter(b=>b.status=='app
  <p class="note" style="margin-top:12px">פרטי הקשר נשארים באפליקציה. הודעות ללקוחות נשלחות דרך הצ׳אט של Fitdar.</p>
 </div>${pTabs('p-customers')}</div>`};
 
-V['p-scan']=()=>{const L=S.book.p||[],got=S.got&&L.find(b=>b.id==S.got),soon=L.filter(b=>b.kind=='session'&&codeOpen(b)).sort(byStart);return `<div class="screen"><div class="body">${back('p-home','אישור הגעה')}
- ${got?`<div class="card" style="background:var(--lime);margin-bottom:12px"><div class="row" style="gap:8px;margin-bottom:10px">${ic('check')}<span class="b" style="font-size:20px">ההגעה אושרה</span></div><div class="row">${customerRow(got,'p',44)}</div>${got.kind=='session'?'':`<p class="b" style="margin:8px 0 0">${visitCount(got)}</p>`}</div>`:''}
+V['p-scan']=()=>{const L=S.book.p||[],got=S.got&&L.find(b=>b.id==S.got),soon=L.filter(b=>once(b)&&codeOpen(b)).sort(byStart);return `<div class="screen"><div class="body">${back('p-home','אישור הגעה')}
+ ${got?`<div class="card" style="background:var(--lime);margin-bottom:12px"><div class="row" style="gap:8px;margin-bottom:10px">${ic('check')}<span class="b" style="font-size:20px">ההגעה אושרה</span></div><div class="row">${customerRow(got,'p',44)}</div>${once(got)?'':`<p class="b" style="margin:8px 0 0">${visitCount(got)}</p>`}</div>`:''}
  <div class="card"><p style="margin:0 0 12px">הלקוח מראה ברקוד בטלפון, ואתם סורקים אותו.</p>${codeForm()}</div>
  ${soon.length?`<h3 class="st">מחכים לקוד <span class="small">${soon.length}</span></h3>${soon.slice(0,20).map(b=>`<div class="card"><div class="row">${customerRow(b,'p',44)}</div></div>`).join('')}`:''}
  <h3 class="st">איך זה עובד?</h3>${infoList([['qr','פנים אל פנים','סורקים ברקוד בכל כניסה. רק הלקוח רואה אותו, וכך שני הצדדים בטוחים.'],['msg','אונליין','אחרי כל מפגש הלקוח אומר או שולח לכם 6 ספרות. אין מה לסרוק.'],['globe','ליווי אונליין','בנוסף לקוד, מאשרים כל חודש בכפתור בלוח הבקרה.']])}
 </div>${pTabs('')}</div>${S.sheet}`};
 
 /* what one business sells, with buttons to change it: the partner's own page and our staff's */
-const servicesPart=()=>`<h3 class="st">אימונים ומחירים <button data-act="svc:new" aria-label="שירות חדש" style="min-width:44px;min-height:44px">${ic('plus')}</button></h3>
+/* one price per coach, for the call that comes before the first one-on-one training */
+const needsIntroPrice=b=>(S.services||[]).some(l=>oneOnOne({live:true,biz:b},l));
+const introCard=()=>{const b=picsBiz();if(!b)return '';const n=introOf(b),must=b.kind=='pt'||needsIntroPrice(b);S.f.intro??=n==null?'':String(n/100);
+ return `<div class="card" style="${must&&n==null?'border:2px solid var(--blue);':''}margin-bottom:14px"><div class="row" style="gap:8px">${ic('call')}<span class="b grow">שיחת היכרות</span>${n!=null?`<span class="pill">${introPaid(n)}</span>`:must?'<span class="pill bl">חובה</span>':'<span class="pill g">רק לאימון אישי</span>'}</div>
+ <p class="small" style="margin:6px 0 12px">לפני האימון האישי הראשון, כל לקוח מדבר אתכם פעם אחת. אתם קובעים כמה השיחה עולה, והלקוח רואה את המחיר לפני שהוא שולח בקשה.</p>
+ ${field('intro','מחיר השיחה, ₪ (0 אם היא בחינם)','inputmode="decimal"',1)}<button class="btn sm" data-act="introsave" ${S.busy?'disabled':''}>${S.busy=='facts'?'שומרים…':'שמירת המחיר'}</button></div>`};
+function saveIntro(){
+ const t=val('intro').replace(',','.'),n=/^\d+(\.\d{1,2})?$/.test(t)?+t:NaN;
+ if(!check({intro:n>=0&&n<=10000?'':'כתבו מחיר בין 0 ל-10,000'}))return;
+ if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
+ const b=picsBiz(),facts={...b.facts,'intro.price':n};if(S.biz.facts)S.biz.facts['intro.price']=n;
+ S.busy='facts';S.stay=true;render();native({type:'business:facts',id:b.id,facts:{facts}});
+}
+const servicesPart=()=>`${introCard()}<h3 class="st">אימונים ומחירים <button data-act="svc:new" aria-label="שירות חדש" style="min-width:44px;min-height:44px">${ic('plus')}</button></h3>
  ${S.services===undefined?'<p class="sub">טוענים…</p>':S.services===null?'<div class="card"><div class="b">לא הצלחנו לטעון את השירותים</div><button class="btn sm" style="margin-top:12px" data-act="svcload">לנסות שוב</button></div>':S.services.map(x=>`<div class="card row">${x.photo?`<img class="tile" src="${esc(x.photo)}" alt="">`:`<button class="tile slotph" style="aspect-ratio:auto" data-act="svc:${x.id}" aria-label="הוספת תמונה">${ic('cam')}</button>`}<span class="col grow"><span class="b">${esc(x.name)}</span><span class="small">${svcLine(x).map(t=>`<span>${t}</span>`).join(' · ')}</span>${x.times&&x.times.length?`<span class="small">${timesText(x).map(t=>`<span>${t}</span>`).join(' · ')}</span>`:''}<span class="b" style="margin-top:2px"><span>${paid(x.price_agorot)}</span> <span class="small">${priceFor(x)}</span></span>${x.about?'':`<button class="small b" style="color:var(--blue);align-self:flex-start;min-height:44px" data-act="svc:${x.id}">להוסיף תיאור ומה כלול</button>`}</span><button class="ib" style="background:var(--paper);flex:none" data-act="svc:${x.id}" aria-label="עריכה">${ic('edit')}</button></div>`).join('')||'<div class="card"><div class="b">מה אתם מציעים?</div><p class="small" style="margin:4px 0 12px">אימון בודד, כרטיסייה, קורס שלם או ליווי אונליין.</p><button class="btn sm" data-act="svc:new">הוספת שירות</button></div>'}`;
 V['p-listing']=()=>`<div class="screen"><div class="body">${back('p-profile','העסק שלי')}
  ${returnedNote()}${sectionRows()}${previewBtn()}${sendPart()}
@@ -1556,7 +1593,7 @@ function go(s,isBack){
 /* only the message goes away afterwards: redrawing would close the keyboard on someone typing */
 let tt;function toast(m,bad){S.toast=m;S.toastBad=bad;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast='';phone.querySelector('.toast')?.remove()},bad?4500:2600)}
 function enter(s){
- S.typed={};loadBookings();
+ S.typed={};delete S.f.intro;loadBookings();
  if(s=='t-ticket')loadBookedReview();
  if(s=='p-scan'){S.got='';S.f.vcode=''}
  if(s=='t-ask')S.ask={day:0,at:'18:00',slot:0,gift:true},S.f.anote='';
@@ -1728,6 +1765,9 @@ document.addEventListener('click',e=>{
  else if(k=='askgift')S.ask.gift=!S.ask.gift;
  else if(k=='usegift'){if(!S.user)return go('t-search');S.place=bookingOnPage().business_id;return go('t-place')}
  else if(k=='asksend')return sendAsk();
+ else if(k=='introok')return sendAsk(true);
+ else if(k=='introsave')return saveIntro();
+ else if(k=='afterintro'){const b=bookingOnPage();S.place=b.business_id;S.svc=b.listing_id;return go('t-ask')}
  else if(k=='booking'){S.bk=v;return go('t-ticket')}
  else if(k=='bkload'){S.book[bookSide()]=undefined;loadBookings()}
  else if(k=='call')return S.user?openPage(`tel:${v}`):toast('זה עסק לדוגמה. בעסק אמיתי הכפתור מתקשר');
@@ -2002,7 +2042,7 @@ const ERRORS={network:'אין חיבור לאינטרנט. נסו שוב',invali
  over_email_send_rate_limit:'נשלחו יותר מדי מיילים. נסו שוב בעוד שעה',bad_link:'הקישור כבר לא תקף. בקשו קוד חדש למייל',otp_expired:'הקוד לא נכון, או שעבר הזמן שלו',over_request_rate_limit:'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות',
  friend_code:'לא מצאנו קוד כזה. אפשר גם להשאיר ריק',address_not_found:'לא מצאנו את הכתובת במפה. בדקו רחוב, מספר ועיר',missing_details:'חסרים פרטים. בדקו את הטופס',
  papers_missing:'אי אפשר לפרסם: חסרות תעודות של מאמנים או מסמכים של העסק',too_many_files:'יש כבר יותר מדי קבצים. הסירו ישנים ונסו שוב',
- incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',paused:'העסק לא מקבל לקוחות כרגע',short_code:'כתבו את כל 6 הספרות',bad_code:'הקוד לא נכון. בקשו מהלקוח לבדוק שוב',code_used:'הקוד הזה כבר נוצל',code_early:'מוקדם מדי. אפשר להזין את הקוד משעתיים לפני האימון',code_late:'עבר הזמן. אפשר להזין קוד עד יומיים אחרי האימון',used_up:'כל הכניסות בכרטיסייה או בקורס כבר נוצלו',too_many_codes:'יותר מדי קודים לא נכונים. נסו שוב בעוד 10 דקות',month_done:'החודש הזה כבר אושר',arrived:'אי אפשר לבטל אחרי שההגעה אושרה',missing_note:'כתבו מתי נוח לכם, כדי שהמאמן יוכל להציע מועד',need_time:'בחרו יום ושעה',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
+ incomplete:'העסק כבר נשלח או מופיע באפליקציה, ולכן אי אפשר להשאיר את החלק הזה ריק',not_offered:'השירות הזה כבר לא מוצע',paused:'העסק לא מקבל לקוחות כרגע',short_code:'כתבו את כל 6 הספרות',bad_code:'הקוד לא נכון. בקשו מהלקוח לבדוק שוב',code_used:'הקוד הזה כבר נוצל',code_early:'מוקדם מדי. אפשר להזין את הקוד משעתיים לפני האימון',code_late:'עבר הזמן. אפשר להזין קוד עד יומיים אחרי האימון',used_up:'כל הכניסות בכרטיסייה או בקורס כבר נוצלו',too_many_codes:'יותר מדי קודים לא נכונים. נסו שוב בעוד 10 דקות',month_done:'החודש הזה כבר אושר',arrived:'אי אפשר לבטל אחרי שההגעה אושרה',no_intro:'המאמן עוד לא קבע מחיר לשיחת ההיכרות',intro_changed:'מחיר השיחה השתנה. בדקו את המחיר החדש ושלחו שוב',intro_waiting:'כבר ביקשתם שיחת היכרות עם המאמן הזה',intro_done:'כבר הייתה לכם שיחת היכרות. שלחו את הבקשה שוב',missing_note:'כתבו מתי נוח לכם, כדי שהמאמן יוכל להציע מועד',need_time:'בחרו יום ושעה',bad_time:'המועד הזה לא אפשרי. בחרו מועד אחר',too_soon:'זה מתחיל ממש עכשיו. בחרו מועד מאוחר יותר',already_booked:'כבר ביקשתם את המועד הזה',too_many:'יש לכם כבר 5 בקשות שמחכות לתשובה',full:'המועד הזה כבר מלא. בחרו אחר',too_late:'הזמן לתשובה עבר, או שההזמנה כבר בוטלה',offer_gone:'המתנה כבר נוצלה, או שהיא לא מתאימה לאימון הזה',own_business:'אי אפשר לכתוב ביקורת על העסק שלכם',
  staff_account:'חשבון צוות של Fitdar לא נמחק מכאן. פנו לבעלי החשבון'};
 const errorText=(reason,provider)=>ERRORS[reason]||(provider?reason=='not_enabled'?`הכניסה עם ${provider} עדיין לא הופעלה`:`הכניסה עם ${provider} לא הצליחה. נסו שוב`:'משהו השתבש. נסו שוב');
 /* new data must not wipe what someone is typing */
@@ -2025,7 +2065,7 @@ function businessSaved({result,id,user}){
 }
 /* photos, certificates, sending for approval and our answer to it */
 function partnerResult({action,result,user}){
- S.busy='';if(user)setUser(user);
+ const stay=S.stay;S.busy='';S.stay=false;if(user)setUser(user);
  if(action=='business:team')S.sheet=result.status=='error'?memberSheet():'';
  else if(S.sheet&&/^cert:/.test(action))S.sheet=memberSheet(); /* a certificate changed from inside a profile */
  if(result.status=='error')return toast(errorText(result.reason),true);
@@ -2033,6 +2073,7 @@ function partnerResult({action,result,user}){
  if(action=='business:pause'){return toast(PAUSED_SAID((S.scr=='s-edit'?picsBiz():S.user.business).paused))}
  if(action=='business:review')go('s-list',true);
  if(action=='business:facts'&&S.scr=='p-team')return render();
+ if(stay)return toast('נשמר');
  if(action=='business:facts'||action=='business:sign'){go(hist.pop()||'p-listing',true);return toast(action=='business:sign'?'נחתם ונשמר':'נשמר')}
  toast({'business:logo':'הלוגו נשמר','business:photos':'התמונות עודכנו','business:team':'הצוות עודכן','cert:add':'הקובץ נוסף','cert:remove':'הקובץ הוסר','cert:verify':'המסמך אושר','cert:show':'נשמר','business:submit':'נשלח. נבדוק ונחזור אליכם','business:review':'נשמר. השותף רואה את זה באפליקציה'}[action]);
 }

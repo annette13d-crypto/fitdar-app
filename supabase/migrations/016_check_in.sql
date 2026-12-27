@@ -5,7 +5,8 @@
 --   Online: the digits only, which the customer says or sends to the coach after each session. Online coaching is also
 --   confirmed by the coach every month with one button, and the customer is told.
 --   One-on-one: nobody picks an hour. The customer sends a request with a few words, and the coach has 24 hours to answer;
---   for a single session the coach's answer sets the time. Classes keep their hours and the 30 minutes of 010.
+--   for a single session the coach's answer sets the time. Before the first training with a coach there is always an
+--   intro call: a booking of kind 'intro', at the price the coach set (businesses.facts 'intro.price', in shekels). Classes keep their hours and the 30 minutes of 010.
 -- Needs 010 to 015. The function "bookings" must be deployed after this.
 
 -- As they were when it was booked: how many visits, over how many months, and where. note: what a customer wrote to a coach.
@@ -40,6 +41,30 @@ language sql stable security definer set search_path = public as $$
     case when l.mode = 'online' or exists (select 1 from businesses where id = l.business_id and kind = 'pt') then 1 else 2 end) = 1;
 $$;
 
+-- The coach's price for the intro call, or null when it is not set yet. 0 is a free call.
+create or replace function public.intro_price(p_business uuid) returns int
+language sql stable security definer set search_path = public as $$
+  select case when jsonb_typeof(facts->'intro.price') = 'number' then round((facts->>'intro.price')::numeric * 100)::int end from businesses where id = p_business;
+$$;
+
+-- As in 015, and whoever trains one-on-one has to set the price of the intro call.
+create or replace function public.business_missing(p_id uuid) returns text[]
+language sql stable security definer set search_path = public as $$
+  select array_remove(array[
+    case when coalesce(c.phone, '') = '' or cardinality(b.cats) = 0 or cardinality(b.langs) = 0 or b.kind is null then 'details' end,
+    case when b.facts->>'place.mode' is distinct from 'online' and (coalesce(b.address, '') = '' or b.lat is null) then 'location' end,
+    case when not exists (select 1 from listings l where l.business_id = b.id) then 'services' end,
+    case when intro_price(b.id) is null and exists (select 1 from listings l where l.business_id = b.id and is_personal(l)) then 'intro' end,
+    case when b.open_hours is null or not exists (select 1 from jsonb_array_elements(b.open_hours) d where d <> 'null') then 'hours' end,
+    case when length(coalesce(b.bio, '')) < 20 then 'bio' end,
+    case when cardinality(coalesce(b.photos, '{}')) < 3 then 'photos' end,
+    case when cardinality(b.niches) = 0 or not b.facts ? 'common.level' then 'special' end,
+    case when not b.facts ?& '{ins.biz,ins.client,pol.health,pol.cancel}' then 'cover' end,
+    case when not exists (select 1 from partner_declarations d where d.business_id = b.id) then 'declarations' end
+  ], null) || papers_missing(b.id, b.kind, b.team)
+  from businesses b left join business_contacts c on c.business_id = b.id where b.id = p_id;
+$$;
+
 /* ---------- codes ---------- */
 -- Six digits that no other open booking of this business has.
 create or replace function public.fresh_code(p_business uuid) returns text
@@ -60,8 +85,8 @@ declare l listings;
 begin
   new.code := fresh_code(new.business_id);
   select * into l from listings where id = new.listing_id;
-  new.mode := coalesce(l.mode, 'place');
-  if new.kind <> 'session' then
+  new.mode := case when new.kind = 'intro' then 'online' else coalesce(l.mode, 'place') end;
+  if new.kind not in ('session', 'intro') then
     new.sessions := l.sessions;
     new.months := l.months;
   end if;
@@ -106,7 +131,7 @@ begin
     return jsonb_build_object('error', 'bad_code');
   end if;
   select count(*) into v_used from checkins where booking_id = b.id and code is not null;
-  if b.kind = 'session' then
+  if b.kind in ('session', 'intro') then
     if v_used > 0 then return jsonb_build_object('error', 'code_used'); end if;
     if now() < b.starts_at - interval '2 hours' then return jsonb_build_object('error', 'code_early'); end if;
     if now() > b.starts_at + make_interval(mins => coalesce(b.minutes, 60)) + interval '48 hours' then return jsonb_build_object('error', 'code_late'); end if;
@@ -114,7 +139,7 @@ begin
     return jsonb_build_object('error', 'used_up');
   end if;
   insert into checkins (booking_id, code, created_by) values (b.id, b.code, auth.uid());
-  if b.kind <> 'session' then update bookings set code = fresh_code(business_id) where id = b.id; end if;
+  if b.kind not in ('session', 'intro') then update bookings set code = fresh_code(business_id) where id = b.id; end if;
   insert into booking_pushes (booking_id, event) values (b.id, 'arrived');
   return jsonb_build_object('booking', b.id);
 end $$;
@@ -134,12 +159,13 @@ begin
 end $$;
 
 /* ---------- one-on-one: a request without an hour, and 24 hours to answer ---------- */
--- As in 010, with p_note, and nobody picks the time of a one-on-one session.
+-- As in 010, with p_note, and nobody picks the time of a one-on-one session. p_intro: the price of the intro call that the
+-- customer agreed to, in agorot. The first request to a coach is always for that call, and the training is asked for after it.
 drop function public.request_booking(uuid, timestamptz, uuid);
-create function public.request_booking(p_listing uuid, p_starts_at timestamptz, p_gift uuid default null, p_note text default null) returns uuid
+create function public.request_booking(p_listing uuid, p_starts_at timestamptz, p_gift uuid default null, p_note text default null, p_intro int default null) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare l listings; g bookings; v_price int; v_local timestamp := p_starts_at at time zone 'Asia/Jerusalem'; v_id uuid;
-  v_personal boolean; v_note text := nullif(trim(p_note), '');
+  v_personal boolean; v_intro int; v_note text := nullif(trim(p_note), '');
 begin
   if auth.uid() is null then raise exception 'not_signed_in'; end if;
   if not exists (select 1 from profiles where id = auth.uid() and coalesce(first_name, '') <> '' and deletion_requested_at is null) then
@@ -149,9 +175,18 @@ begin
   select x.* into l from listings x join businesses b on b.id = x.business_id where x.id = p_listing and b.published for update of x;
   if l.id is null then raise exception 'not_offered'; end if;
   v_personal := is_personal(l);
+  if v_personal and exists (select 1 from bookings where user_id = auth.uid() and business_id = l.business_id and kind = 'intro'
+    and (status = 'pending' and expires_at > now() or status = 'approved' and starts_at > now())) then raise exception 'intro_waiting'; end if;
+  if v_personal and not exists (select 1 from bookings where user_id = auth.uid() and business_id = l.business_id and kind = 'intro'
+    and status = 'approved' and starts_at <= now()) then
+    v_intro := intro_price(l.business_id);
+    if v_intro is null then raise exception 'no_intro'; end if;
+    if p_intro is distinct from v_intro then raise exception 'intro_changed'; end if;
+  elsif p_intro is not null then raise exception 'intro_done';
+  end if;
   if l.kind <> 'session' or v_personal then
     p_starts_at := null;
-    if v_personal and l.kind = 'session' and v_note is null then raise exception 'missing_note'; end if;
+    if v_personal and (l.kind = 'session' or v_intro is not null) and v_note is null then raise exception 'missing_note'; end if;
   elsif p_starts_at is null or p_starts_at > now() + interval '60 days' then raise exception 'bad_time';
   elsif p_starts_at < now() + interval '10 minutes' then raise exception 'too_soon';
   elsif jsonb_array_length(l.times) > 0 and not exists (
@@ -169,7 +204,8 @@ begin
   if p_starts_at is not null and l.group_size is not null and (
     select count(*) from bookings where listing_id = l.id and starts_at = p_starts_at and (status = 'approved' or status = 'pending' and expires_at > now())
   ) >= l.group_size then raise exception 'full'; end if;
-  v_price := l.price_agorot;
+  v_price := coalesce(v_intro, l.price_agorot);
+  if v_intro is not null then p_gift := null; end if; -- a present is for a training, not for the call
   if p_gift is not null then
     select * into g from bookings where id = p_gift and user_id = auth.uid() for update;
     if g.id is null or not offer_open(g) or g.business_id <> l.business_id or l.kind <> 'session'
@@ -177,20 +213,21 @@ begin
     v_price := case g.offer when 'free' then 0 else round(l.price_agorot / 2.0) end;
   end if;
   insert into bookings (user_id, business_id, listing_id, service, kind, minutes, price_agorot, gift, starts_at, personal, note, expires_at)
-  values (auth.uid(), l.business_id, l.id, l.name, l.kind, l.minutes, v_price, p_gift, p_starts_at, v_personal, case when v_personal then left(v_note, 300) end,
+  values (auth.uid(), l.business_id, l.id, l.name, case when v_intro is null then l.kind else 'intro' end,
+    case when v_intro is null then l.minutes else 30 end, v_price, p_gift, p_starts_at, v_personal, case when v_personal then left(v_note, 300) end,
     case when v_personal then now() + interval '24 hours' else least(now() + interval '30 minutes', p_starts_at) end)
   returning id into v_id;
   return v_id;
 end $$;
 
--- As in 010. p_starts_at: when a one-on-one session takes place, which the coach decides.
+-- As in 010. p_starts_at: when a one-on-one session or an intro call takes place, which the coach decides.
 drop function public.answer_booking(uuid, boolean);
 create function public.answer_booking(p_id uuid, p_ok boolean, p_starts_at timestamptz default null) returns void
 language plpgsql security definer set search_path = public as $$
 declare v_timed boolean;
 begin
   if auth.uid() is null or not exists (select 1 from bookings where id = p_id and answers_for(business_id)) then raise exception 'not_allowed'; end if;
-  select personal and kind = 'session' into v_timed from bookings where id = p_id;
+  select personal and kind in ('session', 'intro') into v_timed from bookings where id = p_id;
   if p_ok and v_timed then
     if p_starts_at is null then raise exception 'need_time'; end if;
     if p_starts_at < now() + interval '10 minutes' then raise exception 'too_soon'; end if;
@@ -217,7 +254,7 @@ $$;
 create or replace function public.refuse_after_arrival() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.kind = 'session' and exists (select 1 from checkins where booking_id = new.id) then raise exception 'arrived'; end if;
+  if new.kind in ('session', 'intro') and exists (select 1 from checkins where booking_id = new.id) then raise exception 'arrived'; end if;
   return new;
 end $$;
 create trigger bookings_arrived before update of status on public.bookings for each row
@@ -243,7 +280,7 @@ begin
   v_customer := v.event in ('approved', 'declined', 'expired', 'withdrawn', 'arrived', 'month');
   return jsonb_build_object(
     'event', v.event, 'booking', b.id, 'side', case when v_customer then 't' when biz.owner_id is null then 's' else 'p' end,
-    'service', b.service, 'starts_at', b.starts_at, 'expires_at', b.expires_at, 'offer', b.offer, 'personal', b.personal, 'business', biz.name,
+    'service', b.service, 'starts_at', b.starts_at, 'expires_at', b.expires_at, 'offer', b.offer, 'personal', b.personal, 'intro', b.kind = 'intro', 'business', biz.name,
     'month', case v.event when 'month' then v_done when 'month_due' then v_done + 1 end,
     'customer', (select trim(concat_ws(' ', first_name, last_name)) from profiles where id = b.user_id),
     'phones', (select coalesce(jsonb_agg(jsonb_build_object('token', d.token, 'lang', d.lang)), '[]') from push_devices d
@@ -294,6 +331,6 @@ create function public.load_bookings(p_side text) returns table (
 $$;
 
 revoke execute on function public.fresh_code, public.prepare_booking, public.months_begun, public.check_in, public.confirm_month,
-  public.refuse_after_arrival, public.is_personal, public.request_booking, public.answer_booking, public.tend_bookings, public.take_booking_push, public.remind_months, public.load_bookings from public, anon, authenticated;
+  public.refuse_after_arrival, public.is_personal, public.intro_price, public.business_missing, public.request_booking, public.answer_booking, public.tend_bookings, public.take_booking_push, public.remind_months, public.load_bookings from public, anon, authenticated;
 grant execute on function public.check_in, public.confirm_month, public.request_booking, public.answer_booking, public.load_bookings to authenticated;
 grant execute on function public.take_booking_push to service_role;

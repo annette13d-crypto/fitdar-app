@@ -20,6 +20,7 @@ export type Booking = {
   /** The business's phone, for the customer only. */
   phone: string | null;
   service: string;
+  /** A kind of listing, or 'intro': the call before the first training with a coach. */
   kind: string;
   minutes: number | null;
   price_agorot: number;
@@ -87,11 +88,13 @@ export async function loadBookings(side: Side): Promise<Booking[] | null> {
   );
 }
 
+/** `intro`: the price, in agorot, of the intro call the customer agreed to. The first request to a coach is for that call. */
 export async function requestBooking(
   listing: string,
   startsAt: string | null,
   gift: string | null,
   note: string | null,
+  intro: number | null,
 ): Promise<{ result: Outcome; id: string | null }> {
   let id: string | null = null;
   const result = await run(async () => {
@@ -100,6 +103,7 @@ export async function requestBooking(
       p_starts_at: startsAt,
       p_gift: gift,
       p_note: note,
+      p_intro: intro,
     });
     id = asked.data as string | null;
     return asked;

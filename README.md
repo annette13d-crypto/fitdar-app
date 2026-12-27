@@ -63,6 +63,8 @@ How both sides agree that a workout took place (`supabase/migrations/016_check_i
 
 One-on-one services are asked for, not booked at an hour (`is_personal` in the migration, `oneOnOne` in `prototype/app.js`): online coaching, a group size of 1, and what a personal trainer or an online service offers without a group size. The customer writes when suits them, the coach has 24 hours to answer, and for a single session the coach sets the time. Classes keep their fixed hours and 30 minutes.
 
+Before the first one-on-one training with a coach there is always an intro call (a booking of kind `intro`). The coach sets one price for it (`facts['intro.price']`, 0 is free), the customer agrees to it before the request is sent, and the training can be requested once the call took place. Without a price the coach cannot be sent for approval or receive requests.
+
 ## Notifications
 
 - `src/notifications.ts`: news and deals from Fitdar. Everyone signed in reads them under the bell; a phone is notified only after its owner said yes. No purchase needed.

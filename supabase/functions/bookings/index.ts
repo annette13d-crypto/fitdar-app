@@ -19,6 +19,8 @@ type Push = {
   offer: 'free' | 'half' | null;
   /** One-on-one: 24 hours to answer instead of 30 minutes. */
   personal: boolean;
+  /** The call before the first training with a coach. */
+  intro: boolean;
   booking: string;
   side: 't' | 'p' | 's';
   service: string;
@@ -31,6 +33,8 @@ type Push = {
 
 const LOCALE: Record<Lang, string> = { he: 'he-IL', ar: 'ar-u-nu-latn', ru: 'ru-RU', en: 'en-GB' };
 
+const INTRO: Record<Lang, string> = { he: 'שיחת היכרות', ar: 'مكالمة تعارف', ru: 'Ознакомительный звонок', en: 'Intro call' };
+
 /** Title and text. `n` is how many minutes are left to answer, `h` how many hours. */
 function words(p: Push, lang: Lang, n: number): [string, string] {
   const when = p.starts_at
@@ -38,7 +42,7 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
         timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit',
       })
     : '';
-  const what = [p.service, when].filter(Boolean).join(' · ');
+  const what = [p.intro && INTRO[lang], p.service, when].filter(Boolean).join(' · ');
   const h = Math.max(1, Math.round(n / 60));
   const gift = (free: string, half: string) => (p.offer ? ` ${p.offer === 'free' ? free : half}.` : '');
   const texts: Record<Lang, Record<Push['event'], [string, string]>> = {
