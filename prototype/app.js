@@ -652,16 +652,16 @@ V['t-place']=()=>{const p=placeOf(S.place);if(!p)return `<div class="screen"><di
   <p style="margin:16px 0 0">סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים. מדריכות מוסמכות.</p>
   </div><div class="pl-b">
   <h3 class="st">אימונים ומחירים</h3>
-  ${SAMPLE_OFFERS.map((l,i)=>svcRow(l.id,null,l.name,[svcLine(l)],l,i?'':`<span class="pill" style="align-self:flex-start;margin-top:6px">אימון ראשון ${nis(l.price_agorot/125)} במקום ${nis(l.price_agorot/100)}</span>`)).join('')}
+  ${SAMPLE_OFFERS.map(l=>svcRow(l.id,null,l.name,[svcLine(l)],l)).join('')}
   ${p.id=='galim'?factsPart(SAMPLE_BIZ)+teamCards(SAMPLE_BIZ.team):''}
   ${p.tab=='pt'?safetyCard():''}
   </div><div class="pl-c">
   <h3 class="st">מה אומרים מתאמנים</h3>
-  <div class="card"><div class="row"><span class="av s b">מש</span><span class="col grow"><span class="b">מיכל ש.</span><span class="verified">${ic('check')}הזמינה דרך Fitdar</span></span><span class="star">${starSvg}5</span></div><p style="margin:10px 0 0;font-size:15px">קבוצות קטנות באמת, מתייחסים לכל אחת. הגעתי פעם ראשונה עם ההנחה ונשארתי.</p></div>
+  <div class="card"><div class="row"><span class="av s b">מש</span><span class="col grow"><span class="b">מיכל ש.</span><span class="verified">${ic('check')}הזמינה דרך Fitdar</span></span><span class="star">${starSvg}5</span></div><p style="margin:10px 0 0;font-size:15px">קבוצות קטנות באמת, מתייחסים לכל אחת. באתי לשיעור אחד ונשארתי.</p></div>
   <div class="card row" style="margin-top:16px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('lock')}</span><span class="col grow"><span class="b">טלפון של העסק</span><span class="small">אפשר להתקשר ברגע ששולחים בקשת הזמנה.</span></span></div>
   <div class="warn" style="margin-top:10px">Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק. מומלץ להתייעץ עם רופא לפני שמתחילים.</div></div>
  </div></div>
- <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">אימון ראשון</span><span class="b" style="font-size:20px">${nis(p.price*.8)} <s class="small">${nis(p.price)}</s> <span class="small">לאימון</span></span></span>${isPaused(p)?pausedPill:'<button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button>'}</div>
+ <div style="background:#fff;padding:12px 18px 26px;border-top:1px solid var(--line)" class="row"><span class="col grow"><span class="small">מחיר</span><span class="b" style="font-size:20px">${nis(p.price)} <span class="small">לאימון</span></span></span>${isPaused(p)?pausedPill:'<button class="btn" style="width:auto" data-go="t-book">להזמנת אימון</button>'}</div>
 </div>${S.sheet}`};
 
 /* What one service consists of, before booking it. S.svc is its id; the partner sees the same page in the preview. */
@@ -738,14 +738,14 @@ V['t-joined']=()=>{const p=joinPlace(),online=p.kind=='online',g=p.groups&&p.gro
 const DAYS=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
 const longDay=d=>d.toLocaleDateString(LOCALE[S.ui],{weekday:'long',day:'numeric',month:'long'});
 const SLOTS=[['07:00','3 מקומות'],['08:15','מלא'],['09:30','5 מקומות'],['12:00','2 מקומות'],['18:00','4 מקומות'],['19:15','מקום אחרון']];
-V['t-book']=()=>{const base=80,first=16,tot=base-first,have=4000;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
+V['t-book']=()=>{const tot=80,have=4000;return `<div class="screen"><div class="body">${back('t-place','הזמנת אימון')}
  <div class="card row">${thumb(PLACES[0],52)}<span class="col grow"><span class="b">פילאטיס מכשירים</span><span class="small">סטודיו גלים · 50 דק׳</span></span></div>
  <h3 class="st">מתי? <span class="small">${DAYS[S.day].toLocaleDateString(LOCALE[S.ui],{month:'long',year:'numeric'})}</span></h3>
  <div class="days">${DAYS.map((d,i)=>`<button class="day ${S.day==i?'on':''}" data-act="day:${i}"><small>${dayTag(d.getDay())}</small>${d.getDate()}</button>`).join('')}</div>
  <h3 class="st">שעה</h3>
  <div class="slots">${SLOTS.map(([t,l],i)=>`<button class="slot ${S.slot==i?'on':''} ${l=='מלא'?'full':''}" ${l=='מלא'?'disabled':`data-act="slot:${i}"`}>${t}<small>${l}</small></button>`).join('')}</div>
  <h3 class="st">סיכום</h3>
- <div class="card sum"><div class="it"><span>אימון</span><span>${nis(base)}</span></div><div class="it" style="color:var(--blue);font-weight:700"><span>אימון ראשון דרך Fitdar, 20%</span><span>−${nis(first)}</span></div>
+ <div class="card sum"><div class="it"><span>אימון</span><span>${nis(tot)}</span></div>
  <div class="it tot"><span>לתשלום</span><span>${nis(tot)}</span></div></div>
  ${payPick(tot*100,'כרטיס שמור •••• 4821',have)}
  <h3 class="st">ביטול ואי-הגעה</h3>
