@@ -73,7 +73,7 @@ async function all(table, cols, order) {
   }
 }
 async function load() {
-  const [biz, contacts, people, rates, signups, reviews, sales, apps] = await Promise.all([
+  const [biz, contacts, people, rates, signups, reviews, sales, apps, launch] = await Promise.all([
     all('businesses', '*, listings(*), certificates(*)', 'created_at'),
     all('business_contacts', '*', 'business_id'),
     all('profiles', 'id, email, full_name, first_name, last_name, phone, city, sports, staff_role, active, created_at, deletion_requested_at', 'created_at'),
@@ -82,9 +82,10 @@ async function load() {
     all('reviews', '*', 'created_at'),
     isAdmin() ? all('sales', '*', 'sold_on') : [],
     all('partner_applications', '*', 'created_at'),
+    sb.from('app_launch').select('launched_at').single().then(must),
   ]);
   biz.forEach(b => b.listings.sort((x, y) => x.created_at.localeCompare(y.created_at)));
-  S.biz = biz; S.sales = sales; S.reviews = reviews; S.apps = apps;
+  S.biz = biz; S.sales = sales; S.reviews = reviews; S.apps = apps; S.launchedAt = launch?.launched_at || null;
   S.signups = signups.filter(p => !p.email.endsWith('@example.com')); // our own test of the form
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
@@ -173,6 +174,9 @@ function bars(rows, fmt, label) {
 }
 
 /* ---------- overview ---------- */
+/* The day the app is in the App Store starts everybody's 3 months without commission. Founders only, once. */
+const vLaunch = () => !isOwner() ? '' : S.launchedAt ? `<p class="small mute">האפליקציה ב-App Store מ-${day(S.launchedAt)}. מאז נספרים 3 החודשים בלי עמלה של כל עסק.</p>`
+  : `<section class="card"><h2>יום ההשקה ב-App Store</h2><p>3 החודשים בלי עמלה עוד לא התחילו לאף עסק. לוחצים כאן פעם אחת, ביום שבו האפליקציה זמינה להורדה ב-App Store, והספירה מתחילה.</p><button class="btn" data-act="launch">האפליקציה ב-App Store</button></section>`;
 function vHome() {
   const live = S.biz.filter(b => b.published), wait = S.biz.filter(sent), paper = S.biz.filter(docs), week = Date.now() - 7 * 864e5;
   const fresh = S.people.filter(p => new Date(p.created_at) > week).length, m = isoDay().slice(0, 7);
@@ -190,7 +194,7 @@ function vHome() {
       ${isAdmin() ? `<button class="kpi" data-act="tab" data-v="money"><b>${nis(inc)}</b><span>העמלות שלנו החודש, לפני מע״מ</span></button>` : ''}</div>
     <div class="two"><section class="card"><h2>עסקים שמחכים לכם</h2>${wait.length ? `<div class="list">${wait.slice(0, 6).map(b => `<div><div class="t"><strong>${esc(b.name)}</strong><br><span class="small mute">${esc(sportsOf(b))}, ${esc(b.city)}</span></div>${status(b)}<button class="btn g s" data-act="biz-edit" data-v="${b.id}">בדיקה</button></div>`).join('')}</div>` : '<p class="empty">אין עסקים שמחכים לאישור.</p>'}</section>
     <section class="card"><h2>מה חדש</h2>${last.length ? `<div class="list">${last.map(x => `<div><div class="t"><strong>${esc(x.t)}</strong><br><span class="small mute">${esc(x.s)}</span></div><span class="small mute">${day(x.at)}</span></div>`).join('')}</div>` : '<p class="empty">כשיצטרפו עסקים ומתאמנים, תראו אותם כאן.</p>'}</section></div>
-    <section class="card"><h2>מתאמנים חדשים לפי שבוע</h2>${S.people.length ? bars(weeks, v => v.toLocaleString('he-IL'), 'מתאמנים חדשים בכל שבוע, 12 שבועות אחרונים') : '<p class="empty">עוד אין מתאמנים רשומים באפליקציה.</p>'}</section></div>`;
+    <section class="card"><h2>מתאמנים חדשים לפי שבוע</h2>${S.people.length ? bars(weeks, v => v.toLocaleString('he-IL'), 'מתאמנים חדשים בכל שבוע, 12 שבועות אחרונים') : '<p class="empty">עוד אין מתאמנים רשומים באפליקציה.</p>'}</section>${vLaunch()}</div>`;
 }
 
 /* ---------- businesses ---------- */
@@ -262,7 +266,7 @@ function vBizForm() {
     ${factBoxes(D.facts)}
     <fieldset><legend>הכללים של העסק</legend><label>מה חשוב לדעת לפני שמזמינים? מופיע בעמוד<textarea name="house_rules" maxlength="1500">${esc(D.house_rules)}</textarea></label></fieldset>
     <fieldset><legend>עמלה</legend><label class="ck"><input type="checkbox" name="nonprofit" ${D.nonprofit ? 'checked' : ''}>עמותה או מלכ״ר שבדקנו, בלי עמלה</label>
-      <p class="small mute">${D.nonprofit_claimed && !D.nonprofit ? 'העסק כתב שהוא עמותה. בדקו את האישור לפני שמסמנים. ' : ''}${D.nonprofit || D.free_until && !D.published ? '' : D.free_until ? new Date(D.free_until) > new Date() ? `בלי עמלה עד ${day(D.free_until)}, 3 החודשים הראשונים.` : `3 החודשים הראשונים נגמרו ב-${day(D.free_until)}.` : '3 החודשים הראשונים בלי עמלה. הספירה מתחילה רק כשהעמוד מאושר ועולה לאפליקציה.'}</p></fieldset>
+      <p class="small mute">${D.nonprofit_claimed && !D.nonprofit ? 'העסק כתב שהוא עמותה. בדקו את האישור לפני שמסמנים. ' : ''}${D.nonprofit || D.free_until && !D.published ? '' : D.free_until ? new Date(D.free_until) > new Date() ? `בלי עמלה עד ${day(D.free_until)}, 3 החודשים הראשונים.` : `3 החודשים הראשונים נגמרו ב-${day(D.free_until)}.` : '3 החודשים הראשונים בלי עמלה. הספירה מתחילה רק כשהאפליקציה זמינה ב-App Store והעמוד מאושר ובאוויר.'}</p></fieldset>
     <fieldset><legend>רק לצוות</legend><div class="grid"><label>טלפון ליצירת קשר<input name="phone" type="tel" dir="ltr" maxlength="40" value="${esc(D.phone)}"></label><label>מייל<input name="email" type="email" dir="ltr" maxlength="200" value="${esc(D.email)}"></label><label>שם בעל/ת העסק<input name="owner_name" maxlength="120" value="${esc(D.owner_name)}"></label><label>מספר עוסק, חברה או עמותה<input name="reg_no" dir="ltr" inputmode="numeric" pattern="[0-9]{8,9}" value="${esc(D.reg_no)}"></label><label>הערות<input name="notes" maxlength="1000" value="${esc(D.notes)}"></label></div></fieldset>
     ${vLacking()}<div class="foot"><label class="ck"><input type="checkbox" name="published" ${D.published ? 'checked' : ''}>מופיע באפליקציה</label><span class="sp"></span><p class="err" role="alert"></p><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`);
   if (was) d.scrollTop = y;
@@ -475,6 +479,7 @@ const A = {
   tab: v => { S.tab = v; draw(); scrollTo(0, 0); }, 'go-biz': v => { Object.assign(S, { tab: 'biz', st: v, q: '', kind: '', cat: '', city: '' }); draw(); scrollTo(0, 0); },
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
+  launch: () => sure('האפליקציה כבר ב-App Store?', `3 החודשים בלי עמלה יתחילו היום ל-${S.biz.filter(b => b.published).length} העסקים שבאוויר, ולכל עסק אחר ביום שהעמוד שלו עולה. אי אפשר לבטל.`, 'launch', '', 'כן, מתחילים לספור', false),
   'biz-new': () => openBiz(), 'biz-edit': v => openBiz(S.biz.find(b => b.id === v)),
   pub: async v => { const b = S.biz.find(x => x.id === v), l = lacking(b); if (!b.published && l.length) return toast(`אי אפשר לפרסם. חסר: ${l.join(', ')}.`); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
   link: v => { Object.assign(L, { biz: v, person: '', q: '' }); vLink(); }, 'link-person': v => { Object.assign(L, { biz: '', person: v, q: '' }); vLink(); },
@@ -504,6 +509,7 @@ const A = {
   'mate-del': v => { const p = S.team.find(x => x.id === v); sure('להסיר את הגישה?', `${esc(nameOf(p) || p.email)} לא יוכלו להיכנס לניהול. אפשר להוסיף אותם שוב בכל רגע.`, 'mate', v, 'הסרת גישה'); },
 };
 const DO = {
+  launch: async () => { must(await sb.rpc('launch_app')); closeDlg(); await reload('הספירה התחילה.'); },
   app: deleteApp, link: id => linkAccount(...id.split(':')),
   unlink: async id => { if (!await setOwner(S.biz.find(x => x.id === id), null)) throw CHANGED; closeDlg(); await reload('החשבון נותק. העסק נשאר אצלנו.'); },
   rev: async id => { if (!must(await sb.from('reviews').delete().eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הביקורת נמחקה.'); },
