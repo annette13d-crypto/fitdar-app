@@ -238,7 +238,7 @@ const tick=()=>S.role=='p'?'partner':'terms';
 const agreeTerms=()=>agree(tick(),`<span>קראתי ואני מאשר/ת:</span> ${S.role=='p'?legal('partner-terms','תנאי השותפים'):legal('terms','תנאי השימוש')} · ${legal('privacy','מדיניות הפרטיות')}`);
 const mustAgree=()=>S.scr=='join'&&!S.ok[tick()]?{[tick()]:'צריך לאשר כדי להמשיך'}:{};
 /* the partners' dashboard on the website (web/): the same partner screens in a browser, without the trainee side */
-const WEB=!!window.FITDAR_WEB;
+const WEB=!!window.FITDAR_WEB,DEMO=window.FITDAR_DEMO; /* DEMO: the preview on the website, web/demo.js */
 const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple',ic('apple'),'Apple'],['google','<b style="color:var(--blue);font-size:19px">G</b>','Google']].slice(WEB?1:0).map(([k,i,l])=>`<button class="btn ghost" data-act="login:${k}" ${S.busy?'disabled':''}>${S.busy==k?'מתחברים…':`${i}המשך עם ${l}`}</button>`).join('')}</div>`;
 const mailField=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1);
 const mailFields=()=>mailField()+field('pass','סיסמה','type="password" autocomplete="current-password"',1);
@@ -1321,7 +1321,13 @@ V['p-team']=()=>section('המאמנים והצוות','כל מאמן/ת עם פ�
 V['p-papers']=()=>section('מסמכי העסק','כך אנחנו מוודאים שהעסק אמיתי ומבוטח. רק Fitdar רואה אותם, המתאמנים לא.',papersPart(myBiz()));
 V['p-photos']=()=>section('תמונות',`עד ${PHOTOS_MAX} תמונות כלליות של המקום, הציוד והאימונים. צריך לפחות ${PHOTOS_MIN}.`,`${photosPart(myBiz())}<p class="note" style="margin-top:12px">התמונה הראשונה היא זו שמופיעה בחיפוש. לוחצים על תמונה כדי להחליף סדר או להסיר. תמונות של שירות מוסיפים בתוך השירות.</p>`);
 V['p-certs']=()=>section('תעודות מאמן/ת','בלי תעודת הסמכה אי אפשר לפרסם את העמוד. אתם מחליטים אם מתאמנים יראו אותה.',certsPart(myBiz()));
-V['p-preview']=()=>livePlace(placeRowOf({...myBiz(),listings:S.services||[]}));
+V['p-preview']=()=>WEB?demoPage():livePlace(placeRowOf({...myBiz(),listings:S.services||[]}));
+/* On the website the preview is the app itself in a phone (web/demo.js), as a trainee sees it. Drawing it again would start it over, so render() only hands it what is new. */
+const demoPage=()=>`<div class="screen"><div class="body demo"><div class="demo-t">${back('p-listing','כך רואים אתכם ב-Fitdar')}<p class="sub">זו הדגמה של האפליקציה באייפון, כמו שמתאמנים רואים אותה. אפשר לגלול, לפתוח אימון ולראות איך מזמינים. שום דבר לא נשלח.</p><button class="btn" data-act="back:p-listing">חזרה לעריכה</button></div>
+ <div class="demo-box"><div class="demo-phone"><iframe src="demo.html" title="Fitdar"></iframe></div></div></div></div>`;
+const demoFrame=()=>S.scr=='p-preview'&&phone.querySelector('.demo iframe');
+window.fitdarShow=()=>({ui:S.ui,business:{...myBiz(),listings:S.services||[]},reviews:myBiz().published?S.reviews&&S.reviews.list:[]});
+function fitDemo(){const b=phone.querySelector('.demo-box');if(b)b.style.setProperty('--k',Math.min(1,b.clientWidth/417,b.clientHeight/876))}
 /* everything about the account in one place */
 const setRow=([i,a,act,sub])=>`<button class="it" style="width:100%;text-align:start;min-height:56px" ${/^[ps]-/.test(act)?`data-go="${act}"`:`data-act="${act}"`}>${ic(i)}<span class="grow b">${a}</span>${sub?`<span class="small">${sub}</span>`:''}${ic('chev')}</button>`;
 const bizLogo=(b,size)=>b.logo?`<img class="logo" src="${esc(b.logo)}" alt="" style="width:${size}px;height:${size}px">`:`<span class="logo" style="width:${size}px;height:${size}px;font-size:${size*.4}px">${b.id?esc([...b.name.trim()][0]||''):ic('store')}</span>`;
@@ -1537,7 +1543,7 @@ function tr(text){
 }
 /* the texts say iPhone; on an iPad they say iPad */
 function sayPad(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode,s=t.data.replace(/אייפון/g,'אייפד').replace(/iPhone/g,'iPad').replace(/آيفون/g,'آيباد');if(s!=t.data)t.data=s}}
-function translate(root){inMyLanguage(root);if(isPad&&!WEB)sayPad(root)}
+function translate(root){inMyLanguage(root);if(isPad&&!WEB&&!DEMO)sayPad(root)}
 function inMyLanguage(root){
  if(S.ui=='he')return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())w.currentNode.data=tr(w.currentNode.data);
@@ -1571,13 +1577,13 @@ function sideMenu(){
 /* nobody sees the app without an account; only the design page in a browser shows every screen */
 const OPEN=['welcome','t-auth','p-auth','join'];
 function render(){
- if(WEB)S.scr=webPage(S.scr);
+ if(WEB){S.scr=webPage(S.scr);const w=demoFrame();if(w){w.contentWindow.fitdarDemo?.();return}}
  if(inApp()&&!S.user&&!OPEN.includes(S.scr)){S.scr='welcome';S.sheet='';hist.length=0}
  const f=V[S.scr]||V.welcome,screen=[S.scr,S.step].join(),spots=screen==drawn?[...phone.querySelectorAll(SCROLLS)].map(e=>[e.className,e.scrollTop,e.scrollLeft]):[];drawn=screen;
  let h=f();if(!S.user&&SAMPLE.includes(S.scr))h=h.replace('<div class="body">','<div class="body">'+sampleNote());if(S.sheet&&!h.includes(S.sheet))h+=S.sheet;if(S.toast)h+=`<div class="toast" role="status">${ic(S.toastBad?'alert':'check')}${S.toast}</div>`;phone.innerHTML=h;phone.dataset.scr=S.scr;sideMenu();
  phone.querySelectorAll('[data-f]').forEach(i=>i.value=S.f[i.dataset.f]??'');phone.querySelectorAll('[data-ok]').forEach(i=>i.checked=!!S.ok[i.dataset.ok]);
  phone.querySelectorAll('[data-town]').forEach(i=>{const t=TOWNS.find(x=>x.he==townValue(i.dataset.town));i.value=S.typed[i.dataset.town]??(t?t[S.ui]||t.en:'')});
- document.documentElement.lang=S.ui;document.documentElement.dir=rtl()?'rtl':'ltr';translate(phone);
+ document.documentElement.lang=S.ui;document.documentElement.dir=rtl()?'rtl':'ltr';translate(phone);fitDemo();
  for(const e of phone.querySelectorAll(SCROLLS)){const i=spots.findIndex(s=>s[0]==e.className);if(i>=0){const[[,y,x]]=spots.splice(i,1);e.scrollTop=y;e.scrollLeft=x}}
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==S.scr));syncMap()}
 /* only the partners' pages exist on the website */
@@ -1586,6 +1592,7 @@ const webPage=s=>!S.user||s=='welcome'?'p-auth':/^t-/.test(s)||s=='join'?partner
 const ROOTS=['welcome','t-home','p-home'];
 function go(s,isBack){
  if(WEB)s=webPage(s);
+ if(DEMO&&!DEMO.has(s))return toast(DEMO.note);
  if(S.user&&!S.user.business&&/^p-/.test(s)&&!['p-auth','p-profile','p-none'].includes(s)){S.role=S.side='p';s='join'} /* nothing to show without a business */
  if(s!=S.scr){if(ROOTS.includes(s))hist.length=0;else if(!isBack)hist.push(S.scr)}
  if(s=='t-map'&&wide())s='t-search'; /* the map is already there, beside the list */
@@ -2144,11 +2151,12 @@ const nav=document.getElementById('nav');let grp='';
 nav.innerHTML=SCREENS.map(([id,l,g],i)=>{let h='';if(g!=grp&&i){grp=g;h=`<h2>${g=='מתאמנים'?'אפליקציית מתאמנים':'אפליקציית שותפים (נייד)'}</h2>`}else if(!i)grp=g;return h+`<button data-go="${id}"><span class="n">${i+1}</span>${l}</button>`}).join('');
 function fromHash(){const h=location.hash.slice(1);S.scr=V[h]?h:'welcome';S.sheet='';render()}
 addEventListener('hashchange',fromHash);
-addEventListener('resize',()=>{if(S.scr=='t-map'&&wide()){S.scr='t-search';render()}else syncMap()});
+addEventListener('resize',()=>{fitDemo();if(S.scr=='t-map'&&wide()){S.scr='t-search';render()}else syncMap()});
 try{loadPrefs(JSON.parse(localStorage.getItem('fitdar-prefs')))}catch{}
 S.book.p=samplePartner();
 if(WEB)S.waking=window.FITDAR_WEB.link?'link':'session'; /* until we know who is signed in */
 fromHash();
 native({type:'auth:ready'});
 native({type:'wearables:refresh'});
+if(DEMO)DEMO.start({S,setUser,go,render,toast,typing});
 }

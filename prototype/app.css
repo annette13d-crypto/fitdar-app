@@ -341,3 +341,12 @@ span.logo{background:var(--blue2);border:0}
 @media (max-width:360px){.tk .pic{width:82px}.tk .in{padding-inline:10px 6px}.tk .cost{padding-inline-end:12px}}
 
 .chips.wrap .chip{max-width:100%;white-space:normal;height:auto;min-height:44px;text-align:start}
+
+/* the preview on the website: the app in a phone, scaled to fit (fitDemo in app.js) */
+.body.demo{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+.demo-t .btn{display:none}
+.demo-t .top{margin-bottom:6px}
+.demo-t .sub{font-size:14px;margin-bottom:10px}
+.demo-box{flex:1;min-height:0;position:relative;overflow:hidden}
+.demo-phone{position:absolute;top:0;left:50%;width:417px;height:876px;padding:12px;border-radius:66px;background:var(--ink);transform-origin:0 0;transform:scale(var(--k,.6)) translateX(-50%)}
+.demo-phone iframe{display:block;width:393px;height:852px;border:0;border-radius:54px;background:var(--paper)}
