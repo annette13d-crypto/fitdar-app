@@ -9,7 +9,8 @@ run() { # folder, screens, device names in order of preference
   [[ -z $ONLY || $ONLY == "$dir" ]] || return 0
   local t; t=$(type_of "$@"); id=$(xcrun simctl create "shots $dir" "$t" "$RUNTIME") || { echo "::warning::no device for $dir ($t)"; return; }
   xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" > /dev/null
-  xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
+  local t9=9:41; [[ $dir == ipad* ]] && t9=2027-01-12T09:41:00.000+02:00 # an iPad also shows the date
+  xcrun simctl status_bar "$id" override --time "$t9" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
   xcrun simctl install "$id" "$APP"
   # The first start of a simulator can take minutes; its own start screen is a small picture.
   for i in $(seq 40); do

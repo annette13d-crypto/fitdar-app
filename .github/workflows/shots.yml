@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [iphone-6.9, iphone-6.3, iphone-6.5]
+        device: [iphone-6.9, iphone-6.3, iphone-6.5, ipad-13]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
