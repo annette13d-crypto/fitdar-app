@@ -1,7 +1,8 @@
 // Tells a business about a booking request, and a customer about the answer.
 //
-// The database calls this whenever a booking changes (send_booking_push in migration 010) with the id of one waiting
-// notification. The id cannot be guessed and works once, so a call from anyone else finds nothing.
+// The database calls this whenever a booking changes (send_booking_push in migration 010), someone arrives or a month of
+// coaching is confirmed or due (016), with the id of one waiting notification. The id cannot be guessed and works once,
+// so a call from anyone else finds nothing.
 // Uses the same Apple key as "notify": APNS_KEY and APNS_KEY_ID.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
@@ -12,7 +13,9 @@ const APNS = 'https://api.push.apple.com/3/device/';
 
 type Lang = 'he' | 'ar' | 'ru' | 'en';
 type Push = {
-  event: 'request' | 'remind' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn';
+  event: 'request' | 'remind' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn' | 'arrived' | 'month' | 'month_due';
+  /** Which month of online coaching. */
+  month: number | null;
   offer: 'free' | 'half' | null;
   booking: string;
   side: 't' | 'p' | 's';
@@ -44,6 +47,9 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       expired: [`לא התקבלה תשובה: ${p.business}`, `${what}. ההזמנה בוטלה ולא חויבתם.`],
       cancelled: [`ההזמנה בוטלה: ${p.customer}`, what],
       withdrawn: [`העסק ביטל את ההזמנה: ${p.business}`, `${what}. מגיע לכם החזר מלא.${gift('קיבלתם אימון חינם', 'קיבלתם 50% הנחה על אימון אחר')}`],
+      arrived: [`ההגעה אושרה: ${p.business}`, `${what}. הקוד שלכם התקבל. לא הייתם שם? כתבו לנו מהאפליקציה.`],
+      month: [`חודש ${p.month} אושר: ${p.business}`, `${p.service}. המאמן אישר את החודש.`],
+      month_due: [`לאשר את חודש ${p.month}: ${p.customer}`, `${p.service}. התחיל חודש חדש. מאשרים בלחיצה בלוח הבקרה.`],
     },
     ar: {
       request: [`طلب حجز: ${p.customer}`, `${what}. يجب الرد خلال ${Math.min(n, 20)} دقيقة.`],
@@ -53,6 +59,9 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       expired: [`لم يصل رد: ${p.business}`, `${what}. أُلغي الحجز ولم يتم خصم أي مبلغ.`],
       cancelled: [`أُلغي الحجز: ${p.customer}`, what],
       withdrawn: [`ألغى المكان الحجز: ${p.business}`, `${what}. يحق لكم استرداد كامل المبلغ.${gift('حصلتم على تدريب مجاني', 'حصلتم على خصم 50% على تدريب آخر')}`],
+      arrived: [`تم تأكيد الوصول: ${p.business}`, `${what}. تم استلام رمزكم. لم تكونوا هناك؟ اكتبوا لنا من التطبيق.`],
+      month: [`تم تأكيد الشهر ${p.month}: ${p.business}`, `${p.service}. أكّد المدرب هذا الشهر.`],
+      month_due: [`تأكيد الشهر ${p.month}: ${p.customer}`, `${p.service}. بدأ شهر جديد. أكّدوه بضغطة من لوحة التحكم.`],
     },
     ru: {
       request: [`Запрос на запись: ${p.customer}`, `${what}. Ответьте в течение ${Math.min(n, 20)} мин.`],
@@ -62,6 +71,9 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       expired: [`Ответа не было: ${p.business}`, `${what}. Запись отменена, деньги не списаны.`],
       cancelled: [`Запись отменена: ${p.customer}`, what],
       withdrawn: [`Заведение отменило запись: ${p.business}`, `${what}. Вам полагается полный возврат.${gift('Вам подарили бесплатную тренировку', 'Вам дали скидку 50% на другую тренировку')}`],
+      arrived: [`Приход подтверждён: ${p.business}`, `${what}. Ваш код принят. Вас там не было? Напишите нам из приложения.`],
+      month: [`Месяц ${p.month} подтверждён: ${p.business}`, `${p.service}. Тренер подтвердил этот месяц.`],
+      month_due: [`Подтвердите месяц ${p.month}: ${p.customer}`, `${p.service}. Начался новый месяц. Подтвердите его в панели управления.`],
     },
     en: {
       request: [`Booking request: ${p.customer}`, `${what}. Please answer within ${Math.min(n, 20)} minutes.`],
@@ -71,6 +83,9 @@ function words(p: Push, lang: Lang, n: number): [string, string] {
       expired: [`No answer: ${p.business}`, `${what}. The booking was cancelled and you weren't charged.`],
       cancelled: [`Booking cancelled: ${p.customer}`, what],
       withdrawn: [`The business cancelled: ${p.business}`, `${what}. You get a full refund.${gift('They gave you a free session', 'They gave you 50% off another session')}`],
+      arrived: [`Arrival confirmed: ${p.business}`, `${what}. Your code was accepted. Weren't there? Write to us from the app.`],
+      month: [`Month ${p.month} confirmed: ${p.business}`, `${p.service}. The coach confirmed this month.`],
+      month_due: [`Confirm month ${p.month}: ${p.customer}`, `${p.service}. A new month has begun. Confirm it with one tap on your dashboard.`],
     },
   };
   return (texts[lang] ?? texts.he)[p.event];

@@ -2,8 +2,8 @@
 
 Expo SDK 58 project. The app shows the Hebrew screens from `prototype/` inside a native shell
 (icon, launch screen, haptics, safe areas). Everything is bundled, so it works offline.
-Accounts, profiles, places, the map, a partner's own page and watch connections are real. Bookings, charges and
-QR scan wait for payments. Someone looking around without an account sees sample places.
+Accounts, profiles, places, the map, a partner's own page and watch connections are real, and so are bookings and
+checking in. Charges wait for payments. Someone looking around without an account sees sample places.
 
 - Bundle ID: `com.fitdar.app` (can change until the first upload, not after)
 - `npm run screens` rebuilds the app screens and the home-screen web app (`web-preview/`, not committed) after `prototype/` changes
@@ -52,6 +52,14 @@ Apple Watch is the exception: Apple shares its data only through Apple Health on
   - `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`, `GARMIN_PUSH_KEY`. Redirect URL: the same address ending in `/callback/garmin`. Needs approval in the Garmin Connect Developer Program (Starter).
 - Strava and WHOOP sign-ins stay in the phone's keychain and the phone reads the data itself.
 - Garmin answers no questions, it sends new workouts to us. In Garmin's portal, set activities, sleeps, dailies, deregistrations and user permission changes to **push** to `https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/wearables/push/garmin/<GARMIN_PUSH_KEY>`. They wait in `garmin_workouts` and `garmin_days` for at most 35 days, linked to the Fitdar account. Only workouts from the moment of connecting arrive.
+
+## Checking in
+
+How both sides agree that a workout took place (`supabase/migrations/016_check_in.sql`). It follows from the kind of service:
+
+- Session, pass, membership, course: the customer has a 6-digit code. They say it, write it or show it as a QR code, and the business types or scans it (`src/Scanner.tsx`). The app never shows the code to the business. Anything with more than one visit gets a new code after each.
+- Online coaching: no code. The coach confirms each month with a button, and the customer is notified. There is a code only for meeting in person.
+- A session's code works from 2 hours before it starts until 48 hours after it ends. 10 wrong codes in 10 minutes, or 60 in a day, and the business has to wait.
 
 ## Notifications
 

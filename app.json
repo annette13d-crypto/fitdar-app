@@ -3,7 +3,7 @@
     "name": "Fitdar",
     "slug": "fitdar",
     "scheme": "fitdar",
-    "version": "0.6.2",
+    "version": "0.6.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -26,7 +26,7 @@
       },
       "infoPlist": {
         "CFBundleDevelopmentRegion": "he",
-        "NSCameraUsageDescription": "המצלמה משמשת לצילום תמונת פרופיל, תמונות של העסק ותעודות ב-Fitdar.",
+        "NSCameraUsageDescription": "המצלמה משמשת לסריקת קוד הכניסה של לקוחות, ולצילום תמונת פרופיל, תמונות של העסק ותעודות ב-Fitdar.",
         "CFBundleLocalizations": [
           "he"
         ]
@@ -43,6 +43,14 @@
       "expo-apple-authentication",
       "expo-web-browser",
       "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "המצלמה משמשת לסריקת קוד הכניסה של לקוחות, ולצילום תמונת פרופיל, תמונות של העסק ותעודות ב-Fitdar.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       [
         "expo-location",
         {

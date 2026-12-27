@@ -46,6 +46,7 @@ import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/pla
 import { paperAddress } from './src/photos';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
 import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
+import { Scanner, type ScanWords } from './src/Scanner';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
@@ -96,6 +97,9 @@ type ScreenMessage =
   | { type: 'booking:answer'; id: string; ok: boolean; side: bookings.Side }
   | { type: 'booking:withdraw'; id: string; offer: bookings.Offer | null; side: bookings.Side }
   | { type: 'booking:cancel'; id: string }
+  | { type: 'booking:checkin'; code: string; booking: string | null; side: bookings.Side }
+  | { type: 'booking:month'; id: string; side: bookings.Side }
+  | { type: 'scan:open'; words: ScanWords }
   | { type: 'push:allow'; lang: string }
   | { type: 'listings:load'; business: string }
   | { type: 'listings:save'; business: string; listing: Listing }
@@ -153,13 +157,15 @@ type NativeMessage =
   | { type: 'bookings:state'; side: bookings.Side; bookings: bookings.Booking[] | null }
   | { type: 'booking:result'; action: string; result: Outcome; id: string | null }
   | { type: 'booking:open'; booking: string; side: string }
-  | { type: 'booking:ping' };
+  | { type: 'booking:ping' }
+  | { type: 'scan:code'; code: string };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const web = useRef<WebView<object>>(null);
   const [map, setMap] = useState<MapRequest | null>(null);
+  const [scan, setScan] = useState<ScanWords | null>(null);
 
   const hideSplash = useCallback(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -469,6 +475,21 @@ export default function App() {
           send({ type: 'booking:result', action: message.type, result, id: message.id });
           break;
         }
+        case 'booking:checkin': {
+          const { result, id } = await bookings.checkIn(message.code, message.booking);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id });
+          break;
+        }
+        case 'booking:month': {
+          const result = await bookings.confirmMonth(message.id);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
+          break;
+        }
+        case 'scan:open':
+          setScan(message.words);
+          break;
         case 'push:allow':
           await notifications.allowBookings(message.lang);
           await sendNews();
@@ -604,6 +625,14 @@ export default function App() {
         hideKeyboardAccessoryView
         allowsLinkPreview={false}
         textZoom={100}
+      />
+      <Scanner
+        words={scan}
+        onCode={(code) => {
+          setScan(null);
+          send({ type: 'scan:code', code });
+        }}
+        onClose={() => setScan(null)}
       />
       <PlacesMap request={map} onPick={(id) => send({ type: 'map:pick', id })} />
     </View>

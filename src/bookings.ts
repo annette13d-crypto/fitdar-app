@@ -26,7 +26,7 @@ export type Booking = {
   /** Single sessions only. */
   starts_at: string | null;
   status: 'pending' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn';
-  /** Once approved. */
+  /** Once approved, and for the customer only: the business has to hear it from them. */
   code: string | null;
   created_at: string;
   /** Without an answer by then, the request closes by itself. */
@@ -37,6 +37,17 @@ export type Booking = {
   offer_open: boolean;
   /** The cancelled booking whose offer paid for this one. */
   gift: string | null;
+  /** What a pass or a course includes; null when there is no limit. */
+  sessions: number | null;
+  months: number | null;
+  approved_at: string | null;
+  /** How many times the customer's code was entered. */
+  used: number;
+  /** Online coaching: months the coach confirmed, and months that began and wait for it. */
+  months_done: number;
+  months_due: number;
+  /** The last visits and confirmed months, newest first. */
+  visits: { at: string; month: number | null }[];
   customer: string | null;
   customer_photo: string | null;
 };
@@ -95,4 +106,22 @@ export function withdrawBooking(id: string, offer: Offer | null): Promise<Outcom
 
 export function cancelBooking(id: string): Promise<Outcome> {
   return run(async () => supabase.rpc('cancel_booking', { p_id: id }));
+}
+
+/** The business enters the code its customer gave. `booking` when it was picked first; otherwise the code finds it. */
+export async function checkIn(code: string, booking: string | null): Promise<{ result: Outcome; id: string | null }> {
+  let answer: { booking?: string; error?: string } | null = null;
+  const result = await run(async () => {
+    const asked = await supabase.rpc('check_in', { p_code: code, p_booking: booking });
+    answer = asked.data as typeof answer;
+    return asked;
+  });
+  const { error, booking: id } = (answer ?? {}) as { booking?: string; error?: string };
+  // A wrong code is an answer and not a failure, so that our server can count it.
+  return { result: error ? { status: 'error', reason: error } : result, id: id ?? null };
+}
+
+/** Online coaching: the coach confirms the next month that began. */
+export function confirmMonth(id: string): Promise<Outcome> {
+  return run(async () => supabase.rpc('confirm_month', { p_booking: id }));
 }
