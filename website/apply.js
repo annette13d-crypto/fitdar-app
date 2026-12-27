@@ -170,6 +170,10 @@ e.cert צריך לפחות תעודה אחת, עם שם וקובץ|يلزم شه
 e.reg המספר לא תקין. בדקו שוב את 9 הספרות|الرقم غير صحيح. تحققوا من الأرقام التسعة|Номер неверный. Проверьте 9 цифр|That number isn't valid. Check the 9 digits
 e.city בחרו עיר מהרשימה|اختاروا مدينة من القائمة|Выберите город из списка|Choose a city from the list
 e.svc הוסיפו לפחות שירות אחד עם מחיר|أضيفوا خدمة واحدة على الأقل مع سعر|Добавьте хотя бы одну услугу с ценой|Add at least one service with a price
+intro.t כמה עולה שיחת היכרות אצלכם? בש״ח|كم سعر مكالمة التعارف عندكم؟ بالشيكل|Сколько стоит ознакомительный звонок? В шекелях|How much is your intro call? In ₪
+intro.p לפני שמתחילים אימונים אישיים או ליווי אונליין, תמיד מדברים פעם אחת כדי להכיר. אתם קובעים את המחיר, ואפשר גם 0, בחינם.|قبل بدء التدريب الشخصي أو المرافقة أونلاين، تتحدثون دائمًا مرة واحدة للتعارف. أنتم تحددون السعر، ويمكن أيضًا 0، مجانًا.|Перед персональными тренировками или онлайн-ведением вы всегда один раз созваниваетесь, чтобы познакомиться. Цену назначаете вы, можно и 0, бесплатно.|Before one-on-one training or online coaching, you always have one call to get to know each other. You set the price, and it can also be 0, free.
+intro.s שיחת היכרות|مكالمة تعارف|Ознакомительный звонок|Intro call
+e.intro נא לכתוב מחיר לשיחה, או 0 אם היא בחינם|الرجاء كتابة سعر المكالمة، أو 0 إذا كانت مجانية|Укажите цену звонка или 0, если он бесплатный|Please enter a price for the call, or 0 if it's free
 e.item נא למלא שם ומחיר|الرجاء تعبئة الاسم والسعر|Укажите название и цену|Please fill in a name and a price
 e.member נא למלא שם פרטי, שם משפחה ותפקיד|الرجاء تعبئة الاسم الشخصي واسم العائلة والوظيفة|Укажите имя, фамилию и роль|Please fill in a first name, last name and role
 e.lang בחרו לפחות שפה אחת|اختاروا لغة واحدة على الأقل|Выберите хотя бы один язык|Choose at least one language
@@ -249,6 +253,9 @@ const fullName = x => [x.first, x.last].map(n => (n || '').trim()).filter(Boolea
 const online = () => P.isOnline(S.d.facts);
 const memberDone = m => m?.name && m?.role;
 const cityName = he => { const x = TOWNS.find(x => x.he === he); return x ? x[S.ui] || x.en || x.he : he || ''; };
+/* one-on-one training starts with an intro call at the coach's price: always for a personal trainer, otherwise by what is sold (facts 'intro.price', 0 is free) */
+const needsIntro = () => pt() || S.d.services.some(s => s.kind === 'online' || s.max === 1);
+const introPrice = () => { const n = digits(S.d.intro); return n !== '' && Number(n) <= 10000 ? Math.round(Number(n)) : null; };
 const price = s => `${Number(s.price).toLocaleString('en-US')} ₪`;
 function STEPS() {
   const d = S.d;
@@ -310,8 +317,9 @@ function STEPS() {
       body: () => `<div class="chips">${P.AMENITIES.map(a => chip('amen', a.id, say(a.t), (d.facts.amenities || []).includes(a.id))).join('')}</div>`, check: () => {} },
     { id: 'svc', c: 3, h: 'svc.h', p: 'svc.p',
       body: () => `${d.services.map((s, i) => `<div class="ap-row"><button type="button" class="ap-main" data-ap="svc" data-v="${i}"><b>${esc(s.name)}</b><small>${t('svc.' + s.kind)}</small></button><b>${price(s)}</b><button type="button" class="ap-x" data-ap="delsvc" data-v="${i}" aria-label="${t('del')}: ${esc(s.name)}">${ic('x')}</button></div>`).join('')}${error('services')}
-        ${d.services.length < SERVICES_MAX ? `<button type="button" class="btn ${d.services.length ? 'ghost' : ''}" data-ap="svc" data-v="-1">${ic('plus')}${t('svc.add')}</button>` : ''}`,
-      check: () => { if (!d.services.length) M.err.services = 'e.svc'; } },
+        ${d.services.length < SERVICES_MAX ? `<button type="button" class="btn ${d.services.length ? 'ghost' : ''}" data-ap="svc" data-v="-1">${ic('plus')}${t('svc.add')}</button>` : ''}
+        ${needsIntro() ? `<div class="ap-q">${field('intro', t('intro.t'), { attrs: 'inputmode="numeric" maxlength="5"' })}<p class="note" style="margin-top:8px">${t('intro.p')}</p></div>` : ''}`,
+      check: () => { if (!d.services.length) M.err.services = 'e.svc'; if (needsIntro() && introPrice() === null) M.err.intro = 'e.intro'; } },
     ...P.setsOf(d.niches).map(set => ({ id: 'q-' + set, c: 3, title: say(P.SET_NAMES[set]), p: 'q.p', body: () => P.questions(set, d.facts).map(question).join(''), check: () => checkQuestions(P.questions(set, d.facts)) })),
     { id: 'q-common', c: 3, title: say(P.SET_NAMES.common), p: 'q.p', body: () => P.SETS.common.map(question).join(''), check: () => checkQuestions(P.SETS.common) },
     { id: 'time', c: 3, h: 'time.h', p: 'time.p',
@@ -354,7 +362,7 @@ function review() {
     ${part('biz', d.name ? esc(d.name) : t('biz.h'), [`<bdi dir="ltr">${esc(d.reg)}</bdi>`])}
     ${part('place', t('place.h'), [d.facts[P.MODE.id] && say(P.MODE.options.find(o => o.id === d.facts[P.MODE.id]).t), esc([!online() && d.address, cityName(d.city)].filter(Boolean).join(', ')), d.hours.map((h, i) => h && `${DAYS[S.ui][i]} <bdi dir="ltr">${h.join('–')}</bdi>`).filter(Boolean).join(', ')])}
     ${part('team', t('team.h'), [`${d.team.slice(0, d.teamSize).filter(memberDone).length} / ${d.teamSize}`])}
-    ${part('svc', t('svc.h'), d.services.map(s => `${esc(s.name)} · ${price(s)}`))}
+    ${part('svc', t('svc.h'), [...d.services.map(s => `${esc(s.name)} · ${price(s)}`), needsIntro() && introPrice() !== null && `${t('intro.s')} · ${price({ price: introPrice() })}`])}
     ${steps.filter(s => s.id.startsWith('q-')).map(s => part(s.id, s.title, P.questions(s.id.slice(2), d.facts).filter(q => P.answered(d.facts[q.id])).slice(0, 3).map(q => `${say(q.t)} ${esc(P.answer(q, d.facts[q.id], S.ui))}`))).join('')}
     ${part('time', t('time.h'), [LANGS.filter(l => d.langs.includes(l[0])).map(l => l[1]).join(', ')])}
     ${part('pics', t('pics.h'), [String(d.photos.length)])}
@@ -474,6 +482,8 @@ async function send() {
   try {
     const d = structuredClone(S.d), asked = new Set([...P.setsOf(d.niches), 'common'].flatMap(s => P.questions(s, d.facts)).concat(P.MODE, P.COVER).map(q => q.id));
     d.facts = Object.fromEntries(Object.entries(d.facts).filter(([k, v]) => P.answered(v) && (asked.has(k) || k === 'amenities' && !pt() && !online())));
+    if (needsIntro()) d.facts['intro.price'] = introPrice();
+    delete d.intro;
     d.team = pt() ? [] : d.team.slice(0, d.teamSize).filter(memberDone);
     if (!pt()) d.certs = [];
     d.papers = Object.fromEntries(papersNeeded().map(k => [k, d.papers[k]]));
