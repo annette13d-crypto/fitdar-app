@@ -235,7 +235,9 @@ const legal=(k,l)=>`<button class="b" style="color:var(--blue);text-decoration:u
 const tick=()=>S.role=='p'?'partner':'terms';
 const agreeTerms=()=>agree(tick(),`<span>קראתי ואני מאשר/ת:</span> ${S.role=='p'?legal('partner-terms','תנאי השותפים'):legal('terms','תנאי השימוש')} · ${legal('privacy','מדיניות הפרטיות')}`);
 const mustAgree=()=>S.scr=='join'&&!S.ok[tick()]?{[tick()]:'צריך לאשר כדי להמשיך'}:{};
-const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple',ic('apple'),'Apple'],['google','<b style="color:var(--blue);font-size:19px">G</b>','Google']].map(([k,i,l])=>`<button class="btn ghost" data-act="login:${k}" ${S.busy?'disabled':''}>${S.busy==k?'מתחברים…':`${i}המשך עם ${l}`}</button>`).join('')}</div>`;
+/* the partners' dashboard on the website (web/): the same partner screens in a browser, without the trainee side */
+const WEB=!!window.FITDAR_WEB;
+const social=()=>`<div class="col" style="gap:8px;margin-bottom:16px">${[['apple',ic('apple'),'Apple'],['google','<b style="color:var(--blue);font-size:19px">G</b>','Google']].slice(WEB?1:0).map(([k,i,l])=>`<button class="btn ghost" data-act="login:${k}" ${S.busy?'disabled':''}>${S.busy==k?'מתחברים…':`${i}המשך עם ${l}`}</button>`).join('')}</div>`;
 const mailField=()=>field('email','מייל','type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off"',1);
 const mailFields=()=>mailField()+field('pass','סיסמה','type="password" autocomplete="current-password"',1);
 const forgot='<p class="small" style="margin:0 0 16px"><button class="b" style="color:var(--blue);min-height:44px" data-act="forgot">שכחתי סיסמה</button></p>';
@@ -307,7 +309,22 @@ const loginPage=r=>`<div class="screen"><div class="body">${back('welcome','כנ
  <p class="small" style="text-align:center;margin:10px 0 0">עוד אין לכם חשבון? <button class="b" style="color:var(--blue);min-height:44px" data-act="signup">הרשמה</button></p>
 </div></div>${S.sheet}`;
 V['t-auth']=()=>loginPage('t');
-V['p-auth']=()=>loginPage('p');
+V['p-auth']=()=>WEB?webLogin():loginPage('p');
+/* On the website there are no codes by email and no sign-up: a new business is sent with the form there. */
+const webLogin=()=>S.waking?`<div class="screen"><div class="body" style="display:grid;place-items:center"><img src="fitdar-mark-blue.svg" alt="Fitdar" style="width:64px"></div></div>`
+:`<div class="screen"><div class="body"><div class="top"><a class="ib" href="/#partners" aria-label="חזרה לאתר">${ic('back')}</a><div class="b" style="font-size:17px">כניסה לשותפים</div>${langBtn()}</div>
+ <img src="fitdar-wordmark-black.svg" alt="Fitdar" style="height:34px;display:block;margin:18px auto 22px">
+ <h2 class="t">ברוכים הבאים</h2><p class="sub">כאן מנהלים את העסק, ההזמנות והכספים שלכם. נכנסים עם החשבון שלכם מאפליקציית Fitdar.</p>
+ ${social()}<p class="small" style="text-align:center;margin:0 0 12px">או עם מייל וסיסמה</p>${mailFields()}<button class="btn" data-act="mail" ${S.busy?'disabled':''}>${S.busy=='mail'?'רגע…':'כניסה'}</button>
+ <p class="small" style="text-align:center;margin:18px 0 0">עוד לא שותפים? <a class="b" style="color:var(--blue);display:inline-block;padding:10px 0" href="/?lang=${S.ui}#apply">הגישו את העסק שלכם</a></p>
+</div></div>${S.sheet}`;
+/* signed in on the website, but no business belongs to this account */
+V['p-none']=()=>`<div class="screen"><div class="body"><div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar">${langBtn()}</div>
+ <h2 class="t" style="margin-top:18px">עוד אין עסק בחשבון הזה</h2><p class="sub"><span>מחוברים בתור</span> <bdi>${esc(S.user&&S.user.email||'')}</bdi></p>
+ <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
+ <div class="card" style="margin-top:12px"><div class="b">עוד לא הגשתם?</div><p class="small" style="margin:4px 0 12px">עונים על כמה שאלות באתר, ואנחנו חוזרים אליכם.</p><a class="btn sm ghost" href="/?lang=${S.ui}#apply">הגישו את העסק שלכם</a></div>
+ <button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
+</div></div>${S.sheet}`;
 /* who someone is, in pieces: one at a time at sign-up, all together when editing */
 const faceField=()=>{const ph=S.f.photo||S.user&&S.user.photo;return `<label class="face">${ph?`<img src="${esc(ph)}" alt="">`:`<span>${ic('cam')}</span>`}<b>${ph?'החלפת תמונה':'הוספת תמונה'}</b><input type="file" accept="image/*" data-photo aria-label="תמונת פרופיל"></label>
  ${S.err.photo?`<p class="ferr" style="text-align:center;margin:-8px 0 12px">${S.err.photo}</p>`:''}
@@ -900,7 +917,7 @@ const askCard=(b,side)=>`<div class="card" style="border:2px solid var(--blue)">
  <div class="row" style="gap:6px;margin-top:10px;color:var(--blue)">${ic('clock')}<span class="b">${leftText(b)}</span></div>
  <div class="row" style="gap:10px;margin-top:10px"><button class="btn lime" data-act="bkyes:${b.id}" ${S.busy?'disabled':''}>${ic('check')}אישור</button><button class="btn ghost" style="background:var(--paper)" data-act="bkno:${b.id}" ${S.busy?'disabled':''}>דחייה</button></div></div>`;
 const comingRow=(b,side)=>`<div class="card"><div class="row">${customerRow(b,side,44)}</div><div class="row" style="margin-top:8px"><span class="pill" dir="ltr">${esc(b.code||'')}</span><span class="grow"></span>${isNext(b)?`<button class="small b" style="color:#B3261E;min-height:44px" data-act="bkoff:${b.id}">ביטול</button>`:''}</div></div>`;
-const alertsCard=()=>S.user&&inApp()&&S.news.allowed===false?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:17px">כדי לא לפספס הזמנות</div><p style="margin:4px 0 12px;font-size:15px">מפעילים התראות, ויודעים מיד כשמישהו מבקש להזמין. יש 30 דקות לענות.</p><button class="btn sm" style="background:var(--ink)" data-act="${S.news.denied?'locset':'pushon'}">${S.news.denied?'פתיחת ההגדרות':'הפעלת התראות'}</button></div>`:'';
+const alertsCard=()=>S.user&&inApp()&&!WEB&&S.news.allowed===false?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:17px">כדי לא לפספס הזמנות</div><p style="margin:4px 0 12px;font-size:15px">מפעילים התראות, ויודעים מיד כשמישהו מבקש להזמין. יש 30 דקות לענות.</p><button class="btn sm" style="background:var(--ink)" data-act="${S.news.denied?'locset':'pushon'}">${S.news.denied?'פתיחת ההגדרות':'הפעלת התראות'}</button></div>`:'';
 /* what needs an answer always comes first; `between` is what the page shows before the upcoming ones */
 const bookingsPart=(side,between='')=>{const L=S.book[side],wait=waitingOf(L),next=nextOf(L);return `${wait.length?`<h3 class="st">מחכים לתשובה שלכם <span class="small">${wait.length}</span></h3>${wait.map(b=>askCard(b,side)).join('')}`:''}${between}${next.length?`<h3 class="st">הזמנות קרובות <span class="small">${next.length}</span></h3>${next.slice(0,20).map(b=>comingRow(b,side)).join('')}`:''}`};
 /* cancelling something that was approved: the customer gets everything back, and the business says how it makes up for it */
@@ -1371,7 +1388,7 @@ const newsSheet=()=>{const w=S.news;return S.newsHtml=sheet('התראות',!S.us
  <button class="btn" style="margin-top:14px" data-act="close">סגירה</button>`)};
 /* asked once, in our own words, before the phone's own question */
 const newsAsk=()=>sheet('שנעדכן אתכם?',`<p style="margin:0 0 16px">נשלח התראה כשיש מבצע, מקום חדש או חדשות מ-Fitdar. אפשר לכבות בכל רגע.</p><button class="btn" data-act="newson">כן, תעדכנו אותי</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="newslater">לא עכשיו</button>`);
-function askNews(){if(!S.user||S.news.asked||S.news.on||S.sheet||!['t-home','p-home'].includes(S.scr))return;S.news.asked=true;native({type:'news:later'});S.sheet=newsAsk();render()}
+function askNews(){if(WEB||!S.user||S.news.asked||S.news.on||S.sheet||!['t-home','p-home'].includes(S.scr))return;S.news.asked=true;native({type:'news:later'});S.sheet=newsAsk();render()}
 function openNews(){S.sheet=newsSheet();const last=S.user&&S.news.news&&S.news.news[0];if(last&&unread()){S.news.seen=last.created_at;native({type:'news:seen',at:last.created_at})}}
 const written=()=>LANGS.map(([k])=>k).filter(k=>val('nt_'+k)||val('nb_'+k));
 const writeSheet=()=>sheet('הודעה לכל המשתמשים',`<p class="small" style="margin:0 0 12px">כל אחד מקבל אותה בשפת האפליקציה שלו. מי שהשפה שלו חסרה יקבל את השפה הראשונה שכתבתם.</p>
@@ -1414,7 +1431,7 @@ function tr(text){
 }
 /* the texts say iPhone; on an iPad they say iPad */
 function sayPad(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode,s=t.data.replace(/אייפון/g,'אייפד').replace(/iPhone/g,'iPad').replace(/آيفون/g,'آيباد');if(s!=t.data)t.data=s}}
-function translate(root){inMyLanguage(root);if(isPad)sayPad(root)}
+function translate(root){inMyLanguage(root);if(isPad&&!WEB)sayPad(root)}
 function inMyLanguage(root){
  if(S.ui=='he')return;
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())w.currentNode.data=tr(w.currentNode.data);
@@ -1441,13 +1458,14 @@ const wide=()=>innerWidth>=700&&innerHeight>=500&&phone.clientWidth>=700;
 const isPad=Math.min(screen.width,screen.height)>=700;
 const TAB_OF={'t-devices':'t-profile','t-details':'t-profile','t-pay':'t-profile','t-joined':'t-home','p-service':'p-profile'};
 function sideMenu(){
- const page=phone.querySelector('.screen');if(!page||page.querySelector(':scope>.tabs')||!/^[tps]-(?!auth)/.test(S.scr))return;
+ const page=phone.querySelector('.screen');if(!page||page.querySelector(':scope>.tabs')||!/^[tps]-(?!auth|none)/.test(S.scr))return;
  const mine=S.scr[0]!='t'||S.scr=='t-details'&&S.role=='p',on=TAB_OF[S.scr]||(mine?'p-profile':'t-search');
  page.insertAdjacentHTML('beforeend',(mine?pTabs(on=='t-profile'?'p-profile':on):tTabs(on)).replace('class="tabs"','class="tabs inner"'));
 }
 /* nobody sees the app without an account; only the design page in a browser shows every screen */
 const OPEN=['welcome','t-auth','p-auth','join'];
 function render(){
+ if(WEB)S.scr=webPage(S.scr);
  if(inApp()&&!S.user&&!OPEN.includes(S.scr)){S.scr='welcome';S.sheet='';hist.length=0}
  const f=V[S.scr]||V.welcome,screen=[S.scr,S.step].join(),spots=screen==drawn?[...phone.querySelectorAll(SCROLLS)].map(e=>[e.className,e.scrollTop,e.scrollLeft]):[];drawn=screen;
  let h=f();if(!S.user&&SAMPLE.includes(S.scr))h=h.replace('<div class="body">','<div class="body">'+sampleNote());if(S.sheet&&!h.includes(S.sheet))h+=S.sheet;if(S.toast)h+=`<div class="toast" role="status">${ic(S.toastBad?'alert':'check')}${S.toast}</div>`;phone.innerHTML=h;phone.dataset.scr=S.scr;sideMenu();
@@ -1456,10 +1474,13 @@ function render(){
  document.documentElement.lang=S.ui;document.documentElement.dir=rtl()?'rtl':'ltr';translate(phone);
  for(const e of phone.querySelectorAll(SCROLLS)){const i=spots.findIndex(s=>s[0]==e.className);if(i>=0){const[[,y,x]]=spots.splice(i,1);e.scrollTop=y;e.scrollLeft=x}}
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==S.scr));syncMap()}
+/* only the partners' pages exist on the website */
+const webPage=s=>!S.user||s=='welcome'?'p-auth':/^t-(?!details)/.test(s)||s=='join'?partnerStart():S.user.business||S.user.staff&&/^s-/.test(s)||['p-auth','p-profile','t-details'].includes(s)?s:partnerStart();
 /* back arrows return to the screen you came from; screens with a tab bar start a new trail */
 const ROOTS=['welcome','t-home','p-home'];
 function go(s,isBack){
- if(S.user&&!S.user.business&&/^p-/.test(s)&&!['p-auth','p-profile'].includes(s)){S.role=S.side='p';s='join'} /* nothing to show without a business */
+ if(WEB)s=webPage(s);
+ if(S.user&&!S.user.business&&/^p-/.test(s)&&!['p-auth','p-profile','p-none'].includes(s)){S.role=S.side='p';s='join'} /* nothing to show without a business */
  if(s!=S.scr){if(ROOTS.includes(s))hist.length=0;else if(!isBack)hist.push(S.scr)}
  if(s=='t-map'&&wide())s='t-search'; /* the map is already there, beside the list */
  S.scr=s;S.sheet='';S.toast='';S.err={};enter(s);if(location.hash!=='#'+s)history.replaceState(null,'','#'+s);render();const b=phone.querySelector('.body');if(b)b.scrollTop=0;askNews()}
@@ -1568,7 +1589,7 @@ document.addEventListener('click',e=>{
  else if(k=='ui'){S.ui=v;S.uiPicked=true;if(!S.langsSet)S.langs=[v];S.sheet='';savePrefs();if(S.user)native({type:'news:load',lang:v})}
  else if(k=='uis')S.sheet=uiSheet();
  else if(k=='notif'){openNews();if(S.user)native({type:'news:load',lang:S.ui})}
- else if(k=='newson'||k=='newsoff'){if(!inApp())return toast('ההתראות פועלות באפליקציה');return native({type:k=='newson'?'news:on':'news:off',lang:S.ui})}
+ else if(k=='newson'||k=='newsoff'){if(!inApp()||WEB)return toast('ההתראות פועלות באפליקציה');return native({type:k=='newson'?'news:on':'news:off',lang:S.ui})}
  else if(k=='newslater')S.sheet='';
  else if(k=='newswrite'){S.err={};S.sheet=writeSheet()}
  else if(k=='nlang'){S.nlang=v;S.err={};S.sheet=writeSheet()}
@@ -1772,7 +1793,7 @@ function start(role){
  if(!S.user)return go(role+'-auth');
  go(role=='t'?traineeStart():partnerStart());
 }
-const partnerStart=()=>S.user.business?'p-home':S.user.staff?'s-list':'join';
+const partnerStart=()=>S.user.business?'p-home':S.user.staff?'s-list':WEB?'p-none':'join';
 function mailForm(){
  if(!check({email:badEmail(),pass:S.f.pass?'':'כתבו את הסיסמה',...mustAgree()})||!needsApp())return;
  S.busy='mail';render();native({type:'auth:password',email:val('email'),password:S.f.pass});
@@ -1866,7 +1887,7 @@ function logout(){native({type:'auth:logout'});setUser(null);S.f={};S.ok={};S.bu
 /* where someone lands once we know who they are */
 function arrive(){
  if(S.user.deletion){go('welcome');S.sheet=keepSheet();return render()}
- const role=S.role=S.role||(S.user.business?'p':'t');savePrefs();
+ const role=S.role=WEB?'p':S.role||(S.user.business?'p':'t');savePrefs();
  go(role=='p'?partnerStart():traineeStart());
 }
 function changeCard(k,id){
@@ -1917,8 +1938,8 @@ const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagNam
 function refreshed(u){
  if(!u||!S.user||u.email!=S.user.email)return;
  const joined=!S.user.business&&u.business;S.user.business=u.business;
- if(joined&&S.scr=='join'&&S.role=='p'){S.busy=S.sheet='';S.bizNew=false;go(partnerStart());return toast('העסק שלכם כבר באפליקציה. עברו על הפרטים')}
- if(!u.business&&/^p-/.test(S.scr)&&S.scr!='p-profile'){S.sheet='';return go('p-home')} /* disconnected: back to sign-up */
+ if(joined&&(S.scr=='join'&&S.role=='p'||S.scr=='p-none')){S.busy=S.sheet='';S.bizNew=false;go(partnerStart());return toast('העסק שלכם כבר באפליקציה. עברו על הפרטים')}
+ if(!u.business&&/^p-/.test(S.scr)&&!['p-profile','p-none'].includes(S.scr)){S.sheet='';return go('p-home')} /* disconnected: back to sign-up */
  if(S.scr=='p-home'&&!S.sheet)render();
 }
 function businessSaved({result,id,user}){
@@ -1952,7 +1973,7 @@ window.fitdarNative=m=>{
  if(m.type=='news:state'){const open=S.sheet&&S.sheet==S.newsHtml;S.news=m.state;if(open){openNews();return render()}if(S.sheet||typing())return;if(['t-home','p-home','t-profile','s-list'].includes(S.scr))render();return askNews()}
  if(m.type=='news:result'){if(S.sheet!=S.newsHtml)S.sheet='';if(m.result=='denied'&&S.sheet!=S.newsHtml)openNews();return m.result=='denied'?render():toast({on:'ההתראות פועלות',off:'ההתראות כבויות',error:'משהו השתבש. נסו שוב'}[m.result],m.result=='error')}
  if(m.type=='news:sent'){S.busy='';if(!m.result.ok){S.sheet=sendSheet();return toast('ההודעה לא נשלחה. נסו שוב',true)}S.sheet='';for(const[k]of LANGS)S.f['nt_'+k]=S.f['nb_'+k]='';return toast(m.result.push?`נשלח ל-${m.result.phones} טלפונים, ומופיע באפליקציה`:'ההודעה מופיעה באפליקציה. התראות לטלפון עוד לא הופעלו',!m.result.push||!!m.result.failed)}
- if(m.type=='auth:session'){if(!m.user)return;setUser(m.user);if(S.scr=='welcome')arrive();return}
+ if(m.type=='auth:session'){if(S.waking){S.waking=S.waking=='link'&&!m.user;render()}if(!m.user)return;setUser(m.user);if(S.scr=='welcome'||S.scr=='p-auth'&&WEB)arrive();return}
  if(m.type=='location:state'){const asked=m.state.denied&&!S.loc.denied,first=!!m.state.here!=!!S.loc.here,mode=m.state.mode!=S.loc.mode;S.loc=m.state;if(!S.loc.here)loadPlaces();
   if(S.sheet){if(S.picked=='area'&&S.sheet.includes('data-act="loc:')&&(mode||asked)){S.sheet=PICK.area();render()}return}
   if(asked&&S.share)S.share=false;
@@ -1991,7 +2012,7 @@ window.fitdarNative=m=>{
  if(m.type=='auth:result')return signInResult(m.result,m.provider);
 };
 function signInResult(r,provider){
- const reset=S.reset;S.busy='';S.reset=false;
+ const reset=S.reset;S.busy='';S.reset=S.waking=false;
  if(r.status=='check_email'){S.f.pass='';S.sheet=mailSheet(reset);return render()}
  if(r.status=='code_sent'){S.toast='';S.sheet=codeSheet();return render()}
  if(r.status=='error'){if(S.code&&S.sheet)S.sheet=codeSheet();if(S.reset||!provider)S.busy='';return toast(errorText(r.reason,provider=='apple'?'Apple':provider&&'Google'),true)}
@@ -2022,6 +2043,7 @@ addEventListener('hashchange',fromHash);
 addEventListener('resize',()=>{if(S.scr=='t-map'&&wide()){S.scr='t-search';render()}else syncMap()});
 try{loadPrefs(JSON.parse(localStorage.getItem('fitdar-prefs')))}catch{}
 S.book.p=[sampleBooking('galim','pending',{id:'ask1',customer:'נועה לוי'})];
+if(WEB)S.waking=window.FITDAR_WEB.link?'link':'session'; /* until we know who is signed in */
 fromHash();
 native({type:'auth:ready'});
 native({type:'wearables:refresh'});

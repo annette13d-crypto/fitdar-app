@@ -14,6 +14,8 @@ h מצטרפים בצעדים קצרים|انضموا بخطوات قصيرة|П
 p עונים על שאלה אחרי שאלה, לפי מה שאתם מאמנים. בסוף אנחנו עוברים על הכול וחוזרים אליכם.|تجيبون سؤالًا بعد سؤال، حسب ما تدربونه. في النهاية نراجع كل شيء ونعود إليكم.|Отвечайте шаг за шагом, вопросы зависят от вашего вида спорта. Потом мы всё проверим и свяжемся с вами.|Answer one step at a time, with questions that fit what you teach. Then we review it all and get back to you.
 start מתחילים: הגישו את העסק שלכם|ابدأوا الآن: قدّموا مصلحتكم|Начать: добавить свой бизнес|Start: submit your business now
 goon ממשיכים מאיפה שעצרתם|تابعوا من حيث توقفتم|Продолжить с того же места|Continue where you left off
+in כבר שותפים?|شركاء بالفعل؟|Уже партнёр?|Already a partner?
+inb כניסה ללוח הבקרה|الدخول إلى لوحة التحكم|Войти в кабинет|Log in to your dashboard
 t1 3 החודשים הראשונים בלי עמלה, כל התשלום אצלכם|أول 3 أشهر بدون عمولة، كل المبلغ لكم|Первые 3 месяца без комиссии: вся оплата ваша|No commission for the first 3 months: you keep the full amount
 t2 בלי דמי מנוי ובלי התחייבות|بدون اشتراك وبدون التزام|Без абонплаты и обязательств|No subscription, no commitment
 t3 אפשר לעצור ולהמשיך אחר כך|يمكن التوقف والمتابعة لاحقًا|Можно прерваться и продолжить позже|Stop any time and continue later
@@ -408,7 +410,7 @@ function inner() {
 const dir = () => S.ui === 'he' || S.ui === 'ar' ? 'rtl' : 'ltr';
 const page = () => `<section class="sec ap" id="ap" lang="${S.ui}" dir="${dir()}"><div class="wrap">${inner()}</div></section>`;
 const intro = () => `<div class="join jwrap" id="ap-intro" lang="${S.ui}" dir="${dir()}"><div><h2>${t('h')}</h2><p>${t('p')}</p><ul class="ticks">${['t1', 't2', 't3'].map(k => `<li>${ic('check')}${t(k)}</li>`).join('')}</ul></div>
-  <div class="panel">${languages()}<h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a></div></div>`;
+  <div class="panel">${languages()}<h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a><p class="p-in">${t('in')} <a href="/partners/?lang=${S.ui}">${t('inb')}</a></p></div></div>`;
 function draw() {
   keep();
   const a = document.getElementById('ap'), b = document.getElementById('ap-intro');

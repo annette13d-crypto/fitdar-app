@@ -1,6 +1,15 @@
 /* Screen texts in Arabic, Russian and English, keyed by the Hebrew text in app.js.
  * # stands for a number, in the order it appears in the Hebrew. A text missing here shows in Hebrew. */
 window.FITDAR_I18N={
+"חזרה לאתר":{ar:"العودة إلى الموقع",ru:"Назад на сайт",en:"Back to the website"},
+"כאן מנהלים את העסק, ההזמנות והכספים שלכם. נכנסים עם החשבון שלכם מאפליקציית Fitdar.":{ar:"هنا تديرون مصلحتكم والحجوزات والأموال. ادخلوا بحسابكم من تطبيق Fitdar.",ru:"Здесь вы управляете своим бизнесом, бронированиями и деньгами. Войдите с аккаунтом из приложения Fitdar.",en:"Manage your business, bookings and money here. Log in with your Fitdar app account."},
+"עוד לא שותפים?":{ar:"لستم شركاء بعد؟",ru:"Ещё не партнёр?",en:"Not a partner yet?"},
+"הגישו את העסק שלכם":{ar:"قدّموا مصلحتكم",ru:"Добавить свой бизнес",en:"Submit your business"},
+"עוד אין עסק בחשבון הזה":{ar:"لا توجد مصلحة في هذا الحساب بعد",ru:"В этом аккаунте пока нет бизнеса",en:"There is no business in this account yet"},
+"כבר הגשתם את העסק?":{ar:"قدّمتم مصلحتكم؟",ru:"Уже отправили заявку?",en:"Already submitted your business?"},
+"אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.":{ar:"بعد الموافقة عليها نربطها بهذا الحساب وتظهر هنا. إذا وافقنا عليها، اكتبوا لنا وسنربطها.",ru:"После одобрения мы привяжем его к этому аккаунту, и он появится здесь. Если мы уже одобрили, напишите нам, и мы его привяжем.",en:"Once we approve it, we connect it to this account and it appears here. Already approved? Write to us and we will connect it."},
+"עוד לא הגשתם?":{ar:"لم تقدّموا بعد؟",ru:"Ещё не отправляли заявку?",en:"Not submitted yet?"},
+"עונים על כמה שאלות באתר, ואנחנו חוזרים אליכם.":{ar:"تجيبون عن بعض الأسئلة في الموقع ونعود إليكم.",ru:"Ответьте на несколько вопросов на сайте, и мы свяжемся с вами.",en:"Answer a few questions on the website and we will get back to you."},
 "כך אנחנו מוודאים שהעסק אמיתי ומבוטח. רק Fitdar רואה אותם, המתאמנים לא.":{ar:"هكذا نتأكد أن المصلحة حقيقية ومؤمَّنة. فقط Fitdar تراها، المتدربون لا.",ru:"Так мы проверяем, что бизнес настоящий и застрахован. Их видит только Fitdar, клиенты нет.",en:"This is how we make sure the business is real and insured. Only Fitdar sees them, trainees do not."},
 "על האימון":{ar:"عن التدريب",ru:"О тренировке",en:"About the session"},
 "צד שלישי ואחריות מקצועית":{ar:"طرف ثالث ومسؤولية مهنية",ru:"Ответственность перед третьими лицами и профессиональная",en:"Third party and professional liability"},
