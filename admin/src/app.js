@@ -258,6 +258,7 @@ function vBizForm() {
       ${D.photos.length + D.files.length < MAX_PICS ? '<input type="file" name="pics" accept="image/*" multiple data-f="pics" aria-label="בחירת תמונות">' : ''}<p class="small mute">עד 6 תמונות כלליות. הראשונה מופיעה בחיפוש.</p></fieldset>
     <fieldset><legend>הצוות</legend><p class="small mute">המאמנים והעובדים שמופיעים בעמוד של העסק, לפי הסדר. מוסיפים רק מי שהסכימו להופיע.</p>${D.team.map(vMember).join('')}${D.team.length < MAX_TEAM ? `<button type="button" class="btn g" style="justify-self:start" data-act="mem-add">${ic('plus')}הוספה לצוות</button>` : ''}</fieldset>${vCerts()}${vPapers()}${vRevs()}
     ${modeText(D.facts) ? `<p class="note">איך מתאמנים: <strong>${modeText(D.facts)}</strong></p>` : ''}
+    ${introText(D.facts) ? `<p class="note">שיחת היכרות: <strong>${introText(D.facts)}</strong></p>` : ''}
     ${factBoxes(D.facts)}
     <fieldset><legend>הכללים של העסק</legend><label>מה חשוב לדעת לפני שמזמינים? מופיע בעמוד<textarea name="house_rules" maxlength="1500">${esc(D.house_rules)}</textarea></label></fieldset>
     <fieldset><legend>עמלה</legend><label class="ck"><input type="checkbox" name="nonprofit" ${D.nonprofit ? 'checked' : ''}>עמותה או מלכ״ר שבדקנו, בלי עמלה</label>
