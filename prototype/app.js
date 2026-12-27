@@ -1077,7 +1077,8 @@ function setPaused(id,paused){
 const PAUSED_SAID=on=>on?'ההרשמה נסגרה':'ההרשמה פתוחה שוב';
 const saleSum=(L,k)=>L.reduce((n,x)=>n+x[k],0);
 const thisMonth=()=>(S.sales||[]).filter(x=>x.sold_on.startsWith(ymd(new Date()).slice(0,7)));
-const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם, מהיום שהעמוד עולה.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">הסכום המלא נשאר אצלכם.</span></span></div>`:'';
+/* the date is there only while the page is live: the count starts the day it is approved and in the app */
+const freeCard=b=>b.nonprofit?'':!b.free_until?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b">3 החודשים הראשונים חינם</span><span style="font-size:14px">בלי עמלה. הסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.</span></span></div>`:freeNow()?`<div class="card row" style="margin-bottom:12px;background:var(--lime)">${ic('heart')}<span class="col grow"><span class="b"><span>בלי עמלה עד</span> ${longDate(b.free_until)}</span><span style="font-size:14px">3 החודשים החינמיים כבר פועלים, כי העמוד באפליקציה. הסכום המלא נשאר אצלכם.</span></span></div>`:'';
 const partnerHome=()=>{const b=S.user.business,all=sections(),ok=all.filter(x=>x.ok).length,st=bizState(b),M=thisMonth();return `
  <h2 class="t"><span>שלום,</span> <bdi>${esc(S.user.first)||bizName()}</bdi></h2><p class="sub"><bdi>${bizName()}</bdi> · ${statePill(b)}</p>${returnedNote()}${st=='live'?pauseCard(b):''}
  ${bookingsPart('p',st=='live'?alertsCard()+(b.phone?'':`<div class="card"><div class="b">חסר מספר טלפון</div><p class="small" style="margin:4px 0 12px">מי שמזמין אצלכם צריך דרך להתקשר אליכם.</p><button class="btn sm" data-go="p-info">הוספת טלפון</button></div>`):'')}${st=='live'&&(S.book.p||[]).length?'<h3 class="st">החודש</h3>':'<div style="height:10px"></div>'}
@@ -1221,9 +1222,9 @@ V['s-edit']=()=>{const b=(S.places||[]).find(x=>x.id==S.biz.id);return `<div cla
 
 
 /* what a partner pays, in words */
-const freeNow=()=>{const b=S.user&&S.user.business;return b&&b.free_until&&new Date(b.free_until)>new Date()?b.free_until:null};
+const freeNow=()=>{const b=S.user&&S.user.business;return b&&b.published&&b.free_until&&new Date(b.free_until)>new Date()?b.free_until:null};
 const feeInfo=()=>`<div class="list">${[
- ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה ביום שהעמוד עולה.'],
+ ['heart','3 החודשים הראשונים חינם','אין עמלה. המתאמנים משלמים, והסכום המלא נשאר אצלכם. הספירה מתחילה רק אחרי שהעמוד אושר ועלה לאפליקציה.'],
  ['coin','אחר כך עמלה, רק על מה שנמכר דרך Fitdar','היא תלויה בסוג העסק. תקבלו אותה בכתב, ותאשרו לפני שהיא מתחילה.'],
  ['check','אין דמי הצטרפות ואין מנוי','אם לא מכרתם דרכנו, לא שילמתם.'],
  ['users','עמותות ומלכ״רים לא משלמים עמלה','אחרי שבדקנו את האישור הרשמי.']].map(([i,a,t])=>`<div class="it" style="align-items:flex-start">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${t}</span></span></div>`).join('')}</div>`;
