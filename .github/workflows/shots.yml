@@ -1,0 +1,30 @@
+# Temporary branch: App Store screenshots from the simulator, with made-up businesses and people. Never merge or release this branch.
+name: App Store screenshots
+on:
+  push:
+    branches: [app-store-screenshots]
+permissions:
+  contents: write # only to store the screenshots on the app-store-shots branch
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo systemsetup -settimezone Asia/Jerusalem || true; date
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci
+      - run: node shots/apply.js && npm run screens
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cd ios && pod install
+      - run: |
+          cd ios && set -o pipefail && xcodebuild -workspace Fitdar.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | head -40; tail -20 /tmp/build.log; exit 1; }
+      - run: bash shots/take.sh /tmp/dd/Build/Products/Release-iphonesimulator/Fitdar.app /tmp/shots
+      - if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b app-store-shots && git add -A
+          git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "App Store screenshots"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app-store-shots

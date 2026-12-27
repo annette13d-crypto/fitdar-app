@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Linking, Share, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Linking, Settings, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
@@ -53,6 +53,9 @@ import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
 
 // Placeholder address: the page is bundled in the app, nothing is loaded from here.
+// App Store screenshots only (shots/): which screen and language to show, given when the simulator opens the app.
+const SHOT = String(Settings.get('shot') ?? 't-home');
+const SHOT_LANG = String(Settings.get('lang') ?? 'he');
 const BASE_URL = 'https://app.fitdar.invalid/';
 
 /** Messages the screens send (see `native()` in prototype/app.js). */
@@ -168,6 +171,7 @@ export default function App() {
   }, []);
 
   const send = useCallback((message: NativeMessage) => {
+    if (message.type !== 'map:pick') return; // sample data only: no real answer may replace it
     web.current?.injectJavaScript(`window.fitdarNative(${JSON.stringify(message)});true;`);
   }, []);
 
@@ -288,6 +292,11 @@ export default function App() {
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {
       const message = JSON.parse(event.nativeEvent.data) as ScreenMessage;
+      if (message.type === 'auth:ready') {
+        web.current?.injectJavaScript(`window.fitdarShot(${JSON.stringify(SHOT)},${JSON.stringify(SHOT_LANG)});true;`);
+        return;
+      }
+      if (!message.type.startsWith('map:')) return;
       switch (message.type) {
         case 'tap':
           Haptics.selectionAsync().catch(() => {});
