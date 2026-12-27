@@ -105,3 +105,7 @@ fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}legend{padding:0;font
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .stack2{display:grid;gap:8px}
 .paper .list,.mem .list{gap:0;margin:0}.paper .list>div,.mem .list>div{flex-wrap:wrap}.paper .t,.mem .t{min-width:150px}
+dl{margin:0;display:grid;gap:10px}dl>div{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:12px}dt{color:var(--mute);font-size:15px}dd{margin:0;overflow-wrap:anywhere}
+.note ul,fieldset ul{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+a.btn{text-decoration:none}
+@media(max-width:600px){dl>div{grid-template-columns:1fr;gap:0}}

@@ -9,28 +9,28 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SPORTS = { gym: 'חדר כושר', crossfit: 'קרוספיט', pilates: 'פילאטיס', yoga: 'יוגה', spinning: 'ספינינג ורכיבה', swim: 'שחייה', run: 'ריצה', tri: 'טריאתלון', pt: 'אימון אישי', combat: 'אגרוף ואומנויות לחימה', dance: 'ריקוד', surf: 'גלישה', racket: 'טניס ופאדל', other: 'ספורט אחר' };
-const KINDS = { gym: 'חדר כושר', studio: 'סטודיו', pt: 'מאמן/ת אישי/ת', group: 'קבוצת אימון', center: 'מרכז ספורט' };
+const KINDS = { gym: 'חדר כושר', studio: 'עסק עם סטודיו', pt: 'מאמן/ת אישי/ת', group: 'אקדמיה או קבוצת אימון', center: 'מרכז ספורט' };
 const LANGS = { he: 'עברית', ar: 'العربية', ru: 'Русский', en: 'English' };
 const SELLS = { session: 'אימון בודד', pass: 'כרטיסייה', membership: 'מנוי חודשי', course: 'קורס', online: 'ליווי אונליין' };
 const ROLES = { owner: 'מייסד/ת', admin: 'מנהל/ת', editor: 'עורך/ת' };
 const ROLE_NOTE = { owner: 'גישה להכול, כולל ניהול הצוות', admin: 'עסקים, מתאמנים והכנסות', editor: 'עסקים ומתאמנים בלבד' };
 const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const MODES = { place: 'פנים אל פנים', online: 'אונליין', both: 'פנים אל פנים או אונליין' };
-const PAPERS = { registration: 'רישום העסק', licence: 'רישיון עסק', insurance: 'ביטוח', other: 'אישור נוסף' };
-const PAPER_NOTE = { registration: 'תעודת עוסק, או תעודת התאגדות של חברה או עמותה', licence: 'הרישיון מהעירייה או מהמועצה, עם אישורי הבטיחות', insurance: 'אישור ביטוח בתוקף שמכסה את המתאמנים', other: 'לא חובה. למשל אישור כיבוי אש, או אישור משרד הבריאות לבריכה' };
+const PAPERS = { registration: 'רישום העסק', licence: 'רישיון עסק', insurance: 'ביטוח', nonprofit: 'אישור עמותה', other: 'אישור נוסף' };
+const PAPER_NOTE = { registration: 'תעודת עוסק, או תעודת התאגדות של חברה או עמותה', licence: 'הרישיון מהעירייה או מהמועצה, עם אישורי הבטיחות', insurance: 'אישור ביטוח בתוקף שמכסה את המתאמנים', nonprofit: 'אישור ניהול תקין או תעודת עמותה. נדרש רק כדי לא לגבות עמלה', other: 'לא חובה. למשל אישור כיבוי אש, או אישור משרד הבריאות לבריכה' };
 const MAX_PICS = 6, MAX_TEAM = 20;
 const VAT = 0.18;
 
 const ICON = {
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6', biz: 'M4 9v12h16V9M2 9l2-6h16l2 6M2 9a3.3 3.3 0 0 0 6.7 0 3.3 3.3 0 0 0 6.6 0A3.3 3.3 0 0 0 22 9M10 21v-6h4v6',
   people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.2a4 4 0 0 1 0 7.6M22 21v-1a6 6 0 0 0-4-5.6',
-  signups: 'M4 5h16v14H4zM4 7l8 6 8-6', down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  apps: 'M7 3h10v18H7zM10 8h4M10 12h4M10 16h2', signups: 'M4 5h16v14H4zM4 7l8 6 8-6', down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   money: 'M3 6h18v13H3zM3 10h18M7 15h4', team: 'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6zM9 12l2 2 4-4', plus: 'M12 5v14M5 12h14', out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9', key: 'M8 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8M11 12l9-9M16 7l3 3', refresh: 'M20 11a8 8 0 1 0-2 6M20 5v6h-6',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 
 /* ---------- state ---------- */
-const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], accounts: {}, signups: [], sales: [], rates: {}, team: [], reviews: [], q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
+const S = { me: null, tab: 'home', biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], sales: [], rates: {}, team: [], reviews: [], aq: '', ast: 'open', q: '', st: 'all', kind: '', cat: '', city: '', gq: '', pq: '', pcity: '', psport: '', per: 'month', sbiz: '' };
 const isOwner = () => S.me?.staff_role === 'owner';
 const isAdmin = () => ['owner', 'admin'].includes(S.me?.staff_role);
 
@@ -73,7 +73,7 @@ async function all(table, cols, order) {
   }
 }
 async function load() {
-  const [biz, contacts, people, rates, signups, reviews, sales] = await Promise.all([
+  const [biz, contacts, people, rates, signups, reviews, sales, apps] = await Promise.all([
     all('businesses', '*, listings(*), certificates(*)', 'created_at'),
     all('business_contacts', '*', 'business_id'),
     all('profiles', 'id, email, full_name, first_name, last_name, phone, city, sports, staff_role, active, created_at, deletion_requested_at', 'created_at'),
@@ -81,9 +81,10 @@ async function load() {
     all('launch_signups', '*', 'created_at'),
     all('reviews', '*', 'created_at'),
     isAdmin() ? all('sales', '*', 'sold_on') : [],
+    all('partner_applications', '*', 'created_at'),
   ]);
   biz.forEach(b => b.listings.sort((x, y) => x.created_at.localeCompare(y.created_at)));
-  S.biz = biz; S.sales = sales; S.reviews = reviews;
+  S.biz = biz; S.sales = sales; S.reviews = reviews; S.apps = apps;
   S.signups = signups.filter(p => !p.email.endsWith('@example.com')); // our own test of the form
   S.contacts = Object.fromEntries(contacts.map(c => [c.business_id, c]));
   S.rates = Object.fromEntries(rates.map(r => [r.kind, r]));
@@ -132,15 +133,15 @@ async function start() {
 }
 
 /* ---------- frame ---------- */
-const TABS = () => [['home', 'סקירה'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
+const TABS = () => [['home', 'סקירה'], ['apps', 'בקשות'], ['biz', 'עסקים'], ['people', 'מתאמנים'], ['signups', 'נרשמים'], ...(isAdmin() ? [['money', 'הכנסות']] : []), ['team', 'צוות']];
 function draw() {
   const tabs = TABS(); if (!tabs.some(([k]) => k === S.tab)) S.tab = 'home';
-  const wait = S.biz.filter(b => sent(b) || unchecked(b)).length, focus = document.activeElement?.dataset?.f, y = scrollY;
+  const wait = { biz: S.biz.filter(b => sent(b) || unchecked(b)).length, apps: S.apps.filter(a => a.status === 'new').length }, focus = document.activeElement?.dataset?.f, y = scrollY;
   $('#app').innerHTML = `<div class="shell"><aside class="side">${logo}
-    <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${k === 'biz' && wait ? `<b title="ממתינים לאישור">${wait}</b>` : ''}</button>`).join('')}</nav>
+    <nav class="nav" aria-label="ראשי" style="--n:${tabs.length}">${tabs.map(([k, t]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic(k)}${t}${wait[k] ? `<b title="${k === 'apps' ? 'בקשות חדשות' : 'ממתינים לאישור'}">${wait[k]}</b>` : ''}</button>`).join('')}</nav>
     <div class="me"><div class="row who"><span class="av">${esc(initials(nameOf(S.me) || S.me.email))}</span><div><strong>${esc(nameOf(S.me) || S.me.email)}</strong><span class="small mute">${ROLES[S.me.staff_role]}</span></div></div>
     <div class="row"><button class="btn g s" data-act="pw">${ic('key')}סיסמה</button><button class="btn g s" data-act="logout">${ic('out')}יציאה</button></div></div></aside>
-    <main>${{ home: vHome, biz: vBiz, people: vPeople, signups: vSignups, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
+    <main>${{ home: vHome, apps: vApps, biz: vBiz, people: vPeople, signups: vSignups, money: vMoney, team: vTeam }[S.tab]()}</main></div>`;
   if (focus) { const e = $(`[data-f="${focus}"]`); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } }
   scrollTo(0, y);
 }
@@ -180,7 +181,7 @@ function vHome() {
     return { l: `${d.getDate()}.${d.getMonth() + 1}`, t: `שבוע מ-${d.getDate()}.${d.getMonth() + 1}`, v: S.people.filter(p => { const c = +new Date(p.created_at); return c > from && c <= to; }).length }; });
   const last = [...S.biz.map(b => ({ at: b.created_at, t: b.name, s: 'עסק חדש, ' + b.city, b })), ...S.people.map(p => ({ at: p.created_at, t: nameOf(p) || p.email || 'ללא שם', s: 'הצטרפות לאפליקציה' }))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
   return `${head(`שלום${S.me.first_name || S.me.full_name ? ' ' + esc(S.me.first_name || S.me.full_name.split(' ')[0]) : ''}`, addBiz)}<div class="stack">
-    <div class="kpis"><button class="kpi" data-act="go-biz" data-v="live"><b>${live.length}</b><span>עסקים באפליקציה</span></button>
+    <div class="kpis"><button class="kpi ${S.apps.some(a => a.status === 'new') ? 'hot' : ''}" data-act="tab" data-v="apps"><b>${S.apps.filter(appOpen).length}</b><span>בקשות הצטרפות לטיפול</span></button><button class="kpi" data-act="go-biz" data-v="live"><b>${live.length}</b><span>עסקים באפליקציה</span></button>
       <button class="kpi ${wait.length ? 'hot' : ''}" data-act="go-biz" data-v="wait"><b>${wait.length}</b><span>עסקים שמחכים לאישור</span></button>
       <button class="kpi ${paper.length ? 'hot' : ''}" data-act="go-biz" data-v="docs"><b>${paper.length}</b><span>עסקים באפליקציה עם מסמכים לבדיקה או חסרים</span></button>
       <button class="kpi" data-act="tab" data-v="people"><b>${S.people.length}</b><span>מתאמנים רשומים</span></button>
@@ -211,7 +212,7 @@ function vBiz() {
 let D = null; // the business being edited
 const newSell = () => ({ id: null, kind: 'session', name: '', price_agorot: null, sessions: null, months: null, group_size: null, trial_agorot: null, minutes: 60, times: [], platform: null, mode: 'place', photo: null, about: null, includes: [] });
 function openBiz(b) {
-  D = b ? { ...structuredClone(b), phone: S.contacts[b.id]?.phone || '', notes: S.contacts[b.id]?.notes || '' } : { id: null, name: '', kind: 'studio', cats: ['gym'], city: '', address: '', bio: '', langs: ['he'], open_hours: null, photos: [], team: [], published: false, listings: [], certificates: [], phone: '', notes: '', lat: null, lng: null };
+  D = b ? { ...structuredClone(b), phone: S.contacts[b.id]?.phone || '', notes: S.contacts[b.id]?.notes || '', email: S.contacts[b.id]?.email || '', owner_name: S.contacts[b.id]?.owner_name || '', reg_no: S.contacts[b.id]?.reg_no || '' } : { id: null, name: '', kind: 'studio', cats: ['gym'], city: '', address: '', bio: '', langs: ['he'], open_hours: null, photos: [], team: [], published: false, listings: [], certificates: [], niches: [], facts: {}, house_rules: '', nonprofit: false, nonprofit_claimed: false, phone: '', notes: '', email: '', owner_name: '', reg_no: '', lat: null, lng: null };
   D.open_hours ??= Array(7).fill(null); D.photos ??= []; D.team ??= []; D.files = []; D.gone = [];
   for (const m of D.team) { m.id ??= crypto.randomUUID(); m.coach ??= true; } D.known = D.city;
   vBizForm();
@@ -256,14 +257,19 @@ function vBizForm() {
     <fieldset><legend>תמונות</legend><div class="pics">${D.photos.map((p, i) => `<div><img src="${esc(p)}" alt=""><button type="button" data-act="pic-del" data-v="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}${D.files.map((f, i) => `<div><img src="${f.src}" alt=""><button type="button" data-act="file-del" data-v="${i}" aria-label="הסרת התמונה">✕</button></div>`).join('')}</div>
       ${D.photos.length + D.files.length < MAX_PICS ? '<input type="file" name="pics" accept="image/*" multiple data-f="pics" aria-label="בחירת תמונות">' : ''}<p class="small mute">עד 6 תמונות כלליות. הראשונה מופיעה בחיפוש.</p></fieldset>
     <fieldset><legend>הצוות</legend><p class="small mute">המאמנים והעובדים שמופיעים בעמוד של העסק, לפי הסדר. מוסיפים רק מי שהסכימו להופיע.</p>${D.team.map(vMember).join('')}${D.team.length < MAX_TEAM ? `<button type="button" class="btn g" style="justify-self:start" data-act="mem-add">${ic('plus')}הוספה לצוות</button>` : ''}</fieldset>${vCerts()}${vPapers()}${vRevs()}
-    <fieldset><legend>רק לצוות</legend><div class="grid"><label>טלפון ליצירת קשר<input name="phone" type="tel" dir="ltr" maxlength="40" value="${esc(D.phone)}"></label><label>הערות<input name="notes" maxlength="1000" value="${esc(D.notes)}"></label></div></fieldset>
+    ${factBoxes(D.facts)}
+    <fieldset><legend>הכללים של העסק</legend><label>מה חשוב לדעת לפני שמזמינים? מופיע בעמוד<textarea name="house_rules" maxlength="1500">${esc(D.house_rules)}</textarea></label></fieldset>
+    <fieldset><legend>עמלה</legend><label class="ck"><input type="checkbox" name="nonprofit" ${D.nonprofit ? 'checked' : ''}>עמותה או מלכ״ר שבדקנו, בלי עמלה</label>
+      <p class="small mute">${D.nonprofit_claimed && !D.nonprofit ? 'העסק כתב שהוא עמותה. בדקו את האישור לפני שמסמנים. ' : ''}${D.nonprofit ? '' : D.free_until ? new Date(D.free_until) > new Date() ? `בלי עמלה עד ${day(D.free_until)}, 3 החודשים הראשונים.` : `3 החודשים הראשונים נגמרו ב-${day(D.free_until)}.` : '3 החודשים הראשונים בלי עמלה, מהיום שהעמוד עולה.'}</p></fieldset>
+    <fieldset><legend>רק לצוות</legend><div class="grid"><label>טלפון ליצירת קשר<input name="phone" type="tel" dir="ltr" maxlength="40" value="${esc(D.phone)}"></label><label>מייל<input name="email" type="email" dir="ltr" maxlength="200" value="${esc(D.email)}"></label><label>שם בעל/ת העסק<input name="owner_name" maxlength="120" value="${esc(D.owner_name)}"></label><label>מספר עוסק, חברה או עמותה<input name="reg_no" dir="ltr" inputmode="numeric" pattern="[0-9]{8,9}" value="${esc(D.reg_no)}"></label><label>הערות<input name="notes" maxlength="1000" value="${esc(D.notes)}"></label></div></fieldset>
     ${vLacking()}<div class="foot"><label class="ck"><input type="checkbox" name="published" ${D.published ? 'checked' : ''}>מופיע באפליקציה</label><span class="sp"></span><p class="err" role="alert"></p><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`);
   if (was) d.scrollTop = y;
 }
 /* what is typed goes back into D before the form is drawn again */
 function pull() {
   const f = $('#dlg form'), v = n => f.elements[n]?.value ?? '';
-  for (const k of ['name', 'kind', 'city', 'address', 'bio', 'phone', 'notes']) D[k] = v(k).trim();
+  for (const k of ['name', 'kind', 'city', 'address', 'bio', 'phone', 'notes', 'house_rules', 'email', 'owner_name', 'reg_no']) D[k] = v(k).trim();
+  D.nonprofit = f.elements.nonprofit.checked;
   const on = $$('[name=cats]:checked', f).map(x => x.value); // the first one draws the icon on the map, so the order stays
   D.cats = [...D.cats.filter(c => on.includes(c)), ...on.filter(c => !D.cats.includes(c))]; D.note = v('note').trim();
   D.langs = $$('[name=langs]:checked', f).map(x => x.value); D.published = f.elements.published.checked;
@@ -321,16 +327,17 @@ async function saveBiz() {
   if (D.city !== D.known && !TOWNS.includes(D.city)) throw { say: 'בחרו עיר מתוך הרשימה.' };
   const old = S.biz.find(b => b.id === D.id), lack = lacking(D);
   if (D.published && !old?.published && lack.length) throw { say: `אי אפשר לפרסם. חסר: ${lack.join(', ')}. כדי לשמור בינתיים, בטלו את הסימון ״מופיע באפליקציה״.` };
-  const row = { name: D.name, kind: D.kind || null, cat: D.cats[0], cats: D.cats, city: D.city, address: D.address || null, bio: D.bio || null, langs: D.langs, open_hours: D.open_hours.some(Boolean) ? D.open_hours : null, published: D.published && !!old?.published, updated_by: S.me.id };
+  const row = { name: D.name, kind: D.kind || null, cat: D.cats[0], cats: D.cats, city: D.city, address: D.address || null, bio: D.bio || null, langs: D.langs, open_hours: D.open_hours.some(Boolean) ? D.open_hours : null, house_rules: D.house_rules || null, nonprofit: D.nonprofit, published: D.published && !!old?.published, updated_by: S.me.id };
   if (!old || old.lat == null || old.city !== row.city || (old.address || null) !== row.address) Object.assign(row, await locate(row.address, row.city));
   for (const f of [...D.files]) { D.photos.push(await upload(f.blob)); D.files.splice(D.files.indexOf(f), 1); }
   for (const l of D.listings) if (l.file) { l.photo = await upload(l.file.blob); delete l.file; }
   for (const m of D.team) if (m.file) { m.photo = await upload(m.file.blob); delete m.file; }
   row.photos = D.photos; row.team = D.team;
+  if (D.app) Object.assign(row, { niches: D.niches, facts: D.facts, nonprofit_claimed: D.nonprofit_claimed });
   // stays hidden until its services and papers are in, so the app never shows half a business; D.id is kept so a retry does not add it twice
   if (D.id) { if (!must(await sb.from('businesses').update(row).eq('id', D.id).select('id')).length) throw { code: '42501' }; }
   else D.id = must(await sb.from('businesses').insert(row).select('id').single()).id;
-  must(await sb.from('business_contacts').upsert({ business_id: D.id, phone: D.phone || null, notes: D.notes || null }));
+  must(await sb.from('business_contacts').upsert({ business_id: D.id, phone: D.phone || null, notes: D.notes || null, email: D.email || null, owner_name: D.owner_name || null, reg_no: D.reg_no || null }));
   const gone = (old?.listings || []).filter(l => !D.listings.some(x => x.id === l.id)).map(l => l.id);
   if (gone.length) must(await sb.from('listings').delete().in('id', gone));
   for (const l of D.listings) {
@@ -339,6 +346,7 @@ async function saveBiz() {
   }
   await saveCerts(old?.certificates || []);
   if (D.published && !old?.published) must(await sb.from('businesses').update({ published: true }).eq('id', D.id));
+  if (D.app) must(await sb.from('partner_applications').update({ status: 'approved', business_id: D.id }).eq('id', D.app));
   const dropped = picsOf(old).filter(p => !picsOf(D).includes(p)).map(picPath).filter(Boolean);
   if (dropped.length) await sb.storage.from('photos').remove(dropped);
   closeDlg();
@@ -460,8 +468,8 @@ const sure = (title, text, act, id, btn, bad = true) => ask(`<form data-form="su
 const dropCerts = f => { D.gone.push(...D.certificates.filter(c => f(c) && !c.file)); D.certificates = D.certificates.filter(c => !f(c)); };
 const A = {
   google: async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/', queryParams: { prompt: 'select_account' } } }); if (error) vLogin(why(error)); },
-  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
-  retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
+  logout: async () => { await sb.auth.signOut({ scope: 'local' }); Object.assign(S, { me: null, biz: [], contacts: {}, people: [], accounts: {}, signups: [], apps: [], sales: [], team: [] }); started = false; closeDlg(); vLogin(); },
+  ...APP_ACTIONS, retry: start, close: closeDlg, refresh: () => reload('מעודכן.'),
   tab: v => { S.tab = v; draw(); scrollTo(0, 0); }, 'go-biz': v => { Object.assign(S, { tab: 'biz', st: v, q: '', kind: '', cat: '', city: '' }); draw(); scrollTo(0, 0); },
   st: v => { S.st = v; draw(); }, per: v => { S.per = v; draw(); }, clear: () => { Object.assign(S, { st: 'all', q: '', kind: '', cat: '', city: '' }); draw(); },
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
@@ -494,7 +502,7 @@ const A = {
   'mate-del': v => { const p = S.team.find(x => x.id === v); sure('להסיר את הגישה?', `${esc(nameOf(p) || p.email)} לא יוכלו להיכנס לניהול. אפשר להוסיף אותם שוב בכל רגע.`, 'mate', v, 'הסרת גישה'); },
 };
 const DO = {
-  link: id => linkAccount(...id.split(':')),
+  app: deleteApp, link: id => linkAccount(...id.split(':')),
   unlink: async id => { if (!await setOwner(S.biz.find(x => x.id === id), null)) throw CHANGED; closeDlg(); await reload('החשבון נותק. העסק נשאר אצלנו.'); },
   rev: async id => { if (!must(await sb.from('reviews').delete().eq('id', id).select('id')).length) throw { code: '42501' }; closeDlg(); await reload('הביקורת נמחקה.'); },
   biz: async id => { const b = S.biz.find(x => x.id === id); if (!must(await sb.from('businesses').delete().eq('id', id).select('id')).length) throw { code: '42501' }; const p = picsOf(b).map(picPath).filter(Boolean); if (p.length) await sb.storage.from('photos').remove(p); const f = b.certificates.map(c => c.path).filter(Boolean); if (f.length) await sb.storage.from('papers').remove(f); closeDlg(); await reload('העסק נמחק.'); },
@@ -507,6 +515,7 @@ const F = {
   login: async f => { const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }); if (error) return vLogin(why(error), f.email.value.trim()); await start(); },
   password: async f => { if (f.p1.value !== f.p2.value) throw { say: 'הסיסמאות לא זהות.' }; must(await sb.auth.updateUser({ password: f.p1.value, data: { must_change: false } })); closeDlg(); await load(); draw(); toast('הסיסמה נשמרה.'); },
   biz: saveBiz,
+  app: async f => { await saveApp({ status: f.status.value, staff_note: f.note.value.trim() || null }); closeDlg(); draw(); toast('נשמר.'); },
   sale: async (f, form) => { const b = S.biz.find(x => x.id === f.business.value), old = S.sales.find(s => s.id === form.dataset.id), a = agorot(f.amount.value), c = agorot(f.commission.value);
     if (c > a) throw { say: 'העמלה גבוהה מהסכום ששולם.' };
     const row = { sold_on: f.sold_on.value, business_id: b?.id || null, business_name: b?.name || old.business_name, customer: f.customer.value.trim() || null, item: f.what.value.trim() || null, kind: f.kind.value, amount_agorot: a, commission_agorot: c, collected: f.collected.checked, note: f.note.value.trim() || null };
