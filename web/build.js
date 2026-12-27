@@ -1,6 +1,6 @@
 /*
  * The partners' dashboard on the website: the screens of the app, with the same App.tsx and src/ behind them.
- * Writes website/partners/{index.html,bridge.js,native.js}. The deployment adds the screens and fonts from prototype/.
+ * Writes website/partners/{index.html,bridge.js,native.js} and the preview, {demo.html,demo.js}. The deployment adds the screens and fonts from prototype/.
  *
  * Run after every change to App.tsx, src/ or prototype/:  npm --prefix web ci && node web/build.js
  */
@@ -25,6 +25,17 @@ const forTheWeb = {
     build.onResolve({ filter: /^react$/ }, () => ({ path: require.resolve('preact/hooks') }));
     build.onResolve({ filter: /^react\/jsx-runtime$/ }, () => ({ path: require.resolve('preact/jsx-runtime') }));
   },
+};
+
+const iphone = {
+  css: `
+.ios{position:fixed;inset:0;z-index:99;pointer-events:none;direction:ltr;font:600 17px/1 -apple-system,system-ui,sans-serif;color:#000}
+.ios b{position:absolute;top:21px;left:52px;font-weight:600}
+.ios i{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}
+.ios svg{position:absolute;top:22px;right:30px;width:78px;height:14px}
+.ios u{position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#000}
+`,
+  bar: `<div class="ios" aria-hidden="true"><b>9:41</b><i></i><svg viewBox="0 0 78 14"><rect y="8" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" width="3" height="13" rx="1"/><path d="M25 4.5a11 11 0 0 1 15 0M27.700 7.600a7 7 0 0 1 9.600 0M30.500 10.500a3 3 0 0 1 4 0" fill="none" stroke="#000" stroke-width="2"/><rect x="48.500" y=".5" width="24" height="12" rx="3.500" fill="none" stroke="#000" opacity=".4"/><rect x="50" y="2" width="21" height="9" rx="2"/><path d="M74 4.500v4a2 2 0 0 0 0-4" opacity=".4"/></svg><u></u></div>`,
 };
 
 execFileSync(process.execPath, [path.join(root, 'scripts', 'build-screens.js')], { stdio: 'inherit' });
@@ -55,6 +66,15 @@ esbuild
     html = swap(html, '<script src="i18n.js">', '<script src="bridge.js"></script>\n<script src="i18n.js">');
     html = swap(html, '<script src="app.js"></script>', '<script src="app.js"></script>\n<script src="native.js"></script>');
     fs.writeFileSync(path.join(out, 'index.html'), html);
+
+    // The preview: the same screens in an iPhone, with room for its status bar and the line at the bottom.
+    let demo = swap(html, '<script src="bridge.js">', '<script src="demo.js">');
+    demo = swap(demo, '<script src="native.js"></script>', '');
+    demo = demo.replaceAll('env(safe-area-inset-top)', '54px').replaceAll('env(safe-area-inset-bottom)', '30px');
+    demo = swap(demo, '</style>', `${iphone.css}</style>`);
+    demo = swap(demo, '<div class="stage">', `${iphone.bar}<div class="stage">`);
+    fs.writeFileSync(path.join(out, 'demo.html'), demo);
+    fs.copyFileSync(here('demo.js'), path.join(out, 'demo.js'));
   })
   .catch((error) => {
     console.error(error);

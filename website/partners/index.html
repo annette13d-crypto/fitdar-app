@@ -365,6 +365,15 @@ span.logo{background:var(--blue2);border:0}
 
 .chips.wrap .chip{max-width:100%;white-space:normal;height:auto;min-height:44px;text-align:start}
 
+/* the preview on the website: the app in a phone, scaled to fit (fitDemo in app.js) */
+.body.demo{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+.demo-t .btn{display:none}
+.demo-t .top{margin-bottom:6px}
+.demo-t .sub{font-size:14px;margin-bottom:10px}
+.demo-box{flex:1;min-height:0;position:relative;overflow:hidden}
+.demo-phone{position:absolute;top:0;left:50%;width:417px;height:876px;padding:12px;border-radius:66px;background:var(--ink);transform-origin:0 0;transform:scale(var(--k,.6)) translateX(-50%)}
+.demo-phone iframe{display:block;width:393px;height:852px;border:0;border-radius:54px;background:var(--paper)}
+
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#F5F4F0}
 *{-webkit-tap-highlight-color:transparent}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
@@ -442,6 +451,16 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .sheet .grab{display:none}
 .toast{left:0;right:0;margin-inline:auto;width:max-content;max-width:min(520px,calc(100% - 48px));bottom:calc(env(safe-area-inset-bottom) + 32px)}
 .badges.board{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* the preview on the website: the phone beside its text */
+.body.demo{flex-direction:row;align-items:center;gap:32px;padding-block:20px}
+.demo-t{flex:0 1 320px}
+.demo-t .top{flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:10px}
+.demo-t .top>div{font-size:26px!important;line-height:1.15;font-weight:900}
+.demo-t .top>span{display:none}
+.demo-t .sub{font-size:16px;margin-bottom:18px}
+.demo-t .btn{display:flex}
+.demo-box{align-self:stretch}
 }
 
 /* landscape, and the 13-inch iPad: the menu shows words beside the icons, and pages use two columns */
