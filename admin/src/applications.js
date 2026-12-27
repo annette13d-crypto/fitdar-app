@@ -6,10 +6,10 @@ const he = t => P.say(t, 'he');
 const KIND_OF = Object.fromEntries(P.KINDS.map(k => [k.id, k.t]));
 const APP_ST = { new: 'חדשה', contacted: 'יצרנו קשר', missing: 'מחכים להשלמות', approved: 'נפתח עמוד', declined: 'לא מתאים' };
 const APP_MSG = { // to the applicant, in the language they filled the form in
-  he: ['שלום', 'כאן Fitdar. קיבלנו את הבקשה של', 'תודה!', 'כדי שהעמוד יעלה עוד חסר:', 'אפשר לשלוח לנו כאן בתשובה, ונמשיך משם.', 'הכול אצלנו. אנחנו עוברים על הפרטים וניצור קשר לפני שהעמוד עולה.', 'הבקשה שלכם ל-Fitdar'],
-  ar: ['مرحبًا', 'معكم Fitdar. وصلنا طلب', 'شكرًا!', 'لنشر الصفحة ما زال ينقص:', 'يمكن إرسالها لنا هنا بالرد، ونكمل من هناك.', 'كل شيء وصلنا. نراجع التفاصيل ونتواصل معكم قبل نشر الصفحة.', 'طلبكم في Fitdar'],
-  ru: ['Здравствуйте', 'Это Fitdar. Мы получили заявку', 'Спасибо!', 'Чтобы опубликовать страницу, не хватает:', 'Можно прислать всё ответом на это сообщение.', 'У нас всё есть. Мы проверяем данные и свяжемся с вами перед публикацией.', 'Ваша заявка в Fitdar'],
-  en: ['Hi', 'This is Fitdar. We got the application of', 'Thank you!', 'To publish the page we still need:', 'You can send it here as a reply and we will take it from there.', 'We have everything. We are checking the details and will contact you before the page goes live.', 'Your Fitdar application'],
+  he: ['שלום', 'כאן Fitdar. קיבלנו את הבקשה של', 'תודה!', 'כדי שהעמוד יעלה עוד חסר:', 'אפשר לשלוח לנו כאן בתשובה, ונמשיך משם. כשהכול אצלנו, הבדיקה אורכת כ-48 שעות עסקים.', 'הכול אצלנו. אנחנו עוברים על הפרטים. הבדיקה אורכת כ-48 שעות עסקים, וניצור קשר לפני שהעמוד עולה.', 'הבקשה שלכם ל-Fitdar'],
+  ar: ['مرحبًا', 'معكم Fitdar. وصلنا طلب', 'شكرًا!', 'لنشر الصفحة ما زال ينقص:', 'يمكن إرسالها لنا هنا بالرد، ونكمل من هناك. بعد وصول كل شيء، تستغرق المراجعة حوالي 48 ساعة عمل.', 'كل شيء وصلنا. نراجع التفاصيل. تستغرق المراجعة حوالي 48 ساعة عمل، ونتواصل معكم قبل نشر الصفحة.', 'طلبكم في Fitdar'],
+  ru: ['Здравствуйте', 'Это Fitdar. Мы получили заявку', 'Спасибо!', 'Чтобы опубликовать страницу, не хватает:', 'Можно прислать всё ответом на это сообщение. Когда всё будет у нас, проверка займёт около 48 рабочих часов.', 'У нас всё есть. Мы проверяем данные. Проверка занимает около 48 рабочих часов, и мы свяжемся с вами перед публикацией.', 'Ваша заявка в Fitdar'],
+  en: ['Hi', 'This is Fitdar. We got the application of', 'Thank you!', 'To publish the page we still need:', 'You can send it here as a reply and we will take it from there. Once we have everything, the review takes about 48 business hours.', 'We have everything. We are reviewing the details. The review takes about 48 business hours, and we will contact you before the page goes live.', 'Your Fitdar application'],
 };
 const appNo = a => `FP-${a.no}`;
 const appOpen = a => ['new', 'contacted', 'missing'].includes(a.status);
