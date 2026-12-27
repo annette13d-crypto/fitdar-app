@@ -45,4 +45,5 @@ window.fitdarShot=(shot,lang)=>{
   S.w={...S.w,status:{apple:'on'},workouts:[['Running',1,7,42,6.4],['Pilates',2,18,50],['Yoga',5,8,60],['Running',7,7,38,5.8],['Pilates',9,18,50],['Cycling',11,16,75,24.2],['Running',15,7,45,7.1],['Pilates',16,18,50],['Yoga',22,8,60]].map(([type,n,h,minutes,km],i)=>({id:'w'+i,type,start:new Date(2027,0,12-n,h,5).getTime(),minutes,km:km||0,source:'apple',heartRate:km?142:0})),recovery:{sleepMinutes:462,restingHeartRate:58}};
  };
  fill();go(shot);fill();render();
+ for(const ms of [1500,3000,5000])setTimeout(()=>dispatchEvent(new Event('resize')),ms); // the safe area is known only a moment after launch, and the map must follow it
 };

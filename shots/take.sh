@@ -11,20 +11,26 @@ run() { # folder, screens, device names in order of preference
   xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" > /dev/null
   xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName ''
   xcrun simctl install "$id" "$APP"
-  xcrun simctl launch "$id" com.fitdar.app -shot t-search -lang he; sleep 30
+  # The first start of a simulator can take minutes; its own start screen is a small picture.
+  for i in $(seq 40); do
+    xcrun simctl launch --terminate-running-process "$id" com.fitdar.app -shot t-search -lang he; sleep 10
+    xcrun simctl io "$id" screenshot /tmp/first.png 2> /dev/null; [[ $(stat -f %z /tmp/first.png) -gt 150000 ]] && break
+  done
   for lang in he ar en ru; do
-    date; mkdir -p "$OUT/$dir/$lang"; local n=0
+    date; mkdir -p "$OUT/$dir/$lang"; 
     for s in $screens; do
-      n=$((n + 1))
-      xcrun simctl launch --terminate-running-process "$id" com.fitdar.app -shot "$s" -lang "$lang" -AppleLanguages "($lang)" -AppleLocale "${lang}_IL" > /dev/null
-      case $s in t-map) sleep 14 ;; t-search) [[ $dir == ipad* ]] && sleep 14 || sleep 6 ;; *) sleep 6 ;; esac
-      xcrun simctl io "$id" screenshot "$OUT/$dir/$lang/0$n-${s#*-}.png" 2> /dev/null
+      for try in 1 2 3; do
+        xcrun simctl launch --terminate-running-process "$id" com.fitdar.app -shot "$s" -lang "$lang" -AppleLanguages "($lang)" -AppleLocale "${lang}_IL" > /dev/null
+        case $s in t-map) sleep 16 ;; *) sleep 7 ;; esac
+        xcrun simctl io "$id" screenshot "$OUT/$dir/$lang/$s.png" 2> /dev/null
+        [[ $(stat -f %z "$OUT/$dir/$lang/$s.png") -gt 150000 ]] && break
+      done
     done
   done
   date; xcrun simctl shutdown "$id"
 }
-run iphone-6.9 "t-search t-map t-place t-service t-ticket t-home t-activity p-home" 'iPhone 17 Pro Max' 'iPhone 16 Pro Max'
-run iphone-6.3 "t-search t-map t-place t-service t-ticket t-home t-activity p-home" 'iPhone 17 Pro' 'iPhone 16 Pro'
-run iphone-6.5 "t-search t-map t-place t-service t-ticket t-home t-activity p-home" 'iPhone 14 Plus' 'iPhone 13 Pro Max'
+run iphone-6.9 "t-map t-search t-place t-service t-ticket t-home t-activity p-home" 'iPhone 17 Pro Max' 'iPhone 16 Pro Max'
+run iphone-6.3 "t-map" 'iPhone 17 Pro' 'iPhone 16 Pro'
+run iphone-6.5 "t-map" 'iPhone 14 Plus' 'iPhone 13 Pro Max'
 run ipad-13 "t-search t-place t-service t-ticket t-home t-activity p-home" 'iPad Pro 13-inch (M5)' 'iPad Pro 13-inch (M4)'
 find "$OUT" -name '*.png' | wc -l
