@@ -55,11 +55,13 @@ Apple Watch is the exception: Apple shares its data only through Apple Health on
 
 ## Checking in
 
-How both sides agree that a workout took place (`supabase/migrations/016_check_in.sql`). It follows from the kind of service:
+How both sides agree that a workout took place (`supabase/migrations/016_check_in.sql`). It follows from where it happens:
 
-- Session, pass, membership, course: the customer has a 6-digit code. They say it, write it or show it as a QR code, and the business types or scans it (`src/Scanner.tsx`). The app never shows the code to the business. Anything with more than one visit gets a new code after each.
-- Online coaching: no code. The coach confirms each month with a button, and the customer is notified. There is a code only for meeting in person.
+- In person (session, pass, membership, course): the customer shows a QR code and the business scans it (`src/Scanner.tsx`). The 6 digits under it are for when the camera does not work. The app never shows the code to the business. Anything with more than one visit gets a new code after each.
+- Online: the digits only. The customer says or sends them to the coach after each session. Online coaching is also confirmed by the coach every month with a button, and has a QR code only for a session in person.
 - A session's code works from 2 hours before it starts until 48 hours after it ends. 10 wrong codes in 10 minutes, or 60 in a day, and the business has to wait.
+
+One-on-one services are asked for, not booked at an hour (`is_personal` in the migration, `oneOnOne` in `prototype/app.js`): online coaching, a group size of 1, and what a personal trainer or an online service offers without a group size. The customer writes when suits them, the coach has 24 hours to answer, and for a single session the coach sets the time. Classes keep their fixed hours and 30 minutes.
 
 ## Notifications
 

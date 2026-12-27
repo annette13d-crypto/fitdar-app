@@ -23,7 +23,7 @@ export type Booking = {
   kind: string;
   minutes: number | null;
   price_agorot: number;
-  /** Single sessions only. */
+  /** Single sessions only. null while a one-on-one session waits for its coach. */
   starts_at: string | null;
   status: 'pending' | 'approved' | 'declined' | 'expired' | 'cancelled' | 'withdrawn';
   /** Once approved, and for the customer only: the business has to hear it from them. */
@@ -48,6 +48,12 @@ export type Booking = {
   months_due: number;
   /** The last visits and confirmed months, newest first. */
   visits: { at: string; month: number | null }[];
+  /** Where it happens. Online there is nothing to scan. */
+  mode: 'place' | 'online' | 'both';
+  /** One-on-one: asked for without an hour, answered within 24 hours. */
+  personal: boolean;
+  /** What the customer wrote to the coach. */
+  note: string | null;
   customer: string | null;
   customer_photo: string | null;
 };
@@ -85,18 +91,25 @@ export async function requestBooking(
   listing: string,
   startsAt: string | null,
   gift: string | null,
+  note: string | null,
 ): Promise<{ result: Outcome; id: string | null }> {
   let id: string | null = null;
   const result = await run(async () => {
-    const asked = await supabase.rpc('request_booking', { p_listing: listing, p_starts_at: startsAt, p_gift: gift });
+    const asked = await supabase.rpc('request_booking', {
+      p_listing: listing,
+      p_starts_at: startsAt,
+      p_gift: gift,
+      p_note: note,
+    });
     id = asked.data as string | null;
     return asked;
   });
   return { result, id };
 }
 
-export function answerBooking(id: string, ok: boolean): Promise<Outcome> {
-  return run(async () => supabase.rpc('answer_booking', { p_id: id, p_ok: ok }));
+/** `startsAt`: when a one-on-one session takes place, which the coach decides. */
+export function answerBooking(id: string, ok: boolean, startsAt: string | null): Promise<Outcome> {
+  return run(async () => supabase.rpc('answer_booking', { p_id: id, p_ok: ok, p_starts_at: startsAt }));
 }
 
 /** The business cancels something it approved. */

@@ -93,8 +93,8 @@ type ScreenMessage =
   | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
   | { type: 'bookings:load'; side: bookings.Side }
-  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; lang: string }
-  | { type: 'booking:answer'; id: string; ok: boolean; side: bookings.Side }
+  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; note: string | null; lang: string }
+  | { type: 'booking:answer'; id: string; ok: boolean; startsAt: string | null; side: bookings.Side }
   | { type: 'booking:withdraw'; id: string; offer: bookings.Offer | null; side: bookings.Side }
   | { type: 'booking:cancel'; id: string }
   | { type: 'booking:checkin'; code: string; booking: string | null; side: bookings.Side }
@@ -450,7 +450,7 @@ export default function App() {
           await sendBookings(message.side);
           break;
         case 'booking:new': {
-          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift);
+          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift, message.note);
           await sendBookings('t');
           send({ type: 'booking:result', action: message.type, result, id });
           // Now there is an answer to wait for, so this is when the phone asks about notifications.
@@ -458,7 +458,7 @@ export default function App() {
           break;
         }
         case 'booking:answer': {
-          const result = await bookings.answerBooking(message.id, message.ok);
+          const result = await bookings.answerBooking(message.id, message.ok, message.startsAt);
           await sendBookings(message.side);
           send({ type: 'booking:result', action: message.ok ? 'approve' : 'decline', result, id: message.id });
           break;
