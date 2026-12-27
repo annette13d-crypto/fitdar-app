@@ -1,5 +1,6 @@
 export type SourceId = 'apple' | 'garmin' | 'strava' | 'whoop';
-export type DirectId = 'strava' | 'whoop';
+/** Connected through the brand's own sign-in. Apple Watch has none: Apple only shares its data through Apple Health. */
+export type DirectId = 'garmin' | 'strava' | 'whoop';
 
 export type Workout = {
   source: SourceId | 'other';

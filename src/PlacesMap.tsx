@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Point } from './location';
 
-/** One pin, as the screens describe it. The icon is the SVG path of its sport. */
-export type Pin = Point & { id: string; name: string; label: string; icon: string; color: string; ink: string };
+/** One pin: only the icon of its sport (an SVG path). The name shows once it is tapped. */
+export type Pin = Point & { id: string; name: string; icon: string; color: string; ink: string };
 
 export type MapRequest = {
   /** Where the screens left room for the map, in points. */
@@ -15,10 +15,9 @@ export type MapRequest = {
   selected: string | null;
   center: Point;
   showMe: boolean;
+  arabic: boolean;
 };
 
-/** Zoomed out further than this (in degrees of latitude), names would cover each other, so pins show icon and price. */
-const NAMES_UP_TO = 0.2;
 const LOCATE = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-6v3m0 14v3M2 12h3m14 0h3';
 const around = ({ lat, lng }: Point): Region => ({
   latitude: lat,
@@ -36,7 +35,6 @@ type Props = { request: MapRequest | null; onPick: (id: string) => void };
 export function PlacesMap({ request, onPick }: Props) {
   const map = useRef<MapView>(null);
   const [last, setLast] = useState(request);
-  const [names, setNames] = useState(true);
   if (request && request !== last) setLast(request);
 
   const centre = last ? `${last.center.lat},${last.center.lng}` : '';
@@ -49,73 +47,73 @@ export function PlacesMap({ request, onPick }: Props) {
   if (!last) return null;
   const { x, y, width, height } = last.rect;
   return (
-    <View
-      pointerEvents={request ? 'auto' : 'none'}
-      style={[styles.frame, { left: x, top: y, width, height, opacity: request ? 1 : 0 }]}
-    >
-      <MapView
-        ref={map}
-        style={StyleSheet.absoluteFill}
-        initialRegion={around(last.center)}
-        showsUserLocation={last.showMe}
-        showsPointsOfInterests={false}
-        rotateEnabled={false}
-        pitchEnabled={false}
-        onRegionChangeComplete={({ latitudeDelta }) => setNames(latitudeDelta <= NAMES_UP_TO)}
+    <View pointerEvents="box-none" style={styles.layer}>
+      <View
+        pointerEvents={request ? 'auto' : 'none'}
+        style={[styles.frame, { left: x, top: y, width, height, opacity: request ? 1 : 0 }]}
       >
-        {last.pins.map((pin) => {
-          const on = pin.id === last.selected;
-          return (
-            <Marker
-              key={pin.id}
-              coordinate={{ latitude: pin.lat, longitude: pin.lng }}
-              anchor={{ x: 0.5, y: 0.5 }}
-              zIndex={on ? 2 : 1}
-              accessibilityLabel={`${pin.name} ${pin.label}`}
-              onPress={() => onPick(pin.id)}
-            >
-              <View style={[styles.pin, on && styles.pinOn]}>
-                <View style={[styles.icon, { backgroundColor: pin.color }]}>
-                  <Svg width={18} height={18} viewBox="0 0 24 24">
-                    <Path d={pin.icon} fill={pin.ink} />
-                  </Svg>
-                </View>
-                {names || on || pin.label ? (
-                  <View style={styles.text}>
-                    {names || on ? (
-                      <Text numberOfLines={1} style={[styles.name, on && styles.textOn]}>
-                        {pin.name}
-                      </Text>
-                    ) : null}
-                    {pin.label ? <Text style={[styles.price, on && styles.textOn]}>{pin.label}</Text> : null}
+        <MapView
+          ref={map}
+          style={StyleSheet.absoluteFill}
+          initialRegion={around(last.center)}
+          showsUserLocation={last.showMe}
+          showsPointsOfInterests={false}
+          rotateEnabled={false}
+          pitchEnabled={false}
+        >
+          {last.pins.map((pin) => {
+            const on = pin.id === last.selected;
+            return (
+              <Marker
+                key={pin.id}
+                coordinate={{ latitude: pin.lat, longitude: pin.lng }}
+                anchor={{ x: 0.5, y: 0.5 }}
+                zIndex={on ? 2 : 1}
+                accessibilityLabel={pin.name}
+                onPress={() => onPick(pin.id)}
+              >
+                <View style={[styles.pin, on && styles.pinOn]}>
+                  <View style={[styles.icon, { backgroundColor: pin.color }]}>
+                    <Svg width={18} height={18} viewBox="0 0 24 24">
+                      <Path d={pin.icon} fill={pin.ink} />
+                    </Svg>
                   </View>
-                ) : null}
-              </View>
-            </Marker>
-          );
-        })}
-      </MapView>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Fitdar"
-        style={styles.locate}
-        onPress={() => map.current?.animateToRegion(around(last.center))}
-      >
-        <Svg width={22} height={22} viewBox="0 0 24 24">
-          <Path d={LOCATE} fill="none" stroke="#14161B" strokeWidth={2} strokeLinecap="round" />
-        </Svg>
-      </Pressable>
+                  {on ? (
+                    <Text numberOfLines={1} style={[styles.name, last.arabic && styles.arabic]}>
+                      {pin.name}
+                    </Text>
+                  ) : null}
+                </View>
+              </Marker>
+            );
+          })}
+        </MapView>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Fitdar"
+          style={styles.locate}
+          onPress={() => map.current?.animateToRegion(around(last.center))}
+        >
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d={LOCATE} fill="none" stroke="#14161B" strokeWidth={2} strokeLinecap="round" />
+          </Svg>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  frame: { position: 'absolute', overflow: 'hidden' },
+  // The app is declared Hebrew, so iOS lays it out right to left and React Native reads `left` as
+  // `right`. The screens measure from the
+  // real left edge, so the map is placed left to right; only its contents stay right to left.
+  layer: { ...StyleSheet.absoluteFill, direction: 'ltr' },
+  frame: { position: 'absolute', overflow: 'hidden', direction: I18nManager.isRTL ? 'rtl' : 'ltr' },
   pin: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    maxWidth: 170,
+    maxWidth: 200,
     paddingVertical: 4,
     paddingHorizontal: 4,
     borderRadius: 99,
@@ -125,10 +123,8 @@ const styles = StyleSheet.create({
   },
   pinOn: { backgroundColor: '#14161B' },
   icon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  text: { flexShrink: 1, marginRight: 7 },
-  name: { fontSize: 12, fontWeight: '700', color: '#14161B' },
-  price: { fontSize: 12, fontWeight: '600', color: '#5B5F6B' },
-  textOn: { color: '#fff' },
+  name: { flexShrink: 1, marginRight: 7, fontSize: 13, fontWeight: '700', color: '#fff' },
+  arabic: { fontFamily: 'Tajawal-Bold', fontWeight: 'normal' },
   locate: {
     position: 'absolute',
     right: 12,

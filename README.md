@@ -1,9 +1,9 @@
-# Fitdar iPhone app
+# Fitdar app for iPhone and iPad
 
 Expo SDK 58 project. The app shows the Hebrew screens from `prototype/` inside a native shell
 (icon, launch screen, haptics, safe areas). Everything is bundled, so it works offline.
-Accounts, profiles, places, the map, a partner's own page and watch connections are real. Bookings, charges and
-QR scan wait for payments. Someone looking around without an account sees sample places.
+Accounts, profiles, places, the map, a partner's own page and watch connections are real, and so are bookings and
+checking in. Charges wait for payments. Someone looking around without an account sees sample places.
 
 - Bundle ID: `com.fitdar.app` (can change until the first upload, not after)
 - `npm run screens` rebuilds the app screens and the home-screen web app (`web-preview/`, not committed) after `prototype/` changes
@@ -20,11 +20,11 @@ App Store Connect > TestFlight. Internal testing needs no Apple review.
 Supabase project `fitdar`. Apply `supabase/migrations/` in order before releasing a build that uses them.
 The screens talk to these files through messages handled in `App.tsx`:
 
-- `src/auth.ts`: Google, Apple, a code by text message, or email and password. Confirmation and password emails open the app at `fitdar://auth`.
+- `src/auth.ts`: Google, Apple, a code by email, or email and password. Nothing is sent by SMS: it costs money, so phone numbers are saved but not verified. Links in our emails open the app at `fitdar://auth`.
 - `src/account.ts`: profile (photo, name, phone, email and city are required for trainees), partner business, deletion.
   Deletion takes effect after 30 days unless the person signs in and keeps the account. A nightly job erases what is due.
 - `src/payments.ts`: saved cards (type, last 4 digits and expiry only) and invoices. Grow takes the charge, stores the card and issues the invoice; the server that writes these rows is not built yet, so real accounts see empty lists.
-- `src/places.ts`: businesses for the lists and the map, read again on every visit to those screens. Our staff (a `staff_role` in `profiles`) add and approve businesses in the app under Profile > ניהול עסקים. What staff add is public at once, what partners register waits for approval.
+- `src/places.ts`: businesses for the lists and the map, read again on every visit to those screens. Our staff (a `staff_role` in `profiles`) add and approve businesses in the app: sign in as a partner, or the gear on the partner dashboard > ניהול עסקים. It is not shown in the trainee profile. What staff add is public at once, what partners register waits for approval.
 - `src/location.ts`: where the person is, only while the app is open. It never leaves the phone. It also turns an address into a point on the map.
 - `src/PlacesMap.tsx`: Apple's map, laid over the `#map` box of the screens. `syncMap()` in `prototype/app.js` sends the pins; sports, icons and colours are in `SPORTS` there.
 - `src/listings.ts`: what a business sells, with weekly class times. Commission by type is in the `commission_rates` table and worked out by `commission_for`.
@@ -33,16 +33,47 @@ Supabase settings, under Authentication:
 
 - **Apple** provider on, with Client ID `com.fitdar.app` (native sign-in, no secret key).
 - **Google** provider on, with the ID and secret of a "Web application" client from Google Cloud. Its redirect URI is `https://rbnjexnzefwlpkawwstj.supabase.co/auth/v1/callback`.
-- **Phone** provider on, with an SMS company such as Twilio. Until then the app says that phone codes are not switched on yet.
+- **Phone** provider stays off.
 - **URL Configuration**: `fitdar://auth` in Redirect URLs.
-- **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here.
+- **Email**: keep "Confirm email" on, because staff roles are given by email address. Supabase's own mail server only reaches members of the Supabase organization, so customers need custom SMTP here. The code only shows once `{{ .Token }}` is in the "Magic link" and "Confirm sign up" templates, and those can be edited only with custom SMTP. Until then the email holds a link, which works too.
 
 Before the App Store: Apple asks that deleting an account also revokes its Sign in with Apple token. That needs an Apple key on the server and is not built.
 
 ## Watch and app connections
 
-- `src/health.ts` reads Apple Health (read only: workouts, heart rate, resting heart rate, sleep). Garmin Connect, Strava and WHOOP can write to Apple Health, so all four buttons work through it. Garmin has no direct sign-in here: its business API needs approval and a server that receives pushed data.
-- `src/wearables.ts` holds the connections. A source shows as connected only when its data was really found.
-- `supabase/functions/wearables` (deployed on the `fitdar` project, JWT check off because Strava and WHOOP call it from a browser) does the direct sign-in for Strava and WHOOP. It is off until these secrets exist, then the buttons switch to it without a new build: `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`, `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`.
-  - Strava callback domain: `rbnjexnzefwlpkawwstj.supabase.co`
-  - WHOOP redirect URL: `https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/wearables/callback/whoop`
+Garmin, Strava and WHOOP each connect through their own sign-in page, the same way on iPhone and Android.
+Apple Watch is the exception: Apple shares its data only through Apple Health on an iPhone, so Android does not list it.
+
+- `src/wearables.ts` holds the connections. A source shows as connected only when it really is.
+- `src/health.ts` reads Apple Health for Apple Watch (read only: workouts, heart rate, resting heart rate, sleep). What Garmin, Strava and WHOOP wrote there is left out.
+- `supabase/functions/wearables` (JWT check off because the brands call it) does the sign-in. A brand says "soon" until its secrets exist, then opens without a new build:
+  - `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET`. Callback domain: `rbnjexnzefwlpkawwstj.supabase.co`. Creating the app needs a Strava subscription.
+  - `WHOOP_CLIENT_ID`, `WHOOP_CLIENT_SECRET`. Redirect URL: `https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/wearables/callback/whoop`
+  - `GARMIN_CLIENT_ID`, `GARMIN_CLIENT_SECRET`, `GARMIN_PUSH_KEY`. Redirect URL: the same address ending in `/callback/garmin`. Needs approval in the Garmin Connect Developer Program (Starter).
+- Strava and WHOOP sign-ins stay in the phone's keychain and the phone reads the data itself.
+- Garmin answers no questions, it sends new workouts to us. In Garmin's portal, set activities, sleeps, dailies, deregistrations and user permission changes to **push** to `https://rbnjexnzefwlpkawwstj.supabase.co/functions/v1/wearables/push/garmin/<GARMIN_PUSH_KEY>`. They wait in `garmin_workouts` and `garmin_days` for at most 35 days, linked to the Fitdar account. Only workouts from the moment of connecting arrive.
+
+## Checking in
+
+How both sides agree that a workout took place (`supabase/migrations/016_check_in.sql`). It follows from the kind of service:
+
+- Session, pass, membership, course: the customer has a 6-digit code. They say it, write it or show it as a QR code, and the business types or scans it (`src/Scanner.tsx`). The app never shows the code to the business. Anything with more than one visit gets a new code after each.
+- Online coaching: no code. The coach confirms each month with a button, and the customer is notified. There is a code only for meeting in person.
+- A session's code works from 2 hours before it starts until 48 hours after it ends. 10 wrong codes in 10 minutes, or 60 in a day, and the business has to wait.
+
+## Notifications
+
+- `src/notifications.ts`: news and deals from Fitdar. Everyone signed in reads them under the bell; a phone is notified only after its owner said yes. No purchase needed.
+- `supabase/functions/notify` sends them: Partner side > ניהול עסקים > שליחת חדשות או מבצע, owner and admins only. It goes straight to Apple, free of charge, and needs the secrets `APNS_KEY` (text of the .p8 key) and `APNS_KEY_ID`. Without them the message still shows in the app.
+- Android phones need a Firebase project and sending through it: not built.
+
+## Fonts
+
+Rubik, and Tajawal everywhere when the app language is Arabic (also on the map pins). Both are under the SIL Open Font License.
+
+## iPad
+
+The same app and the same screens. `prototype/ipad.css` lays them out for a wide window: the tab bar becomes a menu at
+the side (it also stays on the inner pages), the search shows the list and the map together, and pages use two columns
+from 1000 points. A window narrower than 700 points (split screen) gets the iPhone layout. The rules are only in the
+built app, not in `prototype/index.html`: to see them, run `npm run screens` and open `web-preview/index.html` in a wide window.

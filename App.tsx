@@ -3,7 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Share, StyleSheet, View } from 'react-native';
+import { Alert, AppState, Linking, Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import {
@@ -15,6 +15,7 @@ import {
   saveTraining,
   type AppUser,
   type Business,
+  type Member,
   type Details,
   type Outcome,
   type Training,
@@ -31,16 +32,21 @@ import {
   signIn,
   signInWithPassword,
   signOut,
-  signUp,
   type Prefs,
   type Provider,
   type SignInResult,
 } from './src/auth';
 import { loadListings, removeListing, saveListing, type Listing } from './src/listings';
 import * as location from './src/location';
-import { loadPayments, removeCard, setDefaultCard, shareInvoice, type Payments } from './src/payments';
+import * as notifications from './src/notifications';
+import * as partner from './src/partner';
+import { loadCredits, loadPayments, removeCard, setDefaultCard, shareInvoice, type Credit, type Payments } from './src/payments';
+import * as bookings from './src/bookings';
 import { loadPlaces, publishBusiness, saveBusiness, type Place } from './src/places';
+import { paperAddress } from './src/photos';
 import { PlacesMap, type MapRequest } from './src/PlacesMap';
+import { loadReviews, removeReview, saveReview, type Review } from './src/reviews';
+import { Scanner, type ScanWords } from './src/Scanner';
 import { SCREENS_HTML } from './src/screens';
 import * as wearables from './src/wearables';
 import type { SourceId } from './src/wearableTypes';
@@ -53,11 +59,10 @@ type ScreenMessage =
   | { type: 'tap' }
   | { type: 'auth:ready' }
   | { type: 'auth:login'; provider: Provider }
-  | { type: 'auth:signup'; email: string; password: string }
   | { type: 'auth:password'; email: string; password: string }
   | { type: 'auth:forgot'; email: string }
-  | { type: 'auth:sendcode'; phone: string }
-  | { type: 'auth:code'; phone: string; code: string; change: boolean }
+  | { type: 'auth:sendcode'; email: string }
+  | { type: 'auth:code'; email: string; code: string }
   | { type: 'auth:newpassword'; password: string }
   | { type: 'auth:logout' }
   | { type: 'account:details'; details: Details }
@@ -68,8 +73,34 @@ type ScreenMessage =
   | { type: 'pay:load' }
   | { type: 'pay:default' | 'pay:remove'; id: string }
   | { type: 'pay:invoice'; number: string; url: string }
-  | { type: 'business:save'; business: Business }
+  | { type: 'credits:load' }
+  | { type: 'business:save'; business: Business; point: location.Point | null; facts?: partner.Facts }
+  | { type: 'business:photos'; id: string; photos: string[]; add: string[] }
+  | { type: 'business:logo'; id: string; photo: string }
+  | { type: 'business:team'; id: string; team: Member[]; gone: string | null; paper: partner.NewPaper | null; goneFiles: string[] }
+  | { type: 'business:pause'; id: string; paused: boolean }
+  | { type: 'business:facts'; id: string; facts: partner.Facts }
+  | { type: 'business:sign'; id: string; version: string; items: string[]; name: string }
+  | { type: 'business:submit' }
+  | { type: 'business:review'; id: string; ok: boolean; note: string }
+  | { type: 'cert:add'; business: string; paper: partner.NewPaper }
+  | { type: 'cert:remove'; id: string; path: string | null }
+  | { type: 'cert:show'; id: string; shown: boolean }
+  | { type: 'cert:open'; id: string; path: string }
+  | { type: 'cert:verify'; id: string }
+  | { type: 'sales:load' }
+  | { type: 'reviews:load' | 'reviews:remove'; business: string }
+  | { type: 'reviews:save'; business: string; stars: number; body: string }
   | { type: 'business:publish'; id: string; published: boolean }
+  | { type: 'bookings:load'; side: bookings.Side }
+  | { type: 'booking:new'; listing: string; startsAt: string | null; gift: string | null; lang: string }
+  | { type: 'booking:answer'; id: string; ok: boolean; side: bookings.Side }
+  | { type: 'booking:withdraw'; id: string; offer: bookings.Offer | null; side: bookings.Side }
+  | { type: 'booking:cancel'; id: string }
+  | { type: 'booking:checkin'; code: string; booking: string | null; side: bookings.Side }
+  | { type: 'booking:month'; id: string; side: bookings.Side }
+  | { type: 'scan:open'; words: ScanWords }
+  | { type: 'push:allow'; lang: string }
   | { type: 'listings:load'; business: string }
   | { type: 'listings:save'; business: string; listing: Listing }
   | { type: 'listings:remove'; business: string; id: string }
@@ -77,36 +108,64 @@ type ScreenMessage =
   | { type: 'places:center'; city: string }
   | { type: 'location:mode'; mode: location.LocationMode }
   | { type: 'location:settings' }
+  | { type: 'location:pin' }
   | { type: 'map:show'; map: MapRequest }
   | { type: 'map:hide' }
   | { type: 'share'; message: string }
   | { type: 'open'; url: string }
   | { type: 'prefs:save'; prefs: Prefs }
-  | { type: 'wearables:connect' | 'wearables:disconnect' | 'wearables:open'; id: SourceId }
-  | { type: 'wearables:refresh' };
+  | { type: 'wearables:connect' | 'wearables:disconnect'; id: SourceId }
+  | { type: 'wearables:refresh' }
+  | { type: 'news:load' | 'news:on' | 'news:off'; lang: string }
+  | { type: 'news:later' }
+  | { type: 'news:seen'; at: string }
+  | { type: 'news:send'; title: notifications.Texts; body: notifications.Texts };
 
 /** Messages the screens receive in `window.fitdarNative`. */
 type NativeMessage =
   | { type: 'prefs:load'; prefs: Prefs | null }
   | { type: 'auth:session'; user: AppUser | null }
+  | { type: 'account:fresh'; user: AppUser | null }
   | { type: 'auth:result'; provider?: Provider; result: SignInResult }
   | { type: 'account:result'; action: string; result: Outcome; user: AppUser | null }
   | { type: 'pay:state'; payments: Payments }
   | { type: 'pay:done'; ok: boolean }
   | { type: 'business:saved'; result: Outcome; id: string | null; user: AppUser | null }
+  | { type: 'credits:state'; credits: Credit[] }
+  | { type: 'partner:result'; action: string; result: Outcome; user: AppUser | null }
+  | { type: 'sales:state'; sales: partner.Sale[] }
+  | { type: 'cert:address'; id: string; ok: boolean; url: string | null }
+  | {
+      type: 'reviews:state';
+      business: string;
+      reviews: Review[] | null;
+      result: Outcome;
+      saved?: 'saved' | 'removed';
+    }
+  | { type: 'location:pin'; point: location.Point | null }
   | { type: 'listings:state'; business: string; listings: Listing[] | null; ok: boolean; saved?: 'saved' | 'removed' }
   | { type: 'places:state'; places: Place[] | null }
   | { type: 'places:center'; city: string; point: location.Point | null }
   | { type: 'location:state'; state: location.LocationState }
   | { type: 'map:pick'; id: string }
   | { type: 'wearables:state'; state: wearables.WearablesState }
-  | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult };
+  | { type: 'wearables:result'; id: SourceId; result: wearables.ConnectResult | 'still_on' }
+  | { type: 'news:state'; state: notifications.NotificationsState }
+  | { type: 'news:result'; result: 'on' | 'off' | 'denied' | 'error' }
+  | { type: 'news:sent'; result: notifications.SendResult }
+  | { type: 'news:open' }
+  | { type: 'bookings:state'; side: bookings.Side; bookings: bookings.Booking[] | null }
+  | { type: 'booking:result'; action: string; result: Outcome; id: string | null }
+  | { type: 'booking:open'; booking: string; side: string }
+  | { type: 'booking:ping' }
+  | { type: 'scan:code'; code: string };
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
   const web = useRef<WebView<object>>(null);
   const [map, setMap] = useState<MapRequest | null>(null);
+  const [scan, setScan] = useState<ScanWords | null>(null);
 
   const hideSplash = useCallback(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -151,6 +210,22 @@ export default function App() {
     [send],
   );
 
+  const finishPartner = useCallback(
+    async (action: string, result: Outcome) => {
+      await sendPlaces();
+      send({ type: 'partner:result', action, result, user: await currentUser() });
+    },
+    [send, sendPlaces],
+  );
+
+  const sendReviews = useCallback(
+    async (business: string, result: Outcome, saved?: 'saved' | 'removed') => {
+      if (saved && result.status === 'ok') await sendPlaces();
+      send({ type: 'reviews:state', business, reviews: await loadReviews(business), result, saved });
+    },
+    [send, sendPlaces],
+  );
+
   // Links in the confirmation and password emails open the app, sometimes before the screens exist.
   const screensReady = useRef(false);
   const waitingLink = useRef<string | null>(null);
@@ -174,17 +249,45 @@ export default function App() {
     return () => listener.remove();
   }, [followLink]);
 
-  // Someone may have just switched on Apple Health sharing in another app, and a new business may have joined.
+  const sendNews = useCallback(async () => {
+    send({ type: 'news:state', state: await notifications.readState() });
+  }, [send]);
+
+  // A new workout may have arrived, and a new business may have joined.
   useEffect(() => {
     const listener = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
       sendWearables();
       if (!screensReady.current) return;
       sendPlaces();
+      sendNews();
+      send({ type: 'booking:ping' });
+      // our staff may have connected or approved their business in the meantime
+      currentUser().then((user) => send({ type: 'account:fresh', user }));
       location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
     });
     return () => listener.remove();
-  }, [sendWearables, sendPlaces, sendLocation]);
+  }, [send, sendWearables, sendPlaces, sendNews, sendLocation]);
+
+  // Tapping a notification opens what it is about, once the screens exist.
+  const waitingTap = useRef<NativeMessage | null>(null);
+  useEffect(
+    () =>
+      notifications.onTap((about) => {
+        const message: NativeMessage = about ? { type: 'booking:open', ...about } : { type: 'news:open' };
+        if (screensReady.current) send(message);
+        else waitingTap.current = message;
+      }),
+    [send],
+  );
+  useEffect(() => notifications.onArrive(() => send({ type: 'booking:ping' })), [send]);
+
+  const sendBookings = useCallback(
+    async (side: bookings.Side) => {
+      send({ type: 'bookings:state', side, bookings: await bookings.loadBookings(side) });
+    },
+    [send],
+  );
 
   const onMessage = useCallback(
     async (event: WebViewMessageEvent) => {
@@ -199,23 +302,22 @@ export default function App() {
           screensReady.current = true;
           location.resume(sendLocation).catch((error) => console.warn('Location did not resume', error));
           if (waitingLink.current) await followLink(waitingLink.current);
+          if (waitingTap.current) send(waitingTap.current);
+          waitingTap.current = null;
           break;
         case 'auth:login': {
           const result = await signIn(message.provider);
           await finishSignIn(result, message.provider);
           break;
         }
-        case 'auth:signup':
-          await finishSignIn(await signUp(message.email, message.password));
-          break;
         case 'auth:password':
           await finishSignIn(await signInWithPassword(message.email, message.password));
           break;
         case 'auth:sendcode':
-          await finishSignIn(await sendCode(message.phone));
+          await finishSignIn(await sendCode(message.email));
           break;
         case 'auth:code':
-          await finishSignIn(await confirmCode(message.phone, message.code, message.change));
+          await finishSignIn(await confirmCode(message.email, message.code));
           break;
         case 'auth:forgot':
           await finishSignIn(await sendPasswordLink(message.email));
@@ -238,7 +340,9 @@ export default function App() {
         case 'account:delete': {
           const result = await requestDeletion();
           if (result.status === 'ok') {
-            await Promise.all([signOut(), wearables.disconnectAll()]);
+            // These two need the account, so before signing out.
+            await Promise.all([notifications.forgetPhone(), wearables.disconnect('garmin')]);
+            await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
             await sendWearables();
           }
           send({ type: 'account:result', action: message.type, result, user: null });
@@ -258,18 +362,138 @@ export default function App() {
           send({ type: 'pay:done', ok: await shareInvoice(message) });
           break;
         case 'business:save': {
-          const { outcome, id } = await saveBusiness(message.business);
+          if (!message.business.id) {
+            // Our staff may have connected a business we prepared while they were signing up: it is not written over.
+            const user = await currentUser();
+            if (user?.business && !user.staff) {
+              send({ type: 'account:fresh', user });
+              break;
+            }
+          }
+          const saved = await saveBusiness(message.business, message.point);
+          const { id } = saved;
+          let { outcome } = saved;
+          if (outcome.status === 'ok' && id && message.facts) outcome = await partner.saveFacts(id, message.facts);
           if (outcome.status === 'ok') await sendPlaces();
           send({ type: 'business:saved', result: outcome, id, user: await currentUser() });
           break;
         }
+        case 'business:photos':
+          await finishPartner(message.type, await partner.savePhotos(message.id, message.photos, message.add));
+          break;
+        case 'business:logo':
+          await finishPartner(message.type, await partner.saveLogo(message.id, message.photo));
+          break;
+        case 'business:team':
+          await finishPartner(message.type, await partner.saveTeam(message.id, message.team, message.gone, message.paper, message.goneFiles));
+          break;
+        case 'business:pause':
+          await finishPartner(message.type, await partner.pauseBusiness(message.id, message.paused));
+          break;
+        case 'business:facts':
+          await finishPartner(message.type, await partner.saveFacts(message.id, message.facts));
+          break;
+        case 'business:sign':
+          await finishPartner(
+            message.type,
+            await partner.signDeclarations(message.id, message.version, message.items, message.name),
+          );
+          break;
+        case 'business:submit':
+          await finishPartner(message.type, await partner.submitBusiness());
+          break;
+        case 'business:review':
+          await finishPartner(message.type, await partner.reviewBusiness(message.id, message.ok, message.note));
+          break;
+        case 'cert:add':
+          await finishPartner(message.type, await partner.addCertificate(message.business, message.paper));
+          break;
+        case 'cert:remove':
+          await finishPartner(message.type, await partner.removeCertificate(message.id, message.path));
+          break;
+        case 'cert:show':
+          await finishPartner(message.type, await partner.showCertificate(message.id, message.shown));
+          break;
+        case 'cert:open': {
+          const url = await paperAddress(message.path);
+          // A PDF opens in the in-app browser, a picture on the screens.
+          const pdf = message.path.endsWith('.pdf');
+          send({ type: 'cert:address', id: message.id, ok: url !== null, url: pdf ? null : url });
+          if (url && pdf) await WebBrowser.openBrowserAsync(url);
+          break;
+        }
+        case 'cert:verify':
+          await finishPartner(message.type, await partner.verifyCertificate(message.id));
+          break;
+        case 'sales:load':
+          send({ type: 'sales:state', sales: await partner.loadSales() });
+          break;
+        case 'credits:load':
+          send({ type: 'credits:state', credits: await loadCredits() });
+          break;
+        case 'reviews:load':
+          await sendReviews(message.business, { status: 'ok' });
+          break;
+        case 'reviews:save':
+          await sendReviews(message.business, await saveReview(message.business, message.stars, message.body), 'saved');
+          break;
+        case 'reviews:remove':
+          await sendReviews(message.business, await removeReview(message.business), 'removed');
+          break;
         case 'business:publish': {
-          const ok = await publishBusiness(message.id, message.published);
+          const result = await publishBusiness(message.id, message.published);
           await sendPlaces();
-          const result: Outcome = ok ? { status: 'ok' } : { status: 'error', reason: 'unknown' };
           send({ type: 'business:saved', result, id: message.id, user: null });
           break;
         }
+        case 'bookings:load':
+          await sendBookings(message.side);
+          break;
+        case 'booking:new': {
+          const { result, id } = await bookings.requestBooking(message.listing, message.startsAt, message.gift);
+          await sendBookings('t');
+          send({ type: 'booking:result', action: message.type, result, id });
+          // Now there is an answer to wait for, so this is when the phone asks about notifications.
+          if (result.status === 'ok') await notifications.allowBookings(message.lang);
+          break;
+        }
+        case 'booking:answer': {
+          const result = await bookings.answerBooking(message.id, message.ok);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.ok ? 'approve' : 'decline', result, id: message.id });
+          break;
+        }
+        case 'booking:withdraw': {
+          const result = await bookings.withdrawBooking(message.id, message.offer);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
+          break;
+        }
+        case 'booking:cancel': {
+          const result = await bookings.cancelBooking(message.id);
+          await sendBookings('t');
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
+          break;
+        }
+        case 'booking:checkin': {
+          const { result, id } = await bookings.checkIn(message.code, message.booking);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id });
+          break;
+        }
+        case 'booking:month': {
+          const result = await bookings.confirmMonth(message.id);
+          await sendBookings(message.side);
+          send({ type: 'booking:result', action: message.type, result, id: message.id });
+          break;
+        }
+        case 'scan:open':
+          setScan(message.words);
+          break;
+        case 'push:allow':
+          await notifications.allowBookings(message.lang);
+          await sendNews();
+          break;
         case 'listings:load':
           await sendListings(message.business, true);
           break;
@@ -299,6 +523,9 @@ export default function App() {
         case 'location:settings':
           await Linking.openSettings();
           break;
+        case 'location:pin':
+          send({ type: 'location:pin', point: await location.exact() });
+          break;
         case 'map:show':
           setMap(message.map);
           break;
@@ -311,6 +538,8 @@ export default function App() {
         case 'open':
           // The in-app browser only shows web pages; mail and directions open in their own apps.
           if (/^mailto:|^https:\/\/maps\.apple\.com\//.test(message.url)) await Linking.openURL(message.url);
+          // An iPad without an iPhone nearby cannot call: show the number instead.
+          else if (/^tel:\+?\d+$/.test(message.url)) await Linking.openURL(message.url).catch(() => Alert.alert(message.url.slice(4)));
           else await WebBrowser.openBrowserAsync(message.url);
           break;
         case 'prefs:save':
@@ -318,7 +547,8 @@ export default function App() {
           break;
         case 'auth:logout':
           // The next person on this phone must not see this person's workouts.
-          await Promise.all([signOut(), wearables.disconnectAll()]);
+          await notifications.forgetPhone();
+          await Promise.all([signOut(), wearables.forgetPhoneLinks()]);
           await sendWearables();
           break;
         case 'wearables:connect': {
@@ -327,19 +557,44 @@ export default function App() {
           send({ type: 'wearables:result', id: message.id, result });
           break;
         }
-        case 'wearables:disconnect':
-          await wearables.disconnect(message.id);
+        case 'wearables:disconnect': {
+          const done = await wearables.disconnect(message.id);
           await sendWearables();
+          if (!done) send({ type: 'wearables:result', id: message.id, result: 'still_on' });
           break;
-        case 'wearables:open':
-          await wearables.openApp(message.id);
-          break;
+        }
         case 'wearables:refresh':
           await sendWearables();
           break;
+        case 'news:load':
+          await notifications.refresh(message.lang);
+          await sendNews();
+          break;
+        case 'news:on': {
+          const result = await notifications.turnOn(message.lang);
+          await sendNews();
+          send({ type: 'news:result', result });
+          break;
+        }
+        case 'news:off': {
+          const ok = await notifications.turnOff(message.lang);
+          await sendNews();
+          send({ type: 'news:result', result: ok ? 'off' : 'error' });
+          break;
+        }
+        case 'news:later':
+          await notifications.markAsked();
+          break;
+        case 'news:seen':
+          await notifications.markSeen(message.at);
+          break;
+        case 'news:send':
+          send({ type: 'news:sent', result: await notifications.sendNews(message.title, message.body) });
+          await sendNews();
+          break;
       }
     },
-    [send, sendWearables, sendLocation, sendPlaces, sendListings, finishSignIn, finishAccount, followLink],
+    [send, sendWearables, sendLocation, sendPlaces, sendListings, sendNews, sendReviews, sendBookings, finishSignIn, finishAccount, finishPartner, followLink],
   );
 
   return (
@@ -349,6 +604,8 @@ export default function App() {
         ref={web}
         source={{ html: SCREENS_HTML, baseUrl: BASE_URL }}
         originWhitelist={['*']}
+        // Otherwise a large iPad treats the screens as a desktop web page.
+        contentMode="mobile"
         style={styles.web}
         onLoadEnd={hideSplash}
         onMessage={onMessage}
@@ -368,6 +625,14 @@ export default function App() {
         hideKeyboardAccessoryView
         allowsLinkPreview={false}
         textZoom={100}
+      />
+      <Scanner
+        words={scan}
+        onCode={(code) => {
+          setScan(null);
+          send({ type: 'scan:code', code });
+        }}
+        onClose={() => setScan(null)}
       />
       <PlacesMap request={map} onPick={(id) => send({ type: 'map:pick', id })} />
     </View>

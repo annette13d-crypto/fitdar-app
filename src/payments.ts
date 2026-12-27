@@ -47,6 +47,22 @@ export async function loadPayments(): Promise<Payments> {
   return { cards: cards.data, invoices: invoices.data as Invoice[] };
 }
 
+export type Credit = {
+  amount_agorot: number;
+  reason: 'purchase' | 'refund' | 'used' | 'friend' | 'gift';
+  created_at: string;
+};
+
+/** What came back from purchases and what was used. Only the server writes these. */
+export async function loadCredits(): Promise<Credit[]> {
+  const { data, error } = await supabase
+    .from('credits')
+    .select('amount_agorot, reason, created_at')
+    .order('created_at', { ascending: false });
+  if (error) console.warn('Could not load the credits', error);
+  return (data as Credit[] | null) ?? [];
+}
+
 export async function removeCard(id: string): Promise<boolean> {
   const { error } = await supabase.from('payment_methods').delete().eq('id', id);
   if (error) console.warn('Could not remove the card', error);

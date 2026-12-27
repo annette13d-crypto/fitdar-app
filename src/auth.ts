@@ -12,7 +12,15 @@ const REDIRECT_URL = 'fitdar://auth';
 export type Provider = 'apple' | 'google';
 
 /** App language, the languages the person speaks (he, ar, ru, en), which side of the app they use, saved places. */
-export type Prefs = { ui: string; languages: string[]; chosen: boolean; role?: 't' | 'p'; saved?: string[] };
+export type Prefs = {
+  ui: string;
+  languages: string[];
+  chosen: boolean;
+  role?: 't' | 'p';
+  saved?: string[];
+  /** Badges already earned (ids from prototype/app.js). */
+  badges?: string[];
+};
 
 const PREFS_KEY = 'fitdar-prefs';
 
@@ -21,7 +29,7 @@ export type SignInResult =
   | { status: 'cancelled' }
   /** An email with a link is on its way. */
   | { status: 'check_email' }
-  /** A text message with a code is on its way. */
+  /** An email with a sign-in code is on its way. */
   | { status: 'code_sent' }
   /** Opened from a "forgot password" email: signed in, and a new password is needed. */
   | { status: 'new_password'; user: AppUser }
@@ -105,23 +113,24 @@ export function signIn(provider: Provider): Promise<SignInResult> {
   });
 }
 
-/** Signs in or signs up: a new number gets a new account once the code is confirmed. */
-export function sendCode(phone: string): Promise<SignInResult> {
+/**
+ * Signs in or signs up: a new address gets a new account once the code is confirmed.
+ * The email may hold a link instead of a code, or both; the link comes back through openLink().
+ */
+export function sendCode(email: string): Promise<SignInResult> {
   return attempt(async () => {
-    if (!(await isEnabled('phone'))) return { status: 'error', reason: 'phone_off' };
     const { error } = await supabase.auth.signInWithOtp({
-      phone,
-      options: { data: { terms_accepted_at: new Date().toISOString() } },
+      email,
+      options: { emailRedirectTo: REDIRECT_URL, data: { terms_accepted_at: new Date().toISOString() } },
     });
     if (error) throw error;
     return { status: 'code_sent' };
   });
 }
 
-/** `change` confirms a number added to an account that is already signed in. */
-export function confirmCode(phone: string, token: string, change: boolean): Promise<SignInResult> {
+export function confirmCode(email: string, token: string): Promise<SignInResult> {
   return attempt(async () => {
-    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: change ? 'phone_change' : 'sms' });
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
     if (error) throw error;
     if (!data.user) throw new Error('The code was accepted without a user');
     return { status: 'ok', user: await loadUser(data.user) };
@@ -143,24 +152,6 @@ export function signInWithPassword(email: string, password: string): Promise<Sig
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return { status: 'ok', user: await loadUser(data.user) };
-  });
-}
-
-export function signUp(email: string, password: string): Promise<SignInResult> {
-  return attempt(async () => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: REDIRECT_URL,
-        data: { terms_accepted_at: new Date().toISOString() },
-      },
-    });
-    if (error) throw error;
-    // Supabase hides that an address is taken by returning a user without identities.
-    if (data.user && !data.user.identities?.length) return { status: 'error', reason: 'user_already_exists' };
-    if (data.session && data.user) return { status: 'ok', user: await loadUser(data.user) };
-    return { status: 'check_email' };
   });
 }
 

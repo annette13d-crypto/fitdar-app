@@ -58,6 +58,17 @@ export async function resume(onChange: (state: LocationState) => void): Promise<
   onChange(state);
 }
 
+/** Where the phone is right now, for a partner marking their place on the map. null without permission. */
+export async function exact(): Promise<Point | null> {
+  try {
+    if (!(await Location.requestForegroundPermissionsAsync()).granted) return null;
+    return toPoint(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }));
+  } catch (error) {
+    console.warn('No position', error);
+    return null;
+  }
+}
+
 const known = new Map<string, Point | null>();
 
 /** Where an address or a city is, or null when it is not found in Israel. */

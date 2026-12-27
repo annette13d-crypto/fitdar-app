@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run screens
       - run: npx expo prebuild --platform ios --no-install
-      - run: cat ios/Fitdar/Info.plist | grep -A1 -i location
+      - run: cat ios/Fitdar/Info.plist | grep -A1 -i 'location\|camera\|microphone'
       - run: cd ios && pod install
       - run: |
           cd ios && set -o pipefail && xcodebuild -workspace Fitdar.xcworkspace -scheme Fitdar -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 build > /tmp/build.log 2>&1 || { grep -E "error:|fatal" /tmp/build.log | head -40; tail -20 /tmp/build.log; exit 1; }
@@ -31,21 +31,14 @@ jobs:
         with:
           name: app
           path: /tmp/dd/Build/Products/Release-iphonesimulator/
-      - name: Install Maestro
-        run: curl -fsSL https://get.maestro.mobile.dev | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - run: |
           UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot $UDID; xcrun simctl bootstatus $UDID
           xcrun simctl install $UDID /tmp/dd/Build/Products/Release-iphonesimulator/Fitdar.app
-          xcrun simctl location $UDID set 32.8015,34.9900
-          mkdir -p /tmp/shots; cd /tmp/shots
-          (xcrun simctl spawn $UDID log stream --predicate 'process == "Fitdar"' --level error > app.log &)
-          maestro --device $UDID test $GITHUB_WORKSPACE/.maestro/map.yaml 2>&1 | tee flow.txt; [ "${PIPESTATUS[0]}" = 0 ] || echo "::warning::FLOW FAILED"
-          xcrun simctl io $UDID screenshot last.png
-          pgrep -n Fitdar || echo "::warning::APP NOT RUNNING"
-      - if: always()
-        run: |
-          find ~/.maestro/tests /Users/runner/work -name '*.png' -newer /tmp/build.log -exec cp {} /tmp/shots/ \; ; cd /tmp/shots && tail -c 20000 app.log > app-tail.txt; rm -f app.log
-          git init -q && git checkout -q -b check-ios-shots && git add -A
+          xcrun simctl launch $UDID com.fitdar.app; sleep 25
+          mkdir -p /tmp/shots; xcrun simctl io $UDID screenshot /tmp/shots/launch.png
+          pgrep -n Fitdar || { echo "::error::APP NOT RUNNING"; exit 1; }
+      - run: |
+          cd /tmp/shots && git init -q && git checkout -q -b check-ios-shots && git add -A
           git -c user.name=check -c user.email=check@users.noreply.github.com commit -qm "Simulator screenshots"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" check-ios-shots

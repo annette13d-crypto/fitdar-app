@@ -25,7 +25,7 @@ export const healthAvailable = () => isHealthDataAvailable();
 export const askForHealth = () =>
   requestAuthorization({ toRead: [WORKOUT, HEART_RATE, RESTING, SLEEP] });
 
-/** Garmin Connect, WHOOP and Strava each write to Apple Health under their own name. */
+/** Garmin Connect, WHOOP and Strava may also write to Apple Health. Their data is told apart here, to leave it out. */
 export function sourceOf(name: string, bundleId: string): SourceId | 'other' {
   const text = `${name} ${bundleId}`.toLowerCase();
   if (text.includes('garmin')) return 'garmin';
