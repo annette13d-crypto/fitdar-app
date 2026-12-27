@@ -1,0 +1,53 @@
+# Builds the iPhone app at Expo and sends it to TestFlight whenever the version in app.json changes on main.
+# Needs one repository secret, EXPO_TOKEN (expo.dev/settings/access-tokens). Without it, nothing is built.
+# The Apple certificates and the App Store Connect key must already be saved in the Expo account; Expo Launch does that.
+name: TestFlight
+on:
+  push:
+    branches: [main]
+    paths: [app.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testflight
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: check
+        name: Is there a key, and a new version?
+        run: |
+          version() { node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).expo.version'; }
+          now=$(version < app.json)
+          before=$(git show HEAD^:app.json 2>/dev/null | version || true)
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::warning::EXPO_TOKEN is missing, so version $now was not built."
+          elif [ "$GITHUB_EVENT_NAME" = push ] && [ "$now" = "$before" ]; then
+            echo "Version $now is unchanged."
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.go
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.check.outputs.go
+        run: npm ci
+      - if: steps.check.outputs.go
+        name: Build and send to TestFlight
+        run: |
+          node -e '
+            const fs = require("fs"), eas = JSON.parse(fs.readFileSync("eas.json"));
+            eas.submit.production.ios = { ascAppId: "6850428595" };
+            fs.writeFileSync("eas.json", JSON.stringify(eas, null, 2));
+          '
+          npx --yes eas-cli@28.5.0 init --force --non-interactive
+          npx --yes eas-cli@28.5.0 build --platform ios --profile production --auto-submit --non-interactive
