@@ -4,10 +4,8 @@ import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 
 import { forgetCachedUser, loadUser, reasonOf, type AppUser } from './account';
+import { REDIRECT_URL } from './redirect';
 import { isEnabled, supabase } from './supabase';
-
-// Must be listed under Authentication > URL Configuration > Redirect URLs in Supabase.
-const REDIRECT_URL = 'fitdar://auth';
 
 export type Provider = 'apple' | 'google';
 

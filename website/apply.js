@@ -14,6 +14,8 @@ h מצטרפים בצעדים קצרים|انضموا بخطوات قصيرة|П
 p עונים על שאלה אחרי שאלה, לפי מה שאתם מאמנים. בסוף אנחנו עוברים על הכול וחוזרים אליכם.|تجيبون سؤالًا بعد سؤال، حسب ما تدربونه. في النهاية نراجع كل شيء ونعود إليكم.|Отвечайте шаг за шагом, вопросы зависят от вашего вида спорта. Потом мы всё проверим и свяжемся с вами.|Answer one step at a time, with questions that fit what you teach. Then we review it all and get back to you.
 start מתחילים: הגישו את העסק שלכם|ابدأوا الآن: قدّموا مصلحتكم|Начать: добавить свой бизнес|Start: submit your business now
 goon ממשיכים מאיפה שעצרתם|تابعوا من حيث توقفتم|Продолжить с того же места|Continue where you left off
+in כבר שותפים?|شركاء بالفعل؟|Уже партнёр?|Already a partner?
+inb כניסה ללוח הבקרה|الدخول إلى لوحة التحكم|Войти в кабинет|Log in to your dashboard
 t1 3 החודשים הראשונים בלי עמלה, כל התשלום אצלכם|أول 3 أشهر بدون عمولة، كل المبلغ لكم|Первые 3 месяца без комиссии: вся оплата ваша|No commission for the first 3 months: you keep the full amount
 t2 בלי דמי מנוי ובלי התחייבות|بدون اشتراك وبدون التزام|Без абонплаты и обязательств|No subscription, no commitment
 t3 אפשר לעצור ולהמשיך אחר כך|يمكن التوقف والمتابعة لاحقًا|Можно прерваться и продолжить позже|Stop any time and continue later
@@ -170,6 +172,10 @@ e.cert צריך לפחות תעודה אחת, עם שם וקובץ|يلزم شه
 e.reg המספר לא תקין. בדקו שוב את 9 הספרות|الرقم غير صحيح. تحققوا من الأرقام التسعة|Номер неверный. Проверьте 9 цифр|That number isn't valid. Check the 9 digits
 e.city בחרו עיר מהרשימה|اختاروا مدينة من القائمة|Выберите город из списка|Choose a city from the list
 e.svc הוסיפו לפחות שירות אחד עם מחיר|أضيفوا خدمة واحدة على الأقل مع سعر|Добавьте хотя бы одну услугу с ценой|Add at least one service with a price
+intro.t כמה עולה שיחת היכרות אצלכם? בש״ח|كم سعر مكالمة التعارف عندكم؟ بالشيكل|Сколько стоит ознакомительный звонок? В шекелях|How much is your intro call? In ₪
+intro.p לפני שמתחילים אימונים אישיים או ליווי אונליין, תמיד מדברים פעם אחת כדי להכיר. אתם קובעים את המחיר, ואפשר גם 0, בחינם.|قبل بدء التدريب الشخصي أو المرافقة أونلاين، تتحدثون دائمًا مرة واحدة للتعارف. أنتم تحددون السعر، ويمكن أيضًا 0، مجانًا.|Перед персональными тренировками или онлайн-ведением вы всегда один раз созваниваетесь, чтобы познакомиться. Цену назначаете вы, можно и 0, бесплатно.|Before one-on-one training or online coaching, you always have one call to get to know each other. You set the price, and it can also be 0, free.
+intro.s שיחת היכרות|مكالمة تعارف|Ознакомительный звонок|Intro call
+e.intro נא לכתוב מחיר לשיחה, או 0 אם היא בחינם|الرجاء كتابة سعر المكالمة، أو 0 إذا كانت مجانية|Укажите цену звонка или 0, если он бесплатный|Please enter a price for the call, or 0 if it's free
 e.item נא למלא שם ומחיר|الرجاء تعبئة الاسم والسعر|Укажите название и цену|Please fill in a name and a price
 e.member נא למלא שם פרטי, שם משפחה ותפקיד|الرجاء تعبئة الاسم الشخصي واسم العائلة والوظيفة|Укажите имя, фамилию и роль|Please fill in a first name, last name and role
 e.lang בחרו לפחות שפה אחת|اختاروا لغة واحدة على الأقل|Выберите хотя бы один язык|Choose at least one language
@@ -249,6 +255,9 @@ const fullName = x => [x.first, x.last].map(n => (n || '').trim()).filter(Boolea
 const online = () => P.isOnline(S.d.facts);
 const memberDone = m => m?.name && m?.role;
 const cityName = he => { const x = TOWNS.find(x => x.he === he); return x ? x[S.ui] || x.en || x.he : he || ''; };
+/* one-on-one training starts with an intro call at the coach's price: always for a personal trainer, otherwise by what is sold (facts 'intro.price', 0 is free) */
+const needsIntro = () => pt() || S.d.services.some(s => s.kind === 'online' || s.max === 1);
+const introPrice = () => { const n = digits(S.d.intro); return n !== '' && Number(n) <= 10000 ? Math.round(Number(n)) : null; };
 const price = s => `${Number(s.price).toLocaleString('en-US')} ₪`;
 function STEPS() {
   const d = S.d;
@@ -310,8 +319,9 @@ function STEPS() {
       body: () => `<div class="chips">${P.AMENITIES.map(a => chip('amen', a.id, say(a.t), (d.facts.amenities || []).includes(a.id))).join('')}</div>`, check: () => {} },
     { id: 'svc', c: 3, h: 'svc.h', p: 'svc.p',
       body: () => `${d.services.map((s, i) => `<div class="ap-row"><button type="button" class="ap-main" data-ap="svc" data-v="${i}"><b>${esc(s.name)}</b><small>${t('svc.' + s.kind)}</small></button><b>${price(s)}</b><button type="button" class="ap-x" data-ap="delsvc" data-v="${i}" aria-label="${t('del')}: ${esc(s.name)}">${ic('x')}</button></div>`).join('')}${error('services')}
-        ${d.services.length < SERVICES_MAX ? `<button type="button" class="btn ${d.services.length ? 'ghost' : ''}" data-ap="svc" data-v="-1">${ic('plus')}${t('svc.add')}</button>` : ''}`,
-      check: () => { if (!d.services.length) M.err.services = 'e.svc'; } },
+        ${d.services.length < SERVICES_MAX ? `<button type="button" class="btn ${d.services.length ? 'ghost' : ''}" data-ap="svc" data-v="-1">${ic('plus')}${t('svc.add')}</button>` : ''}
+        ${needsIntro() ? `<div class="ap-q">${field('intro', t('intro.t'), { attrs: 'inputmode="numeric" maxlength="5"' })}<p class="note" style="margin-top:8px">${t('intro.p')}</p></div>` : ''}`,
+      check: () => { if (!d.services.length) M.err.services = 'e.svc'; if (needsIntro() && introPrice() === null) M.err.intro = 'e.intro'; } },
     ...P.setsOf(d.niches).map(set => ({ id: 'q-' + set, c: 3, title: say(P.SET_NAMES[set]), p: 'q.p', body: () => P.questions(set, d.facts).map(question).join(''), check: () => checkQuestions(P.questions(set, d.facts)) })),
     { id: 'q-common', c: 3, title: say(P.SET_NAMES.common), p: 'q.p', body: () => P.SETS.common.map(question).join(''), check: () => checkQuestions(P.SETS.common) },
     { id: 'time', c: 3, h: 'time.h', p: 'time.p',
@@ -354,7 +364,7 @@ function review() {
     ${part('biz', d.name ? esc(d.name) : t('biz.h'), [`<bdi dir="ltr">${esc(d.reg)}</bdi>`])}
     ${part('place', t('place.h'), [d.facts[P.MODE.id] && say(P.MODE.options.find(o => o.id === d.facts[P.MODE.id]).t), esc([!online() && d.address, cityName(d.city)].filter(Boolean).join(', ')), d.hours.map((h, i) => h && `${DAYS[S.ui][i]} <bdi dir="ltr">${h.join('–')}</bdi>`).filter(Boolean).join(', ')])}
     ${part('team', t('team.h'), [`${d.team.slice(0, d.teamSize).filter(memberDone).length} / ${d.teamSize}`])}
-    ${part('svc', t('svc.h'), d.services.map(s => `${esc(s.name)} · ${price(s)}`))}
+    ${part('svc', t('svc.h'), [...d.services.map(s => `${esc(s.name)} · ${price(s)}`), needsIntro() && introPrice() !== null && `${t('intro.s')} · ${price({ price: introPrice() })}`])}
     ${steps.filter(s => s.id.startsWith('q-')).map(s => part(s.id, s.title, P.questions(s.id.slice(2), d.facts).filter(q => P.answered(d.facts[q.id])).slice(0, 3).map(q => `${say(q.t)} ${esc(P.answer(q, d.facts[q.id], S.ui))}`))).join('')}
     ${part('time', t('time.h'), [LANGS.filter(l => d.langs.includes(l[0])).map(l => l[1]).join(', ')])}
     ${part('pics', t('pics.h'), [String(d.photos.length)])}
@@ -400,7 +410,7 @@ function inner() {
 const dir = () => S.ui === 'he' || S.ui === 'ar' ? 'rtl' : 'ltr';
 const page = () => `<section class="sec ap" id="ap" lang="${S.ui}" dir="${dir()}"><div class="wrap">${inner()}</div></section>`;
 const intro = () => `<div class="join jwrap" id="ap-intro" lang="${S.ui}" dir="${dir()}"><div><h2>${t('h')}</h2><p>${t('p')}</p><ul class="ticks">${['t1', 't2', 't3'].map(k => `<li>${ic('check')}${t(k)}</li>`).join('')}</ul></div>
-  <div class="panel">${languages()}<h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a></div></div>`;
+  <div class="panel">${languages()}<h3>${t('have')}</h3><ul class="ap-have">${['have1', 'have2', 'have3'].map(k => `<li>${t(k)}</li>`).join('')}</ul><a class="btn block" href="#apply">${S.step && !S.no ? t('goon') : t('start')}</a><p class="p-in">${t('in')} <a href="/partners/?lang=${S.ui}">${t('inb')}</a></p></div></div>`;
 function draw() {
   keep();
   const a = document.getElementById('ap'), b = document.getElementById('ap-intro');
@@ -474,6 +484,8 @@ async function send() {
   try {
     const d = structuredClone(S.d), asked = new Set([...P.setsOf(d.niches), 'common'].flatMap(s => P.questions(s, d.facts)).concat(P.MODE, P.COVER).map(q => q.id));
     d.facts = Object.fromEntries(Object.entries(d.facts).filter(([k, v]) => P.answered(v) && (asked.has(k) || k === 'amenities' && !pt() && !online())));
+    if (needsIntro()) d.facts['intro.price'] = introPrice();
+    delete d.intro;
     d.team = pt() ? [] : d.team.slice(0, d.teamSize).filter(memberDone);
     if (!pt()) d.certs = [];
     d.papers = Object.fromEntries(papersNeeded().map(k => [k, d.papers[k]]));
@@ -535,7 +547,7 @@ const DO = {
   next: () => { STEPS()[S.step].check(); if (Object.keys(M.err).length) return showError(); S.on = true; S.step++; return top(); },
   send: () => send(),
   more: () => { S.on = true; S.step = STEPS().length - 1; return top(); },
-  new: () => { const ui = S.ui; S = fresh(ui); thumbs = {}; return top(); }
+  new: () => { restart(); return top(); }
 };
 document.addEventListener('click', e => {
   if (e.target.classList?.contains('ap-back')) { M.item = null; return draw(); }
@@ -578,6 +590,12 @@ document.addEventListener('keydown', e => {
     else e.target.closest('.ap-sheet') ? document.querySelector('[data-ap=saveitem]').click() : document.querySelector('.ap-foot .btn:last-child').click();
   }
 });
-addEventListener('hashchange', () => { M.item = null; document.documentElement.classList.remove('ap-lock'); });
+/* "We got it" is shown only right after sending. Leaving the page, loading it again or pressing "join" there gives a new, empty form. */
+const sent = () => S.no && !S.on;
+function restart() { S = fresh(S.ui); thumbs = {}; M.err = {}; M.q = ''; keep(); }
+if (sent()) restart();
+addEventListener('hashchange', () => { M.item = null; document.documentElement.classList.remove('ap-lock'); if (sent()) { restart(); draw(); } });
+addEventListener('pageshow', e => { if (e.persisted && sent()) { restart(); draw(); } });
+document.addEventListener('click', e => { if (sent() && location.hash === '#apply' && e.target.closest?.('a[href="#apply"]')) { e.preventDefault(); restart(); top(); } });
 window.FitdarJoin = { section: () => `<section class="sec" id="partners-join"><div class="wrap">${intro()}</div></section>`, page };
 })();

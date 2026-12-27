@@ -4053,3 +4053,53 @@ label.ap-q {
     max-height: 92dvh;
   }
 }
+
+/* partners who already have an account */
+.p-login {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p-in {
+  margin: 14px 0 0;
+  font-size: 16px;
+}
+.p-in a {
+  display: inline-block;
+  padding: 8px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nav .nav-in {
+  display: none;
+}
+@media (max-width: 860px) {
+  .nav.open .nav-in {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  .top .who {
+    gap: 4px;
+  }
+  .p-login {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 350px) {
+  .p-login {
+    white-space: normal;
+    width: 54px;
+    flex: none;
+    line-height: 1.2;
+    text-align: center;
+  }
+}

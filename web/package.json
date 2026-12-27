@@ -1,0 +1,8 @@
+{
+  "name": "fitdar-partners-web",
+  "private": true,
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "preact": "11.3.0"
+  }
+}
