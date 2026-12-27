@@ -342,7 +342,8 @@ span.logo{background:var(--blue2);border:0}
 .tk .nm{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .tk .what{font-size:14px;font-weight:600;line-height:1.35}
 .tk .meta{gap:4px 8px;flex-wrap:wrap;margin-top:4px}
-.tk .cost{flex:none;align-items:flex-end;justify-content:center;padding-inline-end:14px}
+.cost{flex:none;align-items:flex-end;text-align:end}
+.tk .cost{justify-content:center;padding-inline-end:14px}
 @media (max-width:360px){.tk .pic{width:82px}.tk .in{padding-inline:10px 6px}.tk .cost{padding-inline-end:12px}}
 
 .chips.wrap .chip{max-width:100%;white-space:normal;height:auto;min-height:44px;text-align:start}
