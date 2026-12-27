@@ -48,7 +48,8 @@ niche.none לא מצאנו. בחרו "משהו אחר" ונשאל מה זה.|ل�
 you.pt נעים להכיר|تشرفنا بمعرفتكم|Познакомимся|Nice to meet you
 you.h מי מנהל/ת את העסק?|من يدير المصلحة؟|Кто руководит бизнесом?|Who runs the business?
 you.p כך נדע עם מי אנחנו מדברים.|هكذا نعرف مع من نتحدث.|Чтобы мы знали, с кем говорим.|So we know who we're talking to.
-name שם מלא|الاسم الكامل|Имя и фамилия|Full name
+first שם פרטי|الاسم الشخصي|Имя|First name
+last שם משפחה|اسم العائلة|Фамилия|Last name
 role תפקיד|الوظيفة|Должность|Role
 role.x בעלים, מנהל/ת, מאמן/ת ראשי/ת|صاحب/ة المصلحة، مدير/ة، مدرب/ة رئيسي/ة|Владелец, управляющий, главный тренер|Owner, manager, head coach
 phone טלפון נייד|رقم الجوال|Мобильный телефон|Mobile number
@@ -71,14 +72,14 @@ cert.add הוספת תעודה|إضافة شهادة|Добавить серти
 biz.h פרטי העסק|تفاصيل المصلحة|О бизнесе|About the business
 biz.p המספר משמש אותנו לאימות ולא מופיע בעמוד.|نستخدم الرقم للتحقق ولا يظهر في الصفحة.|Номер нужен нам для проверки, на странице его не видно.|We use the number for verification. It never appears on your page.
 biz.n שם העסק|اسم المصلحة|Название бизнеса|Business name
-biz.npt שם מותג|اسم تجاري|Название бренда|Brand name
+biz.nx מאמנים לבד? אפשר לכתוב את השם שלכם|تدرّبون لوحدكم؟ يمكن كتابة اسمكم|Работаете сами? Можно указать своё имя|On your own? You can write your name
 biz.reg מספר עוסק, חברה או עמותה|رقم مشتغل أو شركة أو جمعية|Номер бизнеса, компании или НКО|Business, company or nonprofit number
 biz.years כמה שנים אתם פעילים?|منذ كم سنة تعملون؟|Сколько лет работаете?|Years in business
 biz.yearspt כמה שנים אתם מאמנים?|منذ كم سنة تدربون؟|Сколько лет тренируете?|Years coaching
 biz.web אתר או אינסטגרם|موقع أو إنستغرام|Сайт или Instagram|Website or Instagram
 biz.about על העסק|عن المصلحة|О бизнесе|About the business
-place.h איפה מתאמנים?|أين التدريب؟|Где проходят тренировки?|Where do people train?
-place.p העיר והכתובת עוזרות למתאמנים קרובים למצוא אתכם.|المدينة والعنوان يساعدان المتدربين القريبين على إيجادكم.|Город и адрес помогут людям рядом найти вас.|Your city and address help people nearby find you.
+place.h איפה ומתי מתאמנים?|أين ومتى التدريب؟|Где и когда проходят тренировки?|Where and when do people train?
+place.p כך מתאמנים ימצאו אתכם במקום ובזמן שמתאימים להם.|هكذا يجدكم المتدربون في المكان والوقت المناسبين لهم.|Так люди найдут вас там и тогда, когда им удобно.|So people find you at a place and time that suit them.
 city עיר או יישוב|المدينة أو البلدة|Город|City or town
 city.x מתחילים להקליד ובוחרים מהרשימה|ابدأوا الكتابة واختاروا من القائمة|Начните вводить и выберите из списка|Start typing and choose from the list
 city.none לא מצאנו. נסו כתיב אחר.|لم نجد. جرّبوا كتابة أخرى.|Не нашли. Попробуйте иначе.|Not found. Try another spelling.
@@ -117,10 +118,11 @@ svc.about מה כלול?|ماذا يشمل؟|Что входит?|What's include
 q.p כך מתאמנים יודעים שזה בדיוק בשבילם.|هكذا يعرف المتدربون أن هذا يناسبهم تمامًا.|Так люди поймут, что это именно для них.|This is how people know it's right for them.
 inside.h מה יש במקום?|ماذا يوجد في المكان؟|Что есть на месте?|What's at your place?
 inside.p סמנו כל מה שמתאמן/ת ימצאו אצלכם.|اختاروا كل ما سيجده المتدربون عندكم.|Отметьте всё, что найдут у вас клиенты.|Tick everything people will find there.
-time.h שפות ושעות|اللغات والساعات|Языки и часы работы|Languages and hours
+time.h באילו שפות אתם מדברים עם מתאמנים?|بأي لغات تتحدثون مع المتدربين؟|На каких языках вы говорите с клиентами?|Which languages do you speak with clients?
 time.p נציע אתכם למתאמנים שמדברים את השפות שלכם.|سنقترحكم على متدربين يتكلمون لغاتكم.|Мы предложим вас тем, кто говорит на ваших языках.|We'll suggest you to people who speak your languages.
-time.l באילו שפות אתם מדברים עם מתאמנים?|بأي لغات تتحدثون مع المتدربين؟|На каких языках вы говорите с клиентами?|Which languages do you speak with clients?
-time.o שעות פעילות|ساعات العمل|Часы работы|Opening hours
+time.o מתי מתאמנים אצלכם?|متى التدريب عندكم؟|Когда проходят тренировки?|When do people train with you?
+time.on מתי אתם זמינים אונליין?|متى أنتم متاحون أونلاين؟|Когда вы доступны онлайн?|When are you available online?
+time.p2 הפעילו את הימים שבהם אתם מאמנים ובחרו שעות.|فعّلوا الأيام التي تدرّبون فيها واختاروا الساعات.|Включите дни, когда вы тренируете, и выберите часы.|Switch on the days you coach and choose the hours.
 time.later אפשר להשלים אחר כך|يمكن الإكمال لاحقًا|Можно заполнить позже|You can add these later
 closed סגור|مغلق|Закрыто|Closed
 pics.h תמונות מהאימונים|صور من التدريبات|Фото с тренировок|Training photos
@@ -134,6 +136,7 @@ paper.h המסמכים של העסק|مستندات المصلحة|Докуме�
 paper.p רק הצוות שלנו רואה אותם. הם נשמרים בתיקייה פרטית.|فقط طاقمنا يراها. تُحفظ في مجلد خاص.|Их видит только наша команда, они хранятся в закрытой папке.|Only our team sees them. They are kept in a private folder.
 paper.later אין לי כרגע, אשלח אחר כך|ليست لدي الآن، سأرسلها لاحقًا|Сейчас нет, пришлю позже|I don't have it now, I'll send it later
 decl.h האישורים שלכם|إقراراتكم|Ваши подтверждения|Your confirmations
+decl.read לקריאה:|للقراءة:|Прочитать:|Read:
 decl.p אלה מגינים עליכם, על המתאמנים ועלינו. קראו ואשרו כל אחד.|هذه تحميكم وتحمي المتدربين وتحمينا. اقرأوا ووافقوا على كل بند.|Это защищает вас, клиентов и нас. Прочитайте и подтвердите каждый пункт.|These protect you, your clients and us. Read and confirm each one.
 decl.terms1 קראתי ואני מסכים/ה ל|قرأت وأوافق على |Я прочитал(а) и принимаю |I have read and agree to the 
 decl.terms2 תנאי השותפים|شروط الشركاء|условия для партнёров|partner terms
@@ -159,7 +162,6 @@ privacy הפרטים משמשים את Fitdar לבדיקה, ליצירת קשר 
 e.must צריך לענות כדי להמשיך|يجب الإجابة للمتابعة|Ответьте, чтобы продолжить|Please answer this to continue
 e.kind בחרו אחת מהאפשרויות|اختاروا أحد الخيارات|Выберите один вариант|Choose one of the options
 e.niche בחרו לפחות תחום אחד|اختاروا مجالًا واحدًا على الأقل|Выберите хотя бы одно направление|Choose at least one
-e.name נא לכתוב שם פרטי ושם משפחה|الرجاء كتابة الاسم الشخصي واسم العائلة|Укажите имя и фамилию|Please write a first and last name
 e.phone נא לכתוב מספר נייד ישראלי מלא, למשל 050-1234567|الرجاء كتابة رقم جوال كامل، مثلًا 050-1234567|Введите полный мобильный номер, например 050-1234567|Please enter a full Israeli mobile number, for example 050-1234567
 e.email נא לכתוב כתובת מייל תקינה|الرجاء كتابة بريد إلكتروني صحيح|Введите правильный email|Please enter a valid email address
 e.about נא לכתוב לפחות 20 תווים|الرجاء كتابة 20 حرفًا على الأقل|Напишите не меньше 20 знаков|Please write at least 20 characters
@@ -169,11 +171,13 @@ e.reg המספר לא תקין. בדקו שוב את 9 הספרות|الرقم �
 e.city בחרו עיר מהרשימה|اختاروا مدينة من القائمة|Выберите город из списка|Choose a city from the list
 e.svc הוסיפו לפחות שירות אחד עם מחיר|أضيفوا خدمة واحدة على الأقل مع سعر|Добавьте хотя бы одну услугу с ценой|Add at least one service with a price
 e.item נא למלא שם ומחיר|الرجاء تعبئة الاسم والسعر|Укажите название и цену|Please fill in a name and a price
-e.member נא למלא שם ותפקיד|الرجاء تعبئة الاسم والوظيفة|Укажите имя и роль|Please fill in a name and a role
+e.member נא למלא שם פרטי, שם משפחה ותפקיד|الرجاء تعبئة الاسم الشخصي واسم العائلة والوظيفة|Укажите имя, фамилию и роль|Please fill in a first name, last name and role
 e.lang בחרו לפחות שפה אחת|اختاروا لغة واحدة على الأقل|Выберите хотя бы один язык|Choose at least one language
 e.pics צריך לפחות 3 תמונות|يلزم 3 صور على الأقل|Нужно не меньше 3 фото|At least 3 photos are needed
 e.paper צרפו קובץ, או סמנו שתשלחו אחר כך|أرفقوا ملفًا أو حددوا أنكم سترسلونه لاحقًا|Добавьте файл или отметьте, что пришлёте позже|Add a file, or tick that you'll send it later
-e.decl צריך לאשר את כל הסעיפים ולחתום בשם מלא|يجب الموافقة على كل البنود والتوقيع بالاسم الكامل|Подтвердите все пункты и подпишитесь полным именем|Please confirm every item and sign with your full name
+e.tick הסעיף הזה עוד לא סומן. לחצו עליו כדי לאשר|هذا البند لم يُحدَّد بعد. اضغطوا عليه للموافقة|Этот пункт ещё не отмечен. Нажмите, чтобы подтвердить|This one is not ticked yet. Tap it to confirm
+e.sign כתבו את השם שלכם כחתימה|اكتبوا اسمكم كتوقيع|Напишите своё имя как подпись|Write your name as your signature
+e.hours בחרו לפחות יום אחד|اختاروا يومًا واحدًا على الأقل|Выберите хотя бы один день|Choose at least one day
 e.file הקובץ לא נפתח. נסו תמונה או PDF עד 10 מ״ב|لم يُفتح الملف. جرّبوا صورة أو PDF حتى 10 ميغابايت|Файл не открылся. Нужны фото или PDF до 10 МБ|The file didn't open. Try a photo or a PDF up to 10 MB
 e.net החיבור נפל. מה שמילאתם שמור, נסו שוב|انقطع الاتصال. ما عبّأتموه محفوظ، حاولوا مجددًا|Нет связи. Всё сохранено, попробуйте ещё раз|The connection dropped. Your answers are saved, please try again
 e.many יותר מדי ניסיונות. נסו שוב בעוד שעה|محاولات كثيرة. حاولوا بعد ساعة|Слишком много попыток. Попробуйте через час|Too many tries. Please try again in an hour
@@ -196,6 +200,8 @@ const blank = ui => ({ kind: '', nonprofit: false, niches: [], owner: {}, team: 
 const fresh = ui => ({ draft: crypto.randomUUID(), ui, step: 0, on: false, no: 0, d: blank(ui) });
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 let S = read(STORE), thumbs = read(THUMBS) || {};
+/* a form started before the name had two boxes */
+if (S?.d?.owner?.name && S.d.owner.first === undefined) Object.assign(S.d.owner, P.nameParts(S.d.owner.name));
 if (!S || !S.draft || !S.d) S = fresh(P && LANGS.some(l => l[0] === asked) ? asked : 'he');
 else if (LANGS.some(l => l[0] === asked)) S.ui = asked;
 const M = { err: {}, busy: 0, item: null, q: '', sending: false }; // of this moment only
@@ -220,7 +226,7 @@ const field = (path, label, { opt, hint = '', attrs = '', ltr, area } = {}) => {
   return `<label><span>${label}${opt ? ` <small>(${t('opt')})</small>` : ''}</span>${area ? `<textarea rows="4" ${common}>${esc(val(path))}</textarea>` : `<input ${common} value="${esc(val(path))}">`}${error(path)}</label>`;
 };
 const chip = (act, value, text, on) => `<button type="button" class="chip ${on ? 'on' : ''}" aria-pressed="${!!on}" data-ap="${act}" data-v="${value}">${text}</button>`;
-const tickRow = (act, value, on, text) => `<button type="button" class="ap-tick ${on ? 'on' : ''}" role="checkbox" aria-checked="${!!on}" data-ap="${act}" data-v="${value}"><i>${ic('check')}</i><span>${text}</span></button>`;
+const tickRow = (act, value, on, text, wrong) => `<button type="button" class="ap-tick ${on ? 'on' : ''} ${wrong ? 'bad' : ''}" role="checkbox" aria-checked="${!!on}" data-ap="${act}" data-v="${value}"><i>${ic('check')}</i><span>${text}</span></button>`;
 const drop = (to, { file, round, label, sub = '', pdf } = {}) => `<label class="ap-drop ${round ? 'round' : ''} ${file ? 'has' : ''}">${file && thumbs[file] ? `<img src="${thumbs[file]}" alt="">` : `<i>${ic(file ? 'check' : pdf ? 'doc' : 'cam')}</i>`}<span><b>${M.up === to ? t('up') : file ? t('sent') : label}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="file" accept="image/*${pdf ? ',application/pdf' : ''}" data-up="${to}" ${M.busy ? 'disabled' : ''}></label>`;
 
 function question(q) {
@@ -232,9 +238,15 @@ const TIMES = Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2,
 const clock = (day, end) => `<select data-hour="${day}:${end}" aria-label="${DAYS[S.ui][day]}">${TIMES.map(x => `<option ${S.d.hours[day][end] === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
 const checkQuestions = list => { for (const q of list) if (q.must && !P.answered(S.d.facts[q.id])) M.err[q.id] = 'e.must'; };
 
+const hours = () => `<fieldset class="ap-q"><legend>${online() ? `${t('time.on')} <small>(${t('time.later')})</small>` : t('time.o')}</legend><p class="note">${t('time.p2')}</p><div class="ap-hours">${S.d.hours.map((h, i) => `<div><button type="button" class="ap-sw ${h ? 'on' : ''}" role="switch" aria-checked="${!!h}" aria-label="${DAYS[S.ui][i]}" data-ap="day" data-v="${i}"></button><span>${DAYS[S.ui][i]}</span>${h ? `<span class="ap-times" dir="ltr">${clock(i, 0)}<i>–</i>${clock(i, 1)}</span>` : `<small>${t('closed')}</small>`}</div>`).join('')}</div>${error('hours')}</fieldset>`;
+
 /* ---------- the steps: chapter, title, when, body, check ---------- */
 const pt = () => S.d.kind === 'pt';
 const papersNeeded = () => [...P.PAPERS_OF[S.d.kind] || [], ...(S.d.nonprofit ? ['nonprofit'] : [])];
+/* one name, two boxes, both needed */
+const nameBoxes = (at, auto = '') => `<div class="row2">${field(at + '.first', t('first'), { attrs: `${auto && 'autocomplete="given-name"'} maxlength="40"` })}${field(at + '.last', t('last'), { attrs: `${auto && 'autocomplete="family-name"'} maxlength="40"` })}</div>`;
+const fullName = x => [x.first, x.last].map(n => (n || '').trim()).filter(Boolean).join(' ');
+const online = () => P.isOnline(S.d.facts);
 const memberDone = m => m?.name && m?.role;
 const cityName = he => { const x = TOWNS.find(x => x.he === he); return x ? x[S.ui] || x.en || x.he : he || ''; };
 const price = s => `${Number(s.price).toLocaleString('en-US')} ₪`;
@@ -252,12 +264,13 @@ function STEPS() {
       check: () => { if (!d.niches.length) M.err.niche = 'e.niche'; } },
     { id: 'you', c: 1, h: pt() ? 'you.pt' : 'you.h', p: 'you.p',
       body: () => `${drop('owner.photo', { file: d.owner.photo, round: true, label: t('photo'), sub: t('photo.p') })}${error('owner.photo')}
-        <div class="row2">${field('owner.name', t('name'), { attrs: 'autocomplete="name" maxlength="80"' })}${pt() ? '' : field('owner.role', t('role'), { hint: t('role.x'), attrs: 'maxlength="60"' })}</div>
+        ${nameBoxes('owner', true)}${pt() ? '' : field('owner.role', t('role'), { hint: t('role.x'), attrs: 'maxlength="60"' })}
         <div class="row2">${field('phone', t('phone'), { ltr: true, attrs: 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20"' })}${field('email', t('email'), { ltr: true, attrs: 'type="email" inputmode="email" autocomplete="email" maxlength="200"' })}</div>
         ${field('owner.about', t('about.pt'), { area: true, hint: t('about.x'), opt: !pt(), attrs: 'maxlength="800"' })}`,
       check: () => {
         const o = d.owner;
-        if (!/\S\s+\S/.test((o.name || '').trim())) M.err['owner.name'] = 'e.name';
+        for (const k of ['first', 'last']) if (!(o[k] || '').trim()) M.err['owner.' + k] = 'e.must';
+        o.name = fullName(o);
         if (!pt() && !(o.role || '').trim()) M.err['owner.role'] = 'e.must';
         d.phone = mobile(d.phone); if (!/^05\d{8}$/.test(d.phone)) M.err.phone = 'e.phone';
         d.email = (d.email || '').trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) M.err.email = 'e.email';
@@ -269,36 +282,40 @@ function STEPS() {
         ${d.certs.length < CERTS_MAX ? `<button type="button" class="btn ghost" data-ap="addcert">${ic('plus')}${t('cert.add')}</button>` : ''}`,
       check: () => { d.certs = d.certs.filter((c, i) => c.name || c.by || c.file || !i); if (d.certs.some(c => !(c.name || '').trim() || !c.file)) M.err.certs = 'e.cert'; } },
     { id: 'biz', c: 2, h: 'biz.h', p: 'biz.p',
-      body: () => `${field('name', pt() ? t('biz.npt') : t('biz.n'), { opt: pt(), attrs: 'autocomplete="organization" maxlength="100"' })}
+      body: () => `${field('name', t('biz.n'), { hint: pt() ? t('biz.nx') : '', attrs: 'autocomplete="organization" maxlength="100"' })}
         <div class="row2">${field('reg', t('biz.reg'), { ltr: true, attrs: 'inputmode="numeric" maxlength="12"' })}${field('years', pt() ? t('biz.yearspt') : t('biz.years'), { attrs: 'inputmode="numeric" maxlength="2"' })}</div>
         ${field('web', t('biz.web'), { opt: true, ltr: true, attrs: 'maxlength="200"' })}
         ${pt() ? '' : field('about', t('biz.about'), { area: true, hint: t('about.x'), attrs: 'maxlength="1000"' })}`,
       check: () => {
-        if (!pt() && !(d.name || '').trim()) M.err.name = 'e.must';
+        if (!(d.name || '').trim()) M.err.name = 'e.must';
         d.reg = digits(d.reg).replace(/\D/g, ''); if (!P.validId(d.reg)) M.err.reg = 'e.reg';
         d.years = digits(d.years); if (d.years === '') M.err.years = 'e.must';
         if (!pt() && (d.about || '').trim().length < 20) M.err.about = 'e.about';
       } },
     { id: 'place', c: 2, h: 'place.h', p: 'place.p',
-      body: () => `<div class="ap-town"><label>${t('city')}<input data-town role="combobox" aria-expanded="false" aria-controls="ap-towns" autocomplete="off" placeholder="${t('city.x')}" value="${esc(cityName(d.city))}" ${M.err.city ? 'aria-invalid="true"' : ''}></label><div class="ap-list" id="ap-towns" role="listbox" hidden></div>${error('city')}</div>
-        ${field('address', pt() ? t('addr.pt') : t('addr'), { hint: pt() ? t('addr.ptx') : '', attrs: 'maxlength="160" autocomplete="off"' })}
-        ${kindIs('pt', 'group') ? field('area', t('area'), { opt: true, attrs: 'maxlength="160"' }) : ''}`,
-      check: () => { if (!d.city) M.err.city = 'e.city'; if (!(d.address || '').trim()) M.err.address = 'e.must'; } },
+      body: () => { const mode = d.facts[P.MODE.id]; return `${question(P.MODE)}${mode ? `<div class="ap-town"><label>${t('city')}<input data-town role="combobox" aria-expanded="false" aria-controls="ap-towns" autocomplete="off" placeholder="${t('city.x')}" value="${esc(cityName(d.city))}" ${M.err.city ? 'aria-invalid="true"' : ''}></label><div class="ap-list" id="ap-towns" role="listbox" hidden></div>${error('city')}</div>
+        ${online() ? '' : field('address', kindIs('pt', 'group') ? t('addr.pt') : t('addr'), { hint: kindIs('pt', 'group') ? t('addr.ptx') : '', attrs: 'maxlength="160" autocomplete="off"' })}
+        ${!online() && kindIs('pt', 'group') ? field('area', t('area'), { opt: true, attrs: 'maxlength="160"' }) : ''}${hours()}` : ''}`; },
+      check: () => {
+        checkQuestions([P.MODE]); if (M.err[P.MODE.id]) return;
+        if (!d.city) M.err.city = 'e.city';
+        if (!online() && !(d.address || '').trim()) M.err.address = 'e.must';
+        if (!online() && !d.hours.some(Boolean)) M.err.hours = 'e.hours';
+      } },
     !pt() && { id: 'team', c: 2, h: 'team.h', p: 'team.p',
       body: () => `<div class="ap-count"><button type="button" class="icon-btn" data-ap="size" data-v="-1" aria-label="−" ${d.teamSize < 2 ? 'disabled' : ''}>−</button><b aria-live="polite">${d.teamSize || 1}</b><button type="button" class="icon-btn" data-ap="size" data-v="1" aria-label="+" ${d.teamSize >= TEAM_MAX ? 'disabled' : ''}>+</button></div>
         <div class="ap-team">${Array.from({ length: d.teamSize || 1 }, (_, i) => { const m = d.team[i] || {}; return `<button type="button" class="ap-member ${memberDone(m) ? 'done' : ''}" data-ap="member" data-v="${i}">${m.photo && thumbs[m.photo] ? `<img src="${thumbs[m.photo]}" alt="">` : `<i>${memberDone(m) ? esc([...m.name][0]) : ic('plus')}</i>`}<span><b>${memberDone(m) ? esc(m.name) : t('team.n', i + 1)}</b><small>${memberDone(m) ? esc(m.role) : t('team.todo')}</small></span></button>`; }).join('')}</div><p class="note">${t('team.skip')}</p>`,
       check: () => { d.teamSize ||= 1; } },
-    kindIs('gym', 'studio', 'center', 'group') && { id: 'inside', c: 2, h: 'inside.h', p: 'inside.p',
+    kindIs('gym', 'studio', 'center', 'group') && !online() && { id: 'inside', c: 2, h: 'inside.h', p: 'inside.p',
       body: () => `<div class="chips">${P.AMENITIES.map(a => chip('amen', a.id, say(a.t), (d.facts.amenities || []).includes(a.id))).join('')}</div>`, check: () => {} },
     { id: 'svc', c: 3, h: 'svc.h', p: 'svc.p',
       body: () => `${d.services.map((s, i) => `<div class="ap-row"><button type="button" class="ap-main" data-ap="svc" data-v="${i}"><b>${esc(s.name)}</b><small>${t('svc.' + s.kind)}</small></button><b>${price(s)}</b><button type="button" class="ap-x" data-ap="delsvc" data-v="${i}" aria-label="${t('del')}: ${esc(s.name)}">${ic('x')}</button></div>`).join('')}${error('services')}
         ${d.services.length < SERVICES_MAX ? `<button type="button" class="btn ${d.services.length ? 'ghost' : ''}" data-ap="svc" data-v="-1">${ic('plus')}${t('svc.add')}</button>` : ''}`,
       check: () => { if (!d.services.length) M.err.services = 'e.svc'; } },
-    ...P.setsOf(d.niches).map(set => ({ id: 'q-' + set, c: 3, title: say(P.SET_NAMES[set]), p: 'q.p', body: () => P.SETS[set].map(question).join(''), check: () => checkQuestions(P.SETS[set]) })),
+    ...P.setsOf(d.niches).map(set => ({ id: 'q-' + set, c: 3, title: say(P.SET_NAMES[set]), p: 'q.p', body: () => P.questions(set, d.facts).map(question).join(''), check: () => checkQuestions(P.questions(set, d.facts)) })),
     { id: 'q-common', c: 3, title: say(P.SET_NAMES.common), p: 'q.p', body: () => P.SETS.common.map(question).join(''), check: () => checkQuestions(P.SETS.common) },
     { id: 'time', c: 3, h: 'time.h', p: 'time.p',
-      body: () => `<fieldset class="ap-q"><legend>${t('time.l')}</legend><div class="chips">${LANGS.map(([k, n]) => chip('lang', k, n, d.langs.includes(k))).join('')}</div>${error('langs')}</fieldset>
-        <fieldset class="ap-q"><legend>${t('time.o')} <small>(${t('time.later')})</small></legend><div class="ap-hours">${d.hours.map((h, i) => `<div><button type="button" class="ap-sw ${h ? 'on' : ''}" role="switch" aria-checked="${!!h}" aria-label="${DAYS[S.ui][i]}" data-ap="day" data-v="${i}"></button><span>${DAYS[S.ui][i]}</span>${h ? `<span class="ap-times" dir="ltr">${clock(i, 0)}<i>–</i>${clock(i, 1)}</span>` : `<small>${t('closed')}</small>`}</div>`).join('')}</div></fieldset>`,
+      body: () => `<div class="chips" role="group" aria-label="${t('time.h')}">${LANGS.map(([k, n]) => chip('lang', k, n, d.langs.includes(k))).join('')}</div>${error('langs')}`,
       check: () => { if (!d.langs.length) M.err.langs = 'e.lang'; } },
     { id: 'pics', c: 3, h: 'pics.h', p: 'pics.p',
       body: () => `<div class="ap-pics">${d.photos.map((f, i) => `<div class="ap-pic"><img src="${thumbs[f] || ''}" alt="">${i ? '' : `<em>${t('main')}</em>`}<button type="button" class="ap-x" data-ap="delpic" data-v="${i}" aria-label="${t('del')}">${ic('x')}</button></div>`).join('')}${Array.from({ length: Math.max(0, PHOTOS.max - d.photos.length) }, (_, i) => `<label class="ap-pic empty">${M.up === 'photos' && !i ? `<span>${t('up')}</span>` : ic(i ? 'plus' : 'cam')}<input type="file" accept="image/*" multiple data-up="photos" aria-label="${t('pick')}" ${M.busy ? 'disabled' : ''}></label>`).join('')}</div>${error('photos')}`,
@@ -309,11 +326,18 @@ function STEPS() {
       body: () => papersNeeded().map(k => { const p = d.papers[k] || {}; return `<div class="ap-card"><b>${say(P.PAPERS.find(x => x.id === k).t)}</b>${drop(`papers.${k}.file`, { file: p.file, pdf: true, label: t('pickfile') })}${p.file ? '' : tickRow('later', k, p.later, t('paper.later'))}${error('papers.' + k)}</div>`; }).join(''),
       check: () => { for (const k of papersNeeded()) if (!d.papers[k]?.file && !d.papers[k]?.later) M.err['papers.' + k] = 'e.paper'; } },
     { id: 'decl', c: 5, h: 'decl.h', p: 'decl.p',
-      body: () => { const x = d.declarations; return `${P.DECLARATIONS.map(q => tickRow('decl', q.id, x.items.includes(q.id), say(q.t))).join('')}
-        ${tickRow('terms', 1, x.terms, `${t('decl.terms1')}<a class="link" href="#partner-terms" target="_blank" rel="noopener">${t('decl.terms2')}</a> ${t('decl.terms3')}<a class="link" href="#privacy" target="_blank" rel="noopener">${t('decl.terms4')}</a>`)}
+      /* what is missing is marked where it is; the links stay outside the row, so a tap on the row always ticks it */
+      body: () => { const x = d.declarations; x.name ??= fullName(d.owner); return `${P.DECLARATIONS.map(q => tickRow('decl', q.id, x.items.includes(q.id), say(q.t), M.err['decl.' + q.id]) + error('decl.' + q.id)).join('')}
+        ${tickRow('terms', 1, x.terms, `${t('decl.terms1')}${t('decl.terms2')} ${t('decl.terms3')}${t('decl.terms4')}`, M.err.terms)}${error('terms')}
+        <p class="note">${t('decl.read')} <a class="link" href="#partner-terms" target="_blank" rel="noopener">${t('decl.terms2')}</a> <a class="link" href="#privacy" target="_blank" rel="noopener">${t('decl.terms4')}</a></p>
         ${tickRow('news', 1, x.news, `${t('decl.news')} <small>(${t('opt')})</small>`)}
-        ${field('declarations.name', t('decl.sign'), { attrs: 'autocomplete="name" maxlength="120"' })}<p class="note">${t('decl.note')}</p>${error('decl')}`; },
-      check: () => { const x = d.declarations; if (!x.terms || P.DECLARATIONS.some(q => !x.items.includes(q.id)) || !/\S\s+\S/.test((x.name || '').trim())) M.err.decl = 'e.decl'; x.version = P.DECL_VERSION; } },
+        ${field('declarations.name', t('decl.sign'), { attrs: 'autocomplete="name" maxlength="120"' })}<p class="note">${t('decl.note')}</p>`; },
+      check: () => {
+        const x = d.declarations; x.version = P.DECL_VERSION;
+        for (const q of P.DECLARATIONS) if (!x.items.includes(q.id)) M.err['decl.' + q.id] = 'e.tick';
+        if (!x.terms) M.err.terms = 'e.tick';
+        if ((x.name || '').trim().length < 2) M.err['declarations.name'] = 'e.sign';
+      } },
     { id: 'end', c: 5, h: 'end.h', p: 'end.p', body: review, check: () => {} }
   ].filter(Boolean);
 }
@@ -325,13 +349,13 @@ function review() {
   return `${missing.length ? `<div class="ap-miss"><b>${t('end.miss')}</b><ul>${missing.map(m => `<li>${say(P.MISSING[m])}</li>`).join('')}</ul></div>` : ''}
     ${part('kind', say(P.KINDS.find(k => k.id === d.kind).t), [d.nonprofit && t('nonprofit')])}
     ${part('niche', t(pt() ? 'niche.pt' : 'niche.h'), [d.niches.map(n => say(P.niche(n).t)).join(', ')])}
-    ${part('you', esc(d.owner.name), [`<bdi dir="ltr">${esc(d.phone)}</bdi>`, `<bdi>${esc(d.email)}</bdi>`])}
+    ${part('you', esc(fullName(d.owner)), [`<bdi dir="ltr">${esc(d.phone)}</bdi>`, `<bdi>${esc(d.email)}</bdi>`])}
     ${part('cert', t('cert.h'), d.certs.map(c => esc(c.name)))}
     ${part('biz', d.name ? esc(d.name) : t('biz.h'), [`<bdi dir="ltr">${esc(d.reg)}</bdi>`])}
-    ${part('place', t('place.h'), [esc([d.address, cityName(d.city)].filter(Boolean).join(', '))])}
+    ${part('place', t('place.h'), [d.facts[P.MODE.id] && say(P.MODE.options.find(o => o.id === d.facts[P.MODE.id]).t), esc([!online() && d.address, cityName(d.city)].filter(Boolean).join(', ')), d.hours.map((h, i) => h && `${DAYS[S.ui][i]} <bdi dir="ltr">${h.join('–')}</bdi>`).filter(Boolean).join(', ')])}
     ${part('team', t('team.h'), [`${d.team.slice(0, d.teamSize).filter(memberDone).length} / ${d.teamSize}`])}
     ${part('svc', t('svc.h'), d.services.map(s => `${esc(s.name)} · ${price(s)}`))}
-    ${steps.filter(s => s.id.startsWith('q-')).map(s => part(s.id, s.title, P.SETS[s.id.slice(2)].filter(q => P.answered(d.facts[q.id])).slice(0, 3).map(q => `${say(q.t)} ${esc(P.answer(q, d.facts[q.id], S.ui))}`))).join('')}
+    ${steps.filter(s => s.id.startsWith('q-')).map(s => part(s.id, s.title, P.questions(s.id.slice(2), d.facts).filter(q => P.answered(d.facts[q.id])).slice(0, 3).map(q => `${say(q.t)} ${esc(P.answer(q, d.facts[q.id], S.ui))}`))).join('')}
     ${part('time', t('time.h'), [LANGS.filter(l => d.langs.includes(l[0])).map(l => l[1]).join(', ')])}
     ${part('pics', t('pics.h'), [String(d.photos.length)])}
     ${part('cover', t('cover.h'), P.COVER.slice(0, 2).map(q => `${say(q.t)} ${esc(P.answer(q, d.facts[q.id], S.ui))}`))}
@@ -348,7 +372,7 @@ function sheet() {
       <div class="row2">${field('i.price', t(['membership', 'online'].includes(v.kind) ? 'svc.pricem' : 'svc.price'), { attrs: 'inputmode="decimal" maxlength="7"' })}${COUNTED[v.kind].map(k => field('i.' + k, t('svc.' + k), { opt: k !== 'count', attrs: 'inputmode="numeric" maxlength="3"' })).join('')}</div>
       ${field('i.about', t('svc.about'), { area: true, opt: true, attrs: 'maxlength="500"' })}`
     : `${drop('i.photo', { file: v.photo, round: true, label: t('photo'), sub: t('photo.p') })}
-      <div class="row2">${field('i.name', t('name'), { attrs: 'maxlength="80"' })}${field('i.role', t('team.role'), { hint: t('team.rolex'), attrs: 'maxlength="80"' })}</div>
+      ${nameBoxes('i')}${field('i.role', t('team.role'), { hint: t('team.rolex'), attrs: 'maxlength="80"' })}
       ${field('i.about', t('team.about'), { area: true, opt: true, attrs: 'maxlength="300"' })}
       ${tickRow('coach', 1, v.coach !== false, t('team.coach'))}
       ${v.coach === false ? '' : `<div class="ap-card"><b>${t('team.cert')}</b>${drop('i.cert', { file: v.cert, pdf: true, label: t('pickfile') })}</div>`}`;
@@ -448,12 +472,12 @@ async function send() {
   for (let i = 0; i < steps.length; i++) { M.err = {}; steps[i].check(); if (Object.keys(M.err).length) { S.step = i; return showError(); } }
   M.sending = true; draw();
   try {
-    const d = structuredClone(S.d), asked = new Set([...P.setsOf(d.niches), 'common'].flatMap(s => P.SETS[s]).concat(P.COVER).map(q => q.id));
-    d.facts = Object.fromEntries(Object.entries(d.facts).filter(([k, v]) => P.answered(v) && (asked.has(k) || k === 'amenities' && !pt())));
+    const d = structuredClone(S.d), asked = new Set([...P.setsOf(d.niches), 'common'].flatMap(s => P.questions(s, d.facts)).concat(P.MODE, P.COVER).map(q => q.id));
+    d.facts = Object.fromEntries(Object.entries(d.facts).filter(([k, v]) => P.answered(v) && (asked.has(k) || k === 'amenities' && !pt() && !online())));
     d.team = pt() ? [] : d.team.slice(0, d.teamSize).filter(memberDone);
     if (!pt()) d.certs = [];
     d.papers = Object.fromEntries(papersNeeded().map(k => [k, d.papers[k]]));
-    if (pt() && !d.name) d.name = d.owner.name;
+    if (online()) { d.address = ''; d.area = ''; }
     const { no } = await call({ action: 'submit', draft: S.draft, lang: S.ui, data: d });
     S.no = no; S.on = false;
   } catch (x) { console.warn('submit', x); M.err.send = x.key || 'e.net'; }
@@ -485,13 +509,13 @@ const DO = {
   terms: () => { S.d.declarations.terms = !S.d.declarations.terms; },
   news: () => { S.d.declarations.news = !S.d.declarations.news; },
   size: v => { S.d.teamSize = Math.max(1, Math.min(TEAM_MAX, (S.d.teamSize || 1) + +v)); },
-  member: v => { M.item = { type: 'member', i: +v, v: { ...S.d.team[v] } }; },
+  member: v => { M.item = { type: 'member', i: +v, v: { ...P.nameParts(S.d.team[v]?.name), ...S.d.team[v] } }; },
   svc: v => { M.item = { type: 'svc', i: +v, v: { kind: 'session', ...S.d.services[v] } }; },
   svckind: v => { M.item.v.kind = v; },
   coach: () => { M.item.v.coach = M.item.v.coach === false; },
   shut: () => { M.item = null; },
   saveitem: () => {
-    const { type, i, v } = M.item, name = (v.name || '').trim();
+    const { type, i, v } = M.item, name = type === 'svc' ? (v.name || '').trim() : fullName(v);
     if (M.busy) { M.err.item = 'e.busy'; return showError(); }
     if (type === 'svc') {
       const n = Number(digits(v.price));
@@ -500,7 +524,7 @@ const DO = {
       for (const k of COUNTED[v.kind]) if (+digits(v[k])) s[k] = +digits(v[k]);
       if (i < 0) S.d.services.push(s); else S.d.services[i] = s;
     } else {
-      if (!name || !(v.role || '').trim()) { M.err.item = 'e.member'; return showError(); }
+      if (!(v.first || '').trim() || !(v.last || '').trim() || !(v.role || '').trim()) { M.err.item = 'e.member'; return showError(); }
       while (S.d.team.length <= i) S.d.team.push({});
       S.d.team[i] = { ...v, name, role: v.role.trim(), coach: v.coach !== false };
     }
@@ -517,11 +541,13 @@ document.addEventListener('click', e => {
   if (e.target.classList?.contains('ap-back')) { M.item = null; return draw(); }
   const b = e.target.closest('[data-ap]');
   if (!b || e.target.closest('a.link')) return;
-  M.err = {};
   const { ap, v } = b.dataset;
-  if (DO[ap](v) !== undefined || ['go', 'prev', 'next', 'send', 'more', 'new'].includes(ap) || Object.keys(M.err).length) return;
+  /* ticking one confirmation leaves the marks on the others */
+  if (ap === 'decl' || ap === 'terms') delete M.err[ap === 'decl' ? 'decl.' + v : ap]; else M.err = {};
+  const marks = Object.keys(M.err).length;
+  if (DO[ap](v) !== undefined || ['go', 'prev', 'next', 'send', 'more', 'new'].includes(ap) || Object.keys(M.err).length > marks) return;
   draw();
-  if (ap === 'member' || ap === 'svc') return document.querySelector('.ap-sheet [data-f="i.name"]')?.focus({ preventScroll: true });
+  if (ap === 'member' || ap === 'svc') return document.querySelector('.ap-sheet [data-f="i.first"], .ap-sheet [data-f="i.name"]')?.focus({ preventScroll: true });
   [...document.querySelectorAll(`#ap [data-ap="${ap}"], #ap-intro [data-ap="${ap}"]`)].find(x => x.dataset.v === v)?.focus({ preventScroll: true });
 });
 const towns = text => { const q = text.trim().toLowerCase(); if (!q) return []; const has = (x, f) => [x.he, x.en, x.ar, x.ru].some(n => n && f(n.toLowerCase())); const a = TOWNS.filter(x => has(x, n => n.startsWith(q))); return [...a, ...TOWNS.filter(x => !a.includes(x) && has(x, n => n.includes(q)))].slice(0, 7); };

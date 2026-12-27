@@ -3598,6 +3598,9 @@ span.ct:hover {
 .ap-tick {
   align-items: flex-start;
 }
+.ap-tick.bad {
+  border-color: #b3261e;
+}
 .ap-tick > i {
   flex: none;
   width: 26px;
@@ -3868,9 +3871,13 @@ label.ap-q {
   margin-inline-start: auto;
 }
 .ap-times select {
+  appearance: none;
+  flex: none;
+  width: 62px;
+  text-align: center;
   font: inherit;
   color: inherit;
-  padding: 9px 8px;
+  padding: 9px 4px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
   background: var(--card);

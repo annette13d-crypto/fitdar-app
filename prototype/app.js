@@ -100,8 +100,9 @@ const DOOR=['session','pass','membership'];
 const cheapest=l=>Math.min(...l.map(x=>x.price_agorot))/100;
 const sportOf=k=>SPORTS[k]||SPORTS.other;
 const sportsText=b=>b.cats.map(k=>sportOf(k).name).join(' · ');
-const areaOf=b=>[b.address&&esc(b.address),townName(b.city)].filter(Boolean).join(', ');
-const baseRow=b=>({biz:b,sport:b.cat,cls:sportOf(b.cat).cls,name:esc(b.name),lat:b.lat,lng:b.lng,langs:b.langs,live:true,rate:b.rating,n:b.reviews_count});
+const isOnline=b=>PF.isOnline(b.facts);
+const areaOf=b=>isOnline(b)?tr('אונליין'):[b.address&&esc(b.address),townName(b.city)].filter(Boolean).join(', ');
+const baseRow=b=>({biz:b,sport:b.cat,cls:sportOf(b.cat).cls,name:esc(b.name),...(isOnline(b)?{lat:null,lng:null}:{lat:b.lat,lng:b.lng}),langs:b.langs,live:true,rate:b.rating,n:b.reviews_count});
 /* the business itself: one row, one page */
 function mainRow(b){const at=DOOR.map(k=>b.listings.filter(l=>l.kind==k)).find(l=>l.length);
  return {...baseRow(b),id:b.id,cat:sportsText(b),area:areaOf(b),img:(b.photos||[])[0],price:at?cheapest(at):0,tab:b.kind=='pt'?'pt':'gym'}}
@@ -168,7 +169,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 /* the pages of the sign-up, see STEP */
-const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','bkind','niche','biz','bteam','bwhere','blangs']};
+const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','bkind','niche','biz','bteam','bwhere','bhours','blangs']};
 const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0,book:{},bk:'',ask:{day:0,at:'18:00',slot:0,gift:true},wd:{}};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
@@ -354,7 +355,8 @@ const STEP={
  niche:['במה אתם מתמחים?',()=>'מקלידים ובוחרים מהרשימה. אפשר לבחור כמה.',()=>nicheField(),()=>({niche:S.biz.niches.length?'':'בחרו לפחות תחום אחד'})],
  biz:['איך קוראים לעסק?',()=>'אם אתם מאמנים לבד, כתבו את השם שלכם.',()=>bizName1(),()=>({bname:need('bname')})],
  bteam:['כמה אנשים בצוות?',()=>'כולל אתכם. לכל אחד פרופיל משלו, עם תעודה למי שמאמן.',()=>`${teamCount()}<p class="note" style="margin:14px 0 0">את הפרופילים ממלאים אחר כך. העמוד יעלה אחרי שכולם מולאו.</p>`],
- bwhere:['איפה מתאמנים אצלכם?',()=>'כך מתאמנים ימצאו אתכם במפה.',()=>whereFields(),()=>({bcity:badTown('bcity'),baddr:need('baddr')})],
+ bwhere:['איפה מתאמנים אצלכם?',()=>'כך מתאמנים ימצאו אתכם.',()=>placeFields(),()=>badPlace()],
+ bhours:['מתי מתאמנים אצלכם?',()=>'הפעילו את הימים שבהם אתם מאמנים ובחרו שעות.',()=>hoursList(),()=>({hours:(S.biz.hours||[]).some(Boolean)?'':'בחרו לפחות יום אחד'})],
  blangs:['באילו שפות אתם נותנים שירות?',()=>'סמנו את כל השפות. רק מתאמנים שמדברים לפחות אחת מהן יראו אתכם.',()=>langChips('blang',S.blangs)]};
 V.join=()=>{const k=step(),[title,sub,body]=STEP[k],last=S.step==S.steps.length-1,first=k=='name'&&!S.user;return `<div class="screen"><div class="body ask">${back('welcome',S.role=='p'?'שותפים':'מתאמנים',langBtn())}
  <div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="${S.steps.length}" aria-valuenow="${S.step+1}">${S.steps.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>
@@ -378,7 +380,9 @@ function nextStep(){
  if(k=='langs'){S.langsSet=true;savePrefs()}
  if(k=='email'&&!S.user)return sendCode();
  if(k=='bteam')S.biz.facts['team.size']??=1;
- if(k=='bkind')S.steps=JOIN.p.filter(x=>S.steps.includes(x)||x=='bteam').filter(x=>x!='bteam'||S.biz.kind!='pt'); /* whoever works alone has no team */
+ /* whoever works alone has no team, and days and hours are asked when there is a place to come to */
+ if(k=='bkind'||k=='bwhere')S.steps=JOIN.p.filter(x=>S.steps.includes(x)||x=='bteam'||x=='bhours').filter(x=>x=='bteam'?S.biz.kind!='pt':x!='bhours'||!online());
+ if(k=='bwhere')S.biz.hours??=DAY_NAMES.map(()=>null);
  if(S.role=='p'?S.step==S.steps.length-1:k==S.steps.filter(x=>['name','email','phone','photo','where','friend'].includes(x)).pop()){
   if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
   if(S.role=='p'&&!S.user.phone)S.f.phone=val('bphone');
@@ -867,7 +871,7 @@ const bookingPage=b=>{const st=stateOf(b),[i,cls,title,sub]=HEAD[st],open=st=='p
  ${st=='approved'?`<div class="card" style="text-align:center;padding:22px">${S.user?'':qr()}<div class="code" style="margin-top:12px" dir="ltr">${esc(b.code)}</div><p class="small" style="margin:6px 0 0">מראים את הקוד כשמגיעים.</p></div>`:''}
  <div class="card row" style="margin-top:12px">${bookPic(b,52)}<span class="col grow who"><bdi class="b">${esc(b.service)}</bdi><bdi class="small">${esc(b.business)}</bdi><span class="small">${whenText(b)}</span></span><span class="b">${bookPrice(b)}</span></div>
  ${b.kind!='online'&&b.address?`<div class="card row" style="margin-top:10px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><bdi class="b grow">${areaOf(b)}</bdi></div>`:''}
- <div class="row" style="gap:10px;margin-top:10px">${callBtn(b)}${b.lat!=null&&b.kind!='online'?`<button class="btn ghost" data-act="route:${b.lat},${b.lng}">${ic('pin')}ניווט</button>`:''}</div>
+ <div class="row" style="gap:10px;margin-top:10px">${callBtn(b)}${b.lat!=null&&b.address&&b.kind!='online'?`<button class="btn ghost" data-act="route:${b.lat},${b.lng}">${ic('pin')}ניווט</button>`:''}</div>
  ${open?`<button class="small b" style="display:block;margin:14px auto 0;color:#B3261E;min-height:44px" data-act="bkcancel">${st=='pending'?'ביטול הבקשה':'ביטול ההזמנה'}</button>`:`${st=='withdrawn'?`<button class="btn ${b.offer_open?'ghost':''}" style="margin-top:12px" data-act="rate">${ic('star2')}לדרג ולכתוב ביקורת</button>`:''}<button class="btn ${st=='withdrawn'?'ghost':''}" style="margin-top:${st=='withdrawn'?8:12}px" data-go="t-search">לחפש משהו אחר</button>`}`};
 const bookingOnPage=()=>(S.book.t||[]).find(b=>b.id==S.bk)||(S.user?null:sampleBooking('galim','approved'));
 V['t-ticket']=()=>{const b=bookingOnPage();return `<div class="screen"><div class="body">${back('t-home','ההזמנה שלי')}${b?bookingPage(b):bookState('t','ההזמנה הזו לא נמצאה','')}</div>${tTabs('t-home')}</div>${S.sheet}`};
@@ -951,7 +955,7 @@ const PF=FITDAR_PARTNER,say=t=>PF.say(t,S.ui);
 const lbl=t=>`<label class="b" style="font-size:14px;display:block;margin-bottom:8px">${t}</label>`;
 const ferr=k=>S.err[k]?`<p class="ferr" style="margin:-6px 0 12px">${S.err[k]}</p>`:'';
 /* S.biz holds what is picked, S.f what is typed. Every section of the business is a small form of its own. */
-const bizName1=()=>field('bname','שם העסק או המאמן/ת','maxlength="120"');
+const bizName1=()=>field('bname','שם העסק','maxlength="120"');
 const kindCards=()=>`<div class="card list pap" style="padding:0 16px;margin-bottom:14px" role="radiogroup" aria-label="סוג העסק">${PF.KINDS.map(k=>`<button class="it" style="width:100%;text-align:start" data-act="biz:${k.id}" role="radio" aria-checked="${S.biz.kind==k.id}"><span class="radio ${S.biz.kind==k.id?'on':''}"></span><span class="col grow"><span class="b">${say(k.t)}</span><span class="small">${say(PF.KIND_SUB[k.id])}</span></span></button>`).join('')}</div>${ferr('bkind')}
  <div class="row" style="margin:0 4px 14px"><span class="col grow"><span class="b">אנחנו עמותה או מלכ״ר</span><span class="small">עמותות ומלכ״רים לא משלמים לנו עמלה. נבקש אישור רשמי.</span></span>${sw(S.biz.nonprofit,'npo')}</div>`;
 /* what they teach: typed and picked from a list. The sports of the search and the map come from it. */
@@ -973,13 +977,17 @@ const ask1=q=>{const v=S.biz.facts[q.id],k='q_'+q.id,opt=q.must?'':` <span class
  if(!q.options.length)return field(k,`<span>${say(q.t)}</span>${opt}`,q.type=='n'?'inputmode="numeric" maxlength="4"':'maxlength="160" dir="auto"');
  return `<div style="margin-bottom:18px" role="group" aria-label="${esc(say(q.t))}">${lbl(`<span>${say(q.t)}</span>${opt}`)}<div class="chips wrap" style="margin-bottom:8px">${q.options.map(o=>{const on=q.type=='m'?(v||[]).includes(o.id):v===o.id;return `<button class="chip ${on?'on':''}" data-act="fact:${q.id}:${o.id}" aria-pressed="${on}">${say(o.t)}</button>`}).join('')}</div>${S.err[k]?`<p class="ferr" style="margin:0">${S.err[k]}</p>`:''}</div>`};
 const setsOf=b=>[...PF.setsOf(b.niches||[]),'common'];
-const specialQs=b=>setsOf(b).flatMap(x=>PF.SETS[x]);
+const specialQs=b=>setsOf(b).flatMap(x=>PF.questions(x,b.facts));
 const answeredAll=(b,qs)=>qs.every(q=>!q.must||PF.answered((b.facts||{})[q.id]));
 const amenChips=()=>`<h3 class="st">מה יש אצלכם?</h3><div class="chips wrap" style="margin-bottom:14px">${PF.AMENITIES.map(a=>{const on=(S.biz.facts.amenities||[]).includes(a.id);return `<button class="chip ${on?'on':''}" data-act="fact:amenities:${a.id}" aria-pressed="${on}">${say(a.t)}</button>`}).join('')}</div>`;
 const bizPhone=l=>field('bphone',l,'type="tel" inputmode="tel" autocomplete="tel" placeholder="050-0000000"',1);
 const nameFields=()=>`${bizName1()}${lbl('מה הכי מתאר אתכם?')}${kindCards()}${nicheField()}${bizPhone('טלפון, לצוות Fitdar ולמי שמזמינים אצלכם')}`;
 /* only we see these */
 const privateFields=()=>`${field('bmail','מייל של העסק','type="email" inputmode="email" autocomplete="email" maxlength="200"',1)}${field('breg','מספר עוסק, חברה או עמותה','inputmode="numeric" maxlength="12"',1)}<p class="note" style="margin:-4px 0 14px">${ic('lock')} רק הצוות של Fitdar רואה את המייל והמספר.</p>`;
+const placeMode=()=>S.biz.facts[PF.MODE.id],online=()=>PF.isOnline(S.biz.facts);
+/* in person, online or both; only a place has an address */
+const placeFields=()=>`${ask1(PF.MODE)}${!placeMode()?'':online()?townField('bcity','עיר'):whereFields()}`;
+const badPlace=()=>({['q_'+PF.MODE.id]:placeMode()?'':'צריך לענות כדי להמשיך',bcity:placeMode()?badTown('bcity'):'',baddr:placeMode()&&!online()?need('baddr'):''});
 const whereFields=()=>`${townField('bcity','עיר')}
  ${field('baddr','רחוב ומספר','maxlength="160"')}
  ${S.biz.kind=='pt'?'<p class="note" style="margin:-4px 0 12px">כתבו את המקום שבו אתם מאמנים: סטודיו, חדר כושר או פארק. לא את הבית.</p>':''}
@@ -988,7 +996,8 @@ const whereFields=()=>`${townField('bcity','עיר')}
 const langFields=()=>`${lbl('באילו שפות אתם נותנים שירות?')}${langChips('blang',S.blangs)}<p class="note" style="margin:8px 0 14px">סמנו את כל השפות. רק מתאמנים שמדברים לפחות אחת מהן יראו אתכם.</p>`;
 const BIO_MIN=20,PHOTOS_MIN=3,PHOTOS_MAX=6,TEAM_MAX=20;
 const bioFields=()=>`<div class="field"><label for="f-bbio">כמה מילים על העסק</label><textarea id="f-bbio" data-f="bbio" maxlength="1000" style="min-height:150px" placeholder="מי אתם, למי זה מתאים ומה מיוחד אצלכם"></textarea></div>${ferr('bbio')}`;
-const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${esc(h[0])}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${esc(h[1])}" aria-label="שעת סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>`:'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
+const hoursList=()=>`<div class="card list">${S.biz.hours.map((h,i)=>`<div class="it hrs"><span class="grow b">${DAY_NAMES[i]}</span>${h?`<span class="row hrt" dir="ltr"><input class="hr" type="time" data-hr="${i}:0" value="${esc(h[0])}" aria-label="פתיחה"><span>–</span><input class="hr" type="time" data-hr="${i}:1" value="${esc(h[1])}" aria-label="שעת סגירה"></span>`:'<span class="small">סגור</span>'}${sw(h,'hday:'+i)}</div>`).join('')}</div>${ferr('hours')}`;
+const hoursFields=()=>`<h3 class="st">שעות פעילות ${sw(S.biz.hours,'hours')}</h3>${S.biz.hours?hoursList():'<p class="small" style="margin:0 0 12px">הפעילו כדי לבחור ימים ושעות. כך תופיעו גם ב"פתוח עכשיו".</p>'}`;
 /* the business of whoever is signed in; without an account, the sample */
 const myBiz=()=>S.user?S.user.business:SAMPLE_BIZ;
 /* certificates and papers: supabase/migrations/013_papers.sql */
@@ -1005,7 +1014,7 @@ function sections(){
  const T=b.team||[],F=b.facts||{},me=b.private||{},size=F['team.size']||0,team=!S.user||teamReady(b)&&T.length>=size,needTeam=size>0||['studio','group'].includes(b.kind);
  return [
   {scr:'p-info',i:'store',name:'פרטי העסק',sub:'שם, תחומים, שפות ופרטי קשר',ok:!S.user||!!(b.phone&&b.kind&&(b.niches||[]).length&&b.langs.length&&me.email&&me.reg)},
-  {scr:'p-where',i:'pin',name:'כתובת ומיקום',sub:'כך מוצאים אתכם במפה',ok:!!(b.address&&b.lat!=null)},
+  {scr:'p-where',i:'pin',name:'איפה מתאמנים',sub:'במקום, אונליין או גם וגם',ok:!S.user||!!(isOnline(b)?b.city:F[PF.MODE.id]&&b.address&&b.lat!=null)},
   {scr:'p-special',i:'star2',name:'מה מיוחד אצלכם',sub:'שאלות קצרות לפי התחום שלכם',ok:!S.user||(b.niches||[]).length>0&&answeredAll(b,specialQs(b))},
   {scr:'p-services',i:'coin',name:'אימונים ומחירים',sub:'אימון, כרטיסייה, קורס או ליווי',ok:!S.user||L.length>0},
   {scr:'p-hours',i:'clock',name:'שעות פעילות',sub:'באילו ימים ושעות',ok:!S.user||!!(b.open_hours&&b.open_hours.some(Boolean))},
@@ -1106,11 +1115,11 @@ const section=(title,sub,body)=>`<div class="screen"><div class="body">${back('p
 V['p-langs']=()=>`<div class="screen"><div class="body">${back('p-profile','שפות השירות')}<div style="height:14px"></div>${langFields()}${saveBtn()}</div></div>${S.sheet}`;
 V['p-info']=()=>section('פרטי העסק','מה שמתאמנים רואים ראשון.',nameFields()+privateFields()+langFields()+saveBtn());
 const factsBtn=()=>`<button class="btn" style="margin-top:14px" data-act="factsok" ${S.busy?'disabled':''}>${S.busy=='facts'?'שומרים…':'שמירה'}</button>`;
-V['p-special']=()=>section('מה מיוחד אצלכם','כך מתאמנים יודעים שזה בדיוק בשבילם. השאלות מותאמות לתחום שלכם.',S.biz.niches.length?`${setsOf(S.biz).map(x=>`<h3 class="st">${say(PF.SET_NAMES[x])}</h3>${PF.SETS[x].map(ask1).join('')}`).join('')}${S.biz.kind=='pt'?'':amenChips()}${factsBtn()}`:`${emptyCard('קודם בוחרים תחום','השאלות כאן תלויות במה שאתם מאמנים.')}<button class="btn" style="margin-top:12px" data-go="p-info">בחירת תחום</button>`);
+V['p-special']=()=>section('מה מיוחד אצלכם','כך מתאמנים יודעים שזה בדיוק בשבילם. השאלות מותאמות לתחום שלכם.',S.biz.niches.length?`${setsOf(S.biz).map(x=>`<h3 class="st">${say(PF.SET_NAMES[x])}</h3>${PF.questions(x,S.biz.facts).map(ask1).join('')}`).join('')}${S.biz.kind=='pt'?'':amenChips()}${factsBtn()}`:`${emptyCard('קודם בוחרים תחום','השאלות כאן תלויות במה שאתם מאמנים.')}<button class="btn" style="margin-top:12px" data-go="p-info">בחירת תחום</button>`);
 V['p-cover']=()=>section('ביטוח וכללים','מתאמנים רואים אם הם מבוטחים אצלכם, ומה חשוב לכם.',`${PF.COVER.map(ask1).join('')}<div class="field"><label for="f-brules">הכללים שלכם (לא חובה)</label><textarea id="f-brules" data-f="brules" maxlength="1500" dir="auto" style="min-height:120px" placeholder="למשל: מגיעים 10 דקות לפני, נעליים נקיות, בלי טלפונים באימון"></textarea></div><p class="note" style="margin:0 0 4px">על הזמנות דרך Fitdar חלים כללי הביטול של Fitdar.</p>${factsBtn()}`);
 V['p-sign']=()=>{const b=myBiz()||{},was=(b.private||{}).signed,list=PF.DECLARATIONS;return section('אישורים וחתימה','אלה מגינים עליכם, על המתאמנים ועלינו.',was?`<div class="card" style="background:var(--lime)"><div class="b">חתום</div><p style="margin:4px 0 0;font-size:15px"><bdi>${esc(was.name)}</bdi>, ${longDate(was.at)}</p></div><div class="card list" style="margin-top:12px">${list.map(x=>`<div class="it" style="align-items:flex-start">${ic('check')}<span class="grow">${say(x.t)}</span></div>`).join('')}</div>`
  :`<div class="card">${list.map(x=>agree('d_'+x.id,say(x.t))).join('')}</div><div style="height:14px"></div>${field('dname','חתימה: השם המלא שלכם','maxlength="120" autocomplete="name" dir="auto"')}<p class="note" style="margin:-4px 0 0">השם והמועד נשמרים כחתימה.</p><button class="btn" style="margin-top:14px" data-act="signok" ${S.busy?'disabled':''}>${S.busy=='facts'?'שומרים…':'אישור וחתימה'}</button>`)};
-V['p-where']=()=>section('כתובת ומיקום','הכתובת חובה, ומופיעה בעמוד ובמפה.',whereFields()+saveBtn());
+V['p-where']=()=>section('איפה מתאמנים','הכתובת מופיעה בעמוד ובמפה. מי שמאמן רק אונליין לא צריך כתובת.',placeFields()+saveBtn());
 V['p-hours']=()=>section('שעות פעילות','מתי אפשר לבוא להתאמן.',hoursFields()+saveBtn());
 V['p-bio']=()=>section('על העסק','שתיים או שלוש שורות מספיקות.',bioFields()+saveBtn());
 V['p-services']=()=>section('אימונים ומחירים','לכל שירות אפשר להוסיף תמונה ולבחור אם הוא פנים אל פנים או אונליין.',servicesPart());
@@ -1327,7 +1336,8 @@ const memberCerts=()=>{const b=picsBiz(),m=(b.team||[])[S.member],L=m?certsOf(b,
 /* S.member is their place in the team, or -1 for someone new */
 const memberSheet=()=>sheet(S.member<0?'הוספה לצוות':'עריכה',`
  <label class="svcph" style="margin-top:10px">${S.mphoto?`<img src="${esc(S.mphoto)}" alt="" style="border-radius:50%">`:`<span style="border-radius:50%">${ic('cam')}</span>`}<b>${S.mphoto?'החלפת תמונה':'הוספת תמונה'}</b><input type="file" accept="image/*" data-pic="member" aria-label="הוספת תמונה"></label>
- ${field('mname','שם מלא','maxlength="80" dir="auto"')}
+ ${field('mfirst','שם פרטי','maxlength="40" dir="auto"')}
+ ${field('mlast','שם משפחה','maxlength="40" dir="auto"')}
  ${field('mrole','תפקיד','maxlength="80" dir="auto" placeholder="למשל: מאמנת פילאטיס"')}
  <div class="field"><label for="f-mabout">כמה מילים עליהם (לא חובה)</label><textarea id="f-mabout" data-f="mabout" maxlength="300" dir="auto" placeholder="במה הם מתמחים ועם מי הם עובדים"></textarea></div>
  <div class="row" style="margin:0 0 14px"><span class="col grow"><span class="b" style="font-size:15px">מאמן/ת מתאמנים</span><span class="small">למאמנים חובה לצרף תעודה. לקבלה ולניהול לא צריך.</span></span>${sw(S.mcoach,'mcoach')}</div>
@@ -1461,7 +1471,7 @@ function enter(s){
 }
 const PARTNER_DATA=['p-home','p-listing','p-profile','p-services','p-preview'];
 function loadReviews(b){if(!S.reviews||S.reviews.biz!=b.id)S.reviews=null;native({type:'reviews:load',business:b.id})}
-const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],'common.trial':'less',amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
+const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'place.mode':'phys','team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],'common.trial':'less',amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
 /* businesses are read again on every visit, so a new one shows up without restarting the app */
 function loadPlaces(){if(!S.user)return;native({type:'places:load'});const c=S.city.trim();if(!S.loc.here&&c&&!(c in S.center)){S.center[c]=null;native({type:'places:center',city:c})}}
 function loadServices(){if(!S.user)S.services??=structuredClone(SAMPLE_SERVICES);else if(S.biz.id){S.services=undefined;native({type:'listings:load',business:S.biz.id})}else S.services=[]}
@@ -1477,7 +1487,7 @@ function editBiz(b){
 const myOwn=()=>S.user?`${S.user.first} ${S.user.last}`.trim():'';
 /* the answers on screen, with what was typed; answers of niches that were removed are dropped */
 function factsNow(){
- const F={...S.biz.facts},mine=[...specialQs(S.biz),...PF.COVER];if(S.biz.kind=='pt')delete F['team.size'];
+ const F={...S.biz.facts},mine=[...specialQs(S.biz),PF.MODE,...PF.COVER];if(S.biz.kind=='pt')delete F['team.size'];
  for(const q of mine)if(!q.options.length){const t=val('q_'+q.id);if(t)F[q.id]=q.type=='n'?Math.min(9999,parseInt(t,10)||0):t;else delete F[q.id]}
  for(const k in F)if(PF.question(k)&&!mine.some(q=>q.id==k))delete F[k];
  return F;
@@ -1489,22 +1499,22 @@ function saveFacts(){
  S.busy='facts';render();native({type:'business:facts',id:S.biz.id,facts:{facts:S.biz.facts,...(S.scr=='p-cover'?{rules:val('brules')}:{})}});
 }
 function signAll(){
- if(!check({...Object.fromEntries(PF.DECLARATIONS.map(x=>['d_'+x.id,S.ok['d_'+x.id]?'':'צריך לאשר כדי להמשיך'])),dname:/\S\s+\S/.test(val('dname'))?'':'כתבו שם פרטי ושם משפחה'}))return;
+ if(!check({...Object.fromEntries(PF.DECLARATIONS.map(x=>['d_'+x.id,S.ok['d_'+x.id]?'':'צריך לאשר כדי להמשיך'])),dname:val('dname').length>1?'':'כתבו את השם שלכם כחתימה'}))return;
  if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
  S.busy='facts';render();native({type:'business:sign',id:myBiz().id,version:PF.DECL_VERSION,items:PF.DECLARATIONS.map(x=>x.id),name:val('dname')});
 }
 /* Each section checks only what it shows. The rest is saved as it was; the checklist says what is still missing. */
 function saveBiz(){
  const on=(...l)=>[...l,'s-edit'].includes(S.scr),staff=S.scr=='s-edit',need=k=>val(k)?'':'שדה חובה',info=on('join','p-info'),place=on('join','p-where');
- if(!check({bname:info?need('bname'):'',bkind:info&&!S.biz.kind?'בחרו אחת מהאפשרויות':'',niche:info&&!S.biz.niches.length?'בחרו לפחות תחום אחד':'',bmail:S.scr=='p-info'&&!EMAIL.test(val('bmail'))?'כתבו כתובת מייל מלאה':'',breg:S.scr=='p-info'&&!PF.validId(val('breg'))?'המספר לא נכון. בדקו שוב':'',bphone:info&&!(staff&&!val('bphone'))&&!phoneNumber(val('bphone'))?'כתבו מספר טלפון מלא':'',bcity:place?badTown('bcity'):'',baddr:place?need('baddr'):'',
+ if(!check({bname:info?need('bname'):'',bkind:info&&!S.biz.kind?'בחרו אחת מהאפשרויות':'',niche:info&&!S.biz.niches.length?'בחרו לפחות תחום אחד':'',bmail:S.scr=='p-info'&&!EMAIL.test(val('bmail'))?'כתבו כתובת מייל מלאה':'',breg:S.scr=='p-info'&&!PF.validId(val('breg'))?'המספר לא נכון. בדקו שוב':'',bphone:info&&!(staff&&!val('bphone'))&&!phoneNumber(val('bphone'))?'כתבו מספר טלפון מלא':'',...(place&&!staff?badPlace():{bcity:place?badTown('bcity'):'',baddr:place&&!online()?need('baddr'):''}),
   bbio:S.scr=='p-bio'&&val('bbio').length<BIO_MIN?`כתבו לפחות ${BIO_MIN} תווים`:''}))return;
  if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
  S.busy='biz';render();
  const old=(S.places||[]).find(b=>b.id==S.biz.id)||(S.user.business&&S.user.business.id==S.biz.id?S.user.business:null);
- const moved=!old||old.city!=val('bcity')||(old.address||'')!=val('baddr')||old.lat==null,at=S.biz.pin||(moved?null:{lat:old.lat,lng:old.lng});
+ const moved=!old||old.city!=val('bcity')||(old.address||'')!=(online()?'':val('baddr'))||old.lat==null,at=S.biz.pin||(moved?null:{lat:old.lat,lng:old.lng});
  const phone=phoneNumber(val('bphone'));
- native({type:'business:save',point:at,business:{id:S.biz.id,name:val('bname'),kind:S.biz.kind,cat:S.biz.cats[0]||'other',cats:S.biz.cats.length?S.biz.cats:['other'],city:val('bcity'),address:val('baddr')||null,bio:val('bbio')||null,langs:S.blangs,open_hours:S.biz.hours,...(phone?{phone}:{})},
-  ...(info?{facts:{niches:S.biz.niches,nonprofit:S.biz.nonprofit,...(staff?{}:{facts:factsNow(),owner:myOwn(),email:val('bmail')||S.user.email,reg:val('breg').replace(/\D/g,'')})}}:{})});
+ native({type:'business:save',point:at,business:{id:S.biz.id,name:val('bname'),kind:S.biz.kind,cat:S.biz.cats[0]||'other',cats:S.biz.cats.length?S.biz.cats:['other'],city:val('bcity'),address:!online()&&val('baddr')||null,bio:val('bbio')||null,langs:S.blangs,open_hours:S.biz.hours,...(phone?{phone}:{})},
+  ...(info||place?{facts:{niches:S.biz.niches,nonprofit:S.biz.nonprofit,...(staff?{}:{facts:factsNow(),owner:myOwn(),email:val('bmail')||S.user.email,reg:val('breg').replace(/\D/g,'')})}}:{})});
 }
 /* the business whose photos and certificates are on screen: one's own, or the one staff opened */
 const picsBiz=()=>S.scr=='s-edit'?(S.places||[]).find(b=>b.id==S.biz.id):myBiz();
@@ -1516,7 +1526,8 @@ function openMember(i){
  const m=(picsBiz().team||[])[i];S.member=m?i:-1;S.mphoto=m&&m.photo||'';S.mcoach=m?isCoach(m):true;S.mcert=null;S.cshow=false;S.err={};
  const own=!m&&S.scr=='p-team'&&!(picsBiz().team||[]).length; /* the first profile is the owner's */
  if(own)S.mcoach=false;
- Object.assign(S.f,{mname:m?m.name:own?myOwn():'',mrole:m?m.role:own?tr('בעלים'):'',mabout:m&&m.about||'',mcname:''});S.sheet=memberSheet();
+ const who=PF.nameParts(m?m.name:own?myOwn():'');
+ Object.assign(S.f,{mfirst:who.first,mlast:who.last,mrole:m?m.role:own?tr('בעלים'):'',mabout:m&&m.about||'',mcname:''});S.sheet=memberSheet();
 }
 function setTeam(team,paper=null){
  if(!S.user){S.sheet='';return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true)}
@@ -1529,10 +1540,10 @@ const newId=()=>[...crypto.getRandomValues(new Uint8Array(16))].map((n,i)=>(i==6
 const allCerts=()=>[...((myBiz()||{}).certificates||[]),...(S.places||[]).flatMap(b=>b.certificates||[])];
 function saveMember(){
  const was=(picsBiz().team||[])[S.member],id=was&&was.id||newId(),cert=S.mcoach&&S.mcert;
- S.err=Object.fromEntries(['mname','mrole',...(cert?['mcname']:[])].filter(k=>!val(k)).map(k=>[k,'שדה חובה']));
+ S.err=Object.fromEntries(['mfirst','mlast','mrole',...(cert?['mcname']:[])].filter(k=>!val(k)).map(k=>[k,'שדה חובה']));
  if(S.mcoach&&!cert&&!(was&&certsOf(picsBiz(),was).length))S.err.mcert='צריך לצרף תעודה כדי להוסיף מאמן/ת';
  if(Object.keys(S.err).length){S.sheet=memberSheet();return render()}
- const team=[...(picsBiz().team||[])];team[S.member<0?team.length:S.member]={id,name:val('mname'),role:val('mrole'),about:val('mabout')||null,photo:S.mphoto||null,coach:S.mcoach};
+ const team=[...(picsBiz().team||[])];team[S.member<0?team.length:S.member]={id,name:`${val('mfirst')} ${val('mlast')}`,role:val('mrole'),about:val('mabout')||null,photo:S.mphoto||null,coach:S.mcoach};
  setTeam(team,cert?{kind:'coach',member:id,name:val('mcname'),shown:S.cshow,...cert}:null);
 }
 document.addEventListener('click',e=>{
