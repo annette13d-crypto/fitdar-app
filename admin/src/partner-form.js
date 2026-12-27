@@ -127,14 +127,13 @@ pair זוגות|أزواج|В паре|Pairs
 small קבוצה קטנה (עד 8)|مجموعة صغيرة (حتى 8)|Малая группа (до 8)|Small group (up to 8)
 big קבוצה גדולה|مجموعة كبيرة|Большая группа|Large group
 free אימון עצמאי|تدريب ذاتي|Самостоятельно|Train on your own
-online אונליין|أونلاين|Онлайн|Online
 ? trial o! מה מקבלים בפעם הראשונה?|ماذا يحصل من يأتي لأول مرة؟|Что получает новичок?|What do first-timers get?
 free אימון ניסיון בחינם|تدريب تجريبي مجاني|Бесплатное пробное занятие|A free trial session
 less אימון ניסיון במחיר מוזל|تدريب تجريبي بسعر مخفّض|Пробное занятие со скидкой|A discounted trial
 none מחיר רגיל|السعر العادي|Обычная цена|The regular price
 
 # strength
-? place m! איפה מתאמנים?|أين يكون التدريب؟|Где проходят тренировки?|Where do you train?
+? place m! באילו מקומות אתם מאמנים?|في أي أماكن تدرّبون؟|В каких местах вы тренируете?|What kinds of places do you train in?
 mygym בחדר כושר שאני עובד/ת בו|في نادٍ أعمل فيه|В зале, где я работаю|At a gym I work from
 theirs בחדר הכושר של המתאמן/ת|في نادي المتدرب/ة|В зале клиента|At the client's gym
 home בבית המתאמן/ת|في بيت المتدرب/ة|У клиента дома|At the client's home
@@ -306,7 +305,6 @@ half חצי מרתון|نصف ماراثون|Полумарафон|Half maratho
 full מרתון|ماراثون|Марафон|Marathon
 trail שטח|مسارات طبيعية|Трейл|Trail
 speed מהירות ואתלטיקה|سرعة وألعاب قوى|Скорость и лёгкая атлетика|Speed and track
-? meet t! איפה נפגשים?|أين تلتقون؟|Где встречаетесь?|Where do you meet?
 ? pace m! אילו קצבים יש בקבוצה?|أي سرعات توجد في المجموعة؟|Какой темп в группе?|Which paces does the group have?
 walk הליכה וריצה|مشي وركض|Ходьба и бег|Walk and run
 p7 7 דק׳ לק״מ ומעלה|7 دقائق للكيلومتر وأكثر|7 мин/км и медленнее|7 min/km and slower
@@ -455,7 +453,6 @@ no לא, מביאים מהבית|لا، تُحضر من البيت|Нет, св�
 ? age n! מאיזה גיל?|من أي عمر؟|С какого возраста?|From what age?
 
 # outdoor
-? where t! איפה מתאמנים?|أين تتدربون؟|Где тренируетесь?|Where do you train?
 ? rain o! מה קורה בגשם או בחום?|ماذا يحدث في المطر أو الحر؟|Что в дождь или жару?|What happens in rain or heat?
 in עוברים למקום מקורה|ننتقل لمكان مسقوف|Идём в помещение|We move indoors
 move קובעים מועד אחר|نحدد موعدًا آخر|Переносим|We reschedule
@@ -504,6 +501,13 @@ const SETS = {};
     } else question.options.push(pairs(line)[0]);
   }
 }
+/* Asked together with the place, so no niche asks "where do we meet" again. */
+const MODE = { id: 'place.mode', type: 'o', must: true, t: split('אימון פרונטלי או אונליין?|تدريب وجاهي أم أونلاين؟|Тренировки очно или онлайн?|In person or online?'), options: pairs(`
+phys פרונטלי, במקום|وجاهي، في المكان|Очно, на месте|In person
+online אונליין|أونلاين|Онлайн|Online
+both גם וגם|الاثنان معًا|И так, и так|Both`) };
+/* These make no sense when everything is online. */
+const ON_SITE = ['strength.place', 'strength.entry', 'yoga.mats', 'outdoor.rain', 'outdoor.near', 'care.home'];
 const SET_NAMES = Object.fromEntries(pairs(`
 common האימון אצלכם|التدريب عندكم|Ваши тренировки|Your training
 strength אימוני כוח וכושר|تمارين قوة ولياقة|Силовые тренировки|Strength and fitness
@@ -606,7 +610,7 @@ health נוהל הצהרת בריאות|إجراء للتصريح الصحي|П�
 const KEYS = NICHES.map(n => [...n.t, ...n.words.split(' ')].join('|').toLowerCase());
 const fold = text => String(text || '').toLowerCase().replace(/["'׳״`]/g, '').replace(/[أإآ]/g, 'ا').replace(/ё/g, 'е').trim();
 const api = {
-  KINDS, KIND_SUB, NICHES, SETS, SET_NAMES, AMENITIES, PAPERS, PAPERS_OF, COVER, DECLARATIONS, DECL_VERSION, MISSING,
+  KINDS, KIND_SUB, NICHES, SETS, SET_NAMES, AMENITIES, PAPERS, PAPERS_OF, MODE, COVER, DECLARATIONS, DECL_VERSION, MISSING,
   /* a text in the language of the screen */
   say: (t, lang) => (t && (t[LANG.indexOf(lang)] || t[0])) || '',
   niche: id => NICHES.find(n => n.id === id),
@@ -619,7 +623,12 @@ const api = {
   },
   setsOf: ids => [...new Set(ids.map(id => (api.niche(id) || {}).set).filter(Boolean))],
   sportsOf: ids => [...new Set(ids.map(id => (api.niche(id) || {}).sport).filter(Boolean))],
-  question: id => (api.byId ||= Object.fromEntries([...Object.values(SETS).flat(), ...COVER].map(q => [q.id, q])))[id],
+  question: id => (api.byId ||= Object.fromEntries([...Object.values(SETS).flat(), MODE, ...COVER].map(q => [q.id, q])))[id],
+  isOnline: facts => (facts || {})[MODE.id] === 'online',
+  /* the questions of one set, for a business with these answers */
+  questions: (set, facts) => SETS[set].filter(q => !api.isOnline(facts) || !ON_SITE.includes(q.id)),
+  /* one name in two boxes: the first word, and the rest */
+  nameParts(name) { const [first = '', ...last] = String(name || '').trim().split(/\s+/); return { first, last: last.join(' ') }; },
   answered: value => Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && String(value).trim() !== '',
   /* what a submission from the website still lacks, as ids of MISSING */
   missing(d) {
