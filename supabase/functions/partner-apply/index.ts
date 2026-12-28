@@ -142,7 +142,7 @@ Deno.serve(async (req: Request) => {
     };
     if (!LANGS.includes(row.lang) || !KINDS.includes(row.kind) || !row.name || !row.contact || !row.city
       || !/^05\d{8}$/.test(row.phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(row.email)
-      || !Array.isArray(d.niches) || !d.niches.length || !Array.isArray(d.services) || !d.services.length
+      || !Array.isArray(d.niches) || !d.niches.length || !d.facts?.['place.mode']
       || !DECLARATIONS.every((id) => d.declarations?.items?.includes(id)) || !d.declarations.terms || short(d.declarations.name, 120).length < 2
       || !filesAreOwn(d, draft)) {
       return json({ error: 'missing_details' }, 400);

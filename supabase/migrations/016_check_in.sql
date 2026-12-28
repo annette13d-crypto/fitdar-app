@@ -47,23 +47,17 @@ language sql stable security definer set search_path = public as $$
   select case when jsonb_typeof(facts->'intro.price') = 'number' then round((facts->>'intro.price')::numeric * 100)::int end from businesses where id = p_business;
 $$;
 
--- As in 015, and whoever trains one-on-one has to set the price of the intro call.
-create or replace function public.business_missing(p_id uuid) returns text[]
-language sql stable security definer set search_path = public as $$
-  select array_remove(array[
-    case when coalesce(c.phone, '') = '' or cardinality(b.cats) = 0 or cardinality(b.langs) = 0 or b.kind is null then 'details' end,
-    case when b.facts->>'place.mode' is distinct from 'online' and (coalesce(b.address, '') = '' or b.lat is null) then 'location' end,
-    case when not exists (select 1 from listings l where l.business_id = b.id) then 'services' end,
-    case when intro_price(b.id) is null and exists (select 1 from listings l where l.business_id = b.id and is_personal(l)) then 'intro' end,
-    case when b.open_hours is null or not exists (select 1 from jsonb_array_elements(b.open_hours) d where d <> 'null') then 'hours' end,
-    case when length(coalesce(b.bio, '')) < 20 then 'bio' end,
-    case when cardinality(coalesce(b.photos, '{}')) < 3 then 'photos' end,
-    case when cardinality(b.niches) = 0 or not b.facts ? 'common.level' then 'special' end,
-    case when not b.facts ?& '{ins.biz,ins.client,pol.health,pol.cancel}' then 'cover' end,
-    case when not exists (select 1 from partner_declarations d where d.business_id = b.id) then 'declarations' end
-  ], null) || papers_missing(b.id, b.kind, b.team)
-  from businesses b left join business_contacts c on c.business_id = b.id where b.id = p_id;
-$$;
+-- Whoever trains one-on-one has to set the price of the intro call before the page is sent for approval.
+-- One line is added to business_missing as it is now, because 019 may have replaced it before this file runs.
+do $do$
+declare v_old text := pg_get_functiondef('public.business_missing(uuid)'::regprocedure); v_new text;
+begin
+  if v_old like '%intro_price%' then return; end if;
+  v_new := replace(v_old, $$then 'services' end,$$, $$then 'services' end,
+    case when intro_price(b.id) is null and exists (select 1 from listings l where l.business_id = b.id and is_personal(l)) then 'intro' end,$$);
+  if v_new = v_old then raise exception 'business_missing has changed: add the intro line by hand'; end if;
+  execute v_new;
+end $do$;
 
 /* ---------- codes ---------- */
 -- Six digits that no other open booking of this business has.

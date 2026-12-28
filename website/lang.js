@@ -1,7 +1,7 @@
 /* The language of the whole website: one switch in the header. It is remembered in the browser and written in the address,
    so ?lang=ar opens the site in Arabic. The pages are written in Hebrew and translated here, line by line:
    Hebrew|Arabic|Russian|English. A text that is missing here stays in Hebrew, so add every new text.
-   The sign-up forms (signup.js, apply.js), the questions (faq.js) and the terms (legal.js) carry their own four languages. */
+   The phones show real app screens: shots/<screen>-<language>.webp. The sign-up forms (signup.js, apply.js), the questions (faq.js) and the terms (legal.js) carry their own four languages. */
 (() => {
 const LANGS = ['he', 'ar', 'ru', 'en'];
 const TITLE = {
@@ -123,7 +123,7 @@ const TEXT = `
 באפליקציה לעסקים: מי פנה, מי הגיע, מי נרשם וכמה שילמת.|في تطبيق المصالح: من توجّه، من وصل، من اشترك وكم دفعتم.|В приложении для бизнеса: кто обратился, кто пришёл, кто купил и сколько вы заплатили.|In the business app: who got in touch, who came, who joined and what you paid.
 ארבעה צעדים פשוטים|أربع خطوات بسيطة|Четыре простых шага|Four simple steps
 מגישים את העסק|تقدّمون المصلحة|Подаёте заявку|Submit your business
-עונים על שאלות קצרות לפי מה שאתם מאמנים. הבדיקה אורכת כ-48 שעות עסקים, ואם משהו חסר חוזרים אליכם.|تجيبون عن أسئلة قصيرة بحسب ما تدرّبونه. تستغرق المراجعة حوالي 48 ساعة عمل، وإذا نقص شيء نعود إليكم.|Отвечаете на короткие вопросы о ваших тренировках. Проверка занимает около 48 рабочих часов. Если чего-то не хватает, мы свяжемся с вами.|Answer short questions about what you coach. The review takes about 48 business hours, and if something is missing we get back to you.
+שישה מסכים קצרים, כמה דקות. הבדיקה אורכת כ-48 שעות עסקים, ואז מוסיפים שירותים, מחירים ותמונות מלוח הבקרה.|ست شاشات قصيرة، بضع دقائق. تستغرق المراجعة حوالي 48 ساعة عمل، ثم تضيفون الخدمات والأسعار والصور من لوحة التحكم.|Шесть коротких экранов, несколько минут. Проверка занимает около 48 рабочих часов, а затем вы добавляете услуги, цены и фото в кабинете.|Six short screens, a few minutes. The review takes about 48 business hours, and then you add services, prices and photos from your dashboard.
 מתאמנים מוצאים אותך|المتدربون يجدونكم|Клиенты находят вас|Trainees find you
 הם קובעים ומשלמים מראש באפליקציה, ומקבלים קוד אישי.|يحجزون ويدفعون مسبقًا في التطبيق، ويحصلون على رمز شخصي.|Они записываются, платят в приложении заранее и получают личный код.|They book and pay ahead in the app, and get a personal code.
 צ׳ק-אין עם הקוד|تسجيل الدخول بالرمز|Вход по коду|Check-in with the code
@@ -184,33 +184,6 @@ const TEXT = `
 כפר סבא|كفار سابا|Кфар-Сава|Kfar Saba
 אילת|إيلات|Эйлат|Eilat
 `;
-/* the made-up people and places in the phone mock-ups fit each language */
-const MOCK = {
-  he: { hi: 'שלום, נועה', where: 'איפה מתאמנים היום?', hint: 'יוגה, כושר, גלישה...', near: 'קרוב אליך', places: ['פאוור האוס', 'סטודיו זית', 'בית הגלים'],
-    pick: 'בחרו שעה', slots: ['א׳', 'ג׳', 'ה׳'], book: 'הזמנה', code: 'הקוד שלך לכניסה',
-    am: 'בוקר טוב', studio: 'הסטודיו שלך', asks: 'פניות החודש', joined: 'נרשמו', last: 'פניות אחרונות', via: 'דרך Fitdar',
-    leads: [['נועה כ.', 'קבעה אימון', 'new'], ['אחמד ס.', 'הגיע', 'in'], ['דניאל ל.', 'נרשם', 'ok'], ['מאיה ר.', 'נרשמה', 'ok']],
-    wallet: 'הארנק שלי', credit: 'קרדיט לאימון הבא', any: 'אצל כל שותף', next: 'האימון הבא', class: 'פילאטיס · ג׳ 18:30', streak: 'רצף של 4 שבועות', again: 'לקבוע שוב עם רנא?', at: 'ג׳ 18:30', ref: 'הזמינו חבר: ₪20 לכל אחד',
-    coach: 'רנא ח.', job: 'מאמנת אישית · חיפה', years: 'שנות ניסיון', stars: 'דירוג', certs: 'תעודות', modes: ['בסטודיו', 'בחוץ', 'אונליין'], intro: 'שיחת היכרות', solo: 'אימון אישי, 60 דק׳', ask: 'שליחת בקשה' },
-  ar: { hi: 'مرحبًا، ليان', where: 'أين نتدرب اليوم؟', hint: 'يوغا، لياقة، أمواج...', near: 'بالقرب منك', places: ['نادي القمة', 'استوديو زيتون', 'بيت الموج'],
-    pick: 'اختاروا ساعة', slots: ['الأحد', 'الثلاثاء', 'الخميس'], book: 'حجز', code: 'رمز الدخول',
-    am: 'صباح الخير', studio: 'الاستوديو', asks: 'طلبات هذا الشهر', joined: 'اشتركوا', last: 'آخر الطلبات', via: 'عبر Fitdar',
-    leads: [['ليان خ.', 'حجزت تدريبًا', 'new'], ['أحمد س.', 'وصل', 'in'], ['كريم ز.', 'اشترك', 'ok'], ['نوعا ك.', 'اشتركت', 'ok']],
-    wallet: 'محفظتي', credit: 'رصيد للتدريب القادم', any: 'عند كل شريك', next: 'التدريب القادم', class: 'بيلاتس · الثلاثاء 18:30', streak: '4 أسابيع متتالية', again: 'حجز آخر مع رنا؟', at: 'الثلاثاء', ref: 'ادعوا صديقًا: ₪20 لكل واحد',
-    coach: 'رنا ح.', job: 'مدربة شخصية · حيفا', years: 'سنوات خبرة', stars: 'التقييم', certs: 'شهادات', modes: ['في الاستوديو', 'في الخارج', 'أونلاين'], intro: 'مكالمة تعارف', solo: 'تدريب شخصي، 60 دقيقة', ask: 'إرسال طلب' },
-  ru: { hi: 'Привет, Анна', where: 'Где тренируемся?', hint: 'Йога, зал, сёрфинг...', near: 'Рядом с вами', places: ['Power House', 'Студия «Олива»', 'Дом волны'],
-    pick: 'Выберите время', slots: ['вс', 'вт', 'чт'], book: 'Записаться', code: 'Ваш код для входа',
-    am: 'Доброе утро', studio: 'Ваша студия', asks: 'заявок за месяц', joined: 'записались', last: 'Последние заявки', via: 'через Fitdar',
-    leads: [['Анна К.', 'Записалась', 'new'], ['Дмитрий Л.', 'Пришёл', 'in'], ['Ноа Ш.', 'Абонемент', 'ok'], ['Игорь С.', 'Абонемент', 'ok']],
-    wallet: 'Мой кошелёк', credit: 'Бонусы на тренировку', any: 'у любого партнёра', next: 'Ближайшая тренировка', class: 'Пилатес · вт 18:30', streak: '4 недели подряд', again: 'Снова к Марине?', at: 'вт 18:30', ref: 'Пригласите друга: по ₪20 каждому',
-    coach: 'Марина Л.', job: 'Личный тренер · Хайфа', years: 'лет опыта', stars: 'рейтинг', certs: 'диплома', modes: ['В студии', 'На улице', 'Онлайн'], intro: 'Знакомство', solo: 'Личная, 60 мин', ask: 'Отправить запрос' },
-  en: { hi: 'Hi, Noa', where: 'Where to train today?', hint: 'Yoga, gym, surfing...', near: 'Near you', places: ['Power House', 'Olive Studio', 'The Wave House'],
-    pick: 'Pick a time', slots: ['Sun', 'Tue', 'Thu'], book: 'Book', code: 'Your entry code',
-    am: 'Good morning', studio: 'Your studio', asks: 'requests this month', joined: 'joined', last: 'Latest requests', via: 'via Fitdar',
-    leads: [['Noa K.', 'Booked', 'new'], ['Ahmad S.', 'Came', 'in'], ['Daniel L.', 'Joined', 'ok'], ['Maya R.', 'Joined', 'ok']],
-    wallet: 'My wallet', credit: 'Credits for your next workout', any: 'with any partner', next: 'Next workout', class: 'Pilates · Tue 18:30', streak: '4 weeks in a row', again: 'Book Rana again?', at: 'Tue 18:30', ref: 'Invite a friend: ₪20 each',
-    coach: 'Rana H.', job: 'Personal trainer · Haifa', years: 'years coaching', stars: 'rating', certs: 'certificates', modes: ['In a studio', 'Outdoors', 'Online'], intro: 'Intro call', solo: 'One-on-one, 60 min', ask: 'Send a request' }
-};
 const DICT = Object.fromEntries(TEXT.trim().split('\n').map(line => { const [he, ...rest] = line.split('|'); return [he, rest]; }));
 const saved = () => { try { return localStorage.getItem('fitdar-lang'); } catch { return null; } };
 const known = l => LANGS.includes(l);
@@ -218,7 +191,6 @@ const asked = new URLSearchParams(location.search).get('lang');
 const L = {
   ui: known(asked) ? asked : known(saved()) ? saved() : 'he',
   get dir() { return this.ui === 'he' || this.ui === 'ar' ? 'rtl' : 'ltr'; },
-  get mock() { return MOCK[this.ui]; },
   /* one text, or one of the four versions of a line */
   t: text => { if (L.ui === 'he') return text; const x = DICT[text.trim().replace(/\s+/g, ' ')]; return x ? x[LANGS.indexOf(L.ui) - 1] : text; },
   pick: versions => versions[LANGS.indexOf(L.ui)] || versions[0],

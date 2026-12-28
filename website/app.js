@@ -160,47 +160,8 @@
     A = (a) => `<a class="logo" href="#home" aria-label="${s.latin}"><img src="logo.svg" alt="${s.latin}" width="130" height="34"></a>`,
     H = (a) =>
       `<div class="badges-w"><div class="badges" aria-hidden="true"><span class="badge ${a ? "dark" : ""}">${p("apple", "f")}<span><small>להורדה מה-</small>App Store</span></span><span class="badge ${a ? "dark" : ""}">${p("play", "f")}<span><small>להורדה מ-</small>Google Play</span></span></div><span class="soon-tag">בקרוב ב-App Store וב-Google Play</span></div>`,
-    C = (a) =>
-      `<div class="ps-tab">${["search", "map", "qr", "users"].map((s, t) => `<span class="${t === a ? "on" : ""}">${p(s)}</span>`).join("")}</div>`,
-    /* the phone mock-ups: names and places come from lang.js, so that they fit the language */
-    O = {
-      search: () => {
-        const t = LANG.mock,
-          a = [f.biz[0], f.biz[2], f.biz[8]];
-        return `<div class="ps-top"><small>${t.hi}</small><b>${t.where}</b></div> <div class="ps-search">${p("search")}<span>${t.hint}</span></div> <div class="ps-cats">${["gym", "yoga", "surf", "crossfit"]
-          .map((a) => {
-            const s = $(a);
-            return `<span><i style="background:${s.color}">${p(s.icon)}</i>${s.one}</span>`;
-          })
-          .join("")}</div> <div class="ps-h">${t.near}</div> ${a
-          .map((a, i) => {
-            const s = y(a),
-              n = M(a);
-            return `<div class="ps-row"><span class="th">${k(a)}</span><div><b>${t.places[i]}</b><small><span>${b(a.city).he}</span>${s ? ` · ${s.avg.toFixed(1)}★` : ""}</small></div>${n ? `<em>${m(n)}</em>` : ""}</div>`;
-          })
-          .join("")} ${C(0)}`;
-      },
-      book: () => {
-        const t = LANG.mock,
-          a = f.biz[2];
-        return `<div class="ps-cover">${k(a)}</div><div class="ps-pad"><b class="ps-name">${t.places[1]}</b><small><span>${$(a.cat).one}</span> · <span>${b(a.city).he}</span></small> <div class="ps-card"><small>${t.pick}</small><div class="ps-slots">${["08:00", "18:30", "19:00"].map((h, i) => `<span${i === 1 ? ' class="on"' : ""}><i>${t.slots[i]}</i>${h}</span>`).join("")}</div></div> <div class="ps-btn">${t.book} · ${m(60)}</div><div class="ps-code">${p("qr")}<span><small>${t.code}</small><b>FD-4821</b></span></div></div>`;
-      },
-      biz: () => {
-        const t = LANG.mock;
-        return `<div class="ps-top"><small>${t.am}</small><b>${t.studio}</b></div> <div class="ps-kpi"><div><b>14</b><small>${t.asks}</small></div><div><b>6</b><small>${t.joined}</small></div></div> <div class="ps-h">${t.last}</div> ${t.leads
-          .map(([a, s, n]) => `<div class="ps-row"><span class="av">${a[0]}</span><div><b>${a}</b><small>${t.via}</small></div><em class="st-${n}">${s}</em></div>`)
-          .join("")} ${C(3)}`;
-      },
-      wallet: () => {
-        const t = LANG.mock;
-        return `<div class="ps-top"><small>${t.hi}</small><b>${t.wallet}</b></div> <div class="ps-wallet"><small>${t.credit}</small><b>${m(80)}</b><em>${t.any}</em></div> <div class="ps-card row"><small>${t.next}</small><b>${t.class}</b></div> <div class="ps-streak">${p("check")}<span>${t.streak}</span></div> <div class="ps-card row"><small>${t.again}</small><span class="ps-chipbtn">${t.at}</span></div> <div class="ps-ref">${p("users")}<span>${t.ref}</span></div> ${C(3)}`;
-      },
-      pt: () => {
-        const t = LANG.mock;
-        return `<div class="ps-prof"><span class="av">${t.coach[0]}</span><b>${t.coach}</b><small>${t.job}</small></div> <div class="ps-kpi three"><div><b>8</b><small>${t.years}</small></div><div><b>4.9</b><small>${t.stars}</small></div><div><b>3</b><small>${t.certs}</small></div></div> <div class="ps-chips">${t.modes.map((a) => `<span>${a}</span>`).join("")}</div> <div class="ps-card row"><small>${t.intro}</small><b>${m(30)}</b></div> <div class="ps-card row"><small>${t.solo}</small><b>${m(180)}</b></div> <div class="ps-btn">${t.ask}</div>`;
-      },
-    },
-    B = (a, s = "") => `<div class="phone ${s}" data-scr="${a}" aria-hidden="true"><span class="notch"></span><div class="scr">${O[a]()}</div></div>`,
+    /* the phones show real screens of the app, one picture per language: made with marketplace/site-shots/cap.js */
+    B = (a, s = "") => `<div class="phone ${s}" aria-hidden="true"><span class="notch"></span><img class="scr" src="shots/${a}-${LANG.ui}.webp" alt="" width="393" height="852"${s.includes("sm") ? ' loading="lazy"' : ""}></div>`,
     F = (a, s = ["hcat", "hcity"], t = !0) =>
       `<form class="searchbar ${a ? "light" : ""}" data-form="search"> ${E(
         s[0],
@@ -551,7 +512,7 @@
       (o.innerHTML =
         (function (a) {
           const s = (s) => (a.startsWith(s) ? "on" : "");
-          return `<header class="top"><div class="wrap"> ${A()} <nav class="nav" id="nav"><a class="${s("home")}" href="#home">ראשי</a><a class="${s("explore") || s("cat-") || s("biz-")}" href="#explore">חיפוש מקום <small class="soon-tag">בקרוב</small></a><a class="${s("partners") || s("apply")}" href="#partners">לשותפים</a><a class="${s("faq")}" href="#faq">שאלות ותשובות</a><a class="${s("about")}" href="#about">אודות</a><a class="nav-in" href="/partners/?lang=${LANG.ui}">כבר שותפים? כניסה ללוח הבקרה</a></nav> <span class="sp"></span> <div class="who">${E("lang", "שפה", L, LANG.ui, "עברית", "globe", "lang")} <a class="p-login" href="/partners/?lang=${LANG.ui}" title="כבר שותפים? כניסה ללוח הבקרה">כניסת שותפים</a> <a class="btn sm outline" href="#apply"><span>הצטרפו כשותפים</span></a> <button class="icon-btn menu-btn" data-act="menu" aria-label="תפריט">${p("menu")}</button></div> </div></header>`;
+          return `<header class="top"><div class="wrap"> ${A()} <nav class="nav" id="nav"><a class="${s("home")}" href="#home">ראשי</a><a class="${s("explore") || s("cat-") || s("biz-")}" href="#explore">חיפוש מקום <small class="soon-tag">בקרוב</small></a><a class="${s("partners") || s("apply")}" href="#partners">לשותפים</a><a class="${s("about")}" href="#about">אודות</a><a class="nav-in" href="/partners/?lang=${LANG.ui}">כבר שותפים? כניסה ללוח הבקרה</a></nav> <span class="sp"></span> <div class="who">${E("lang", "שפה", L, LANG.ui, "עברית", "globe", "lang")} <a class="p-login" href="/partners/?lang=${LANG.ui}" title="כבר שותפים? כניסה ללוח הבקרה">כניסת שותפים</a> <a class="btn sm outline" href="#apply"><span>הצטרפו כשותפים</span></a> <button class="icon-btn menu-btn" data-act="menu" aria-label="תפריט">${p("menu")}</button></div> </div></header>`;
         })(c) +
         `<main id="main">${d}</main>` +
         `<footer class="foot"><div class="wrap"> <div class="f-top"> <div class="f-brand">${A()}<p>כל מקומות האימון בישראל במקום אחד. בקרוב מחפשים באתר, וקובעים באפליקציה.</p></div> <div><h4>מתאמנים</h4><a href="#explore">חיפוש מקום (בקרוב)</a><a href="#home" data-act="app">הרשמה מוקדמת לאפליקציה</a><a href="#faq">שאלות ותשובות</a></div> <div><h4>שותפים</h4><a href="#partners">למה להצטרף</a><a href="#apply">הגישו את העסק</a><a href="/partners/?lang=${LANG.ui}">כניסת שותפים</a><a href="#faq-join">שאלות ותשובות</a></div> <div><h4>${s.name}</h4><a href="#about">אודות</a><a href="mailto:${Ma}">צרו קשר</a></div> </div> <p class="disc">פיטדאר היא פלטפורמה לחיפוש ולחיבור בלבד, ואינה צד לאימון. ההשתתפות באימון היא באחריות המתאמן/ת בלבד, יחד עם נותן/ת השירות. פיטדאר אינה אחראית לכל נזק, פציעה או בעיה שקורים באימון או בעקבותיו. מומלץ להתייעץ עם רופא לפני שמתחילים פעילות גופנית.</p> <div class="f-bot"><span>© 2026 ${s.name}. כל הזכויות שמורות.</span><span><a href="#terms">תנאי שימוש</a><a href="#partner-terms">תנאי שותפים</a><a href="#privacy">מדיניות פרטיות</a><a href="#home" data-act="soon">נגישות</a></span></div>\n</div></footer>`));
