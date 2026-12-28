@@ -566,11 +566,19 @@ no לא, כל אחד בביטוח שלו|لا، كل شخص بتأمينه|Не�
 before כולם ממלאים לפני האימון הראשון|الجميع يعبّئون قبل التدريب الأول|Все заполняют до первой тренировки|Everyone signs before the first session
 doctor הצהרה, ואישור רופא כשצריך|تصريح، وموافقة طبيب عند الحاجة|Декларация и справка при необходимости|A declaration, plus a doctor's note when needed
 none עוד אין לנו נוהל|لا يوجد لدينا إجراء بعد|Пока нет процедуры|We don't have a process yet`],
+  /* each business sets its own cancellation terms: until when it is free, and what is charged after that */
   ['pol.cancel', 'o', 1, 'עד מתי אפשר לבטל בלי תשלום?|حتى متى يمكن الإلغاء بدون دفع؟|До какого момента можно отменить бесплатно?|How late can people cancel for free?', `
-h2 שעתיים לפני|قبل ساعتين|За 2 часа|2 hours before
-h6 6 שעות לפני|قبل 6 ساعات|За 6 часов|6 hours before
-h12 12 שעות לפני|قبل 12 ساعة|За 12 часов|12 hours before
-h24 24 שעות לפני|قبل 24 ساعة|За 24 часа|24 hours before`],
+any עד תחילת האימון|حتى بداية التدريب|До начала тренировки|Until the session starts
+h2 עד שעתיים לפני|حتى ساعتين قبل التدريب|Не позже чем за 2 часа|Up to 2 hours before
+h6 עד 6 שעות לפני|حتى 6 ساعات قبل التدريب|Не позже чем за 6 часов|Up to 6 hours before
+h12 עד 12 שעות לפני|حتى 12 ساعة قبل التدريب|Не позже чем за 12 часов|Up to 12 hours before
+h24 עד 24 שעות לפני|حتى 24 ساعة قبل التدريب|Не позже чем за 24 часа|Up to 24 hours before
+h48 עד 48 שעות לפני|حتى 48 ساعة قبل التدريب|Не позже чем за 48 часов|Up to 48 hours before`],
+  ['pol.late', 'o', 1, 'וכמה משלם מי שמבטל אחרי זה, או לא מגיע?|وكم يدفع من يلغي بعد ذلك أو لا يحضر؟|Сколько платит тот, кто отменил позже или не пришёл?|What does someone pay for cancelling after that, or not showing up?', `
+half ביטול מאוחר 50%, לא הגיעו 100%|إلغاء متأخر 50%، عدم حضور 100%|Поздняя отмена 50%, неявка 100%|50% for a late cancellation, 100% for a no-show
+full 100% מהמחיר בשני המקרים|100% من السعر في الحالتين|100% цены в обоих случаях|100% of the price in both cases
+low 50% מהמחיר בשני המקרים|50% من السعر في الحالتين|50% цены в обоих случаях|50% of the price in both cases
+none לא גובים כלום|لا نأخذ شيئًا|Ничего не берём|We don't charge anything`],
   ['pol.minors', 'o', 1, 'מתאמנים אצלכם קטינים (מתחת לגיל 18)?|هل يتدرب عندكم قاصرون (تحت 18)؟|Тренируются ли у вас дети до 18 лет?|Do minors (under 18) train with you?', `
 parent כן, באישור הורה בכתב|نعم، بموافقة خطية من الأهل|Да, с письменного согласия родителей|Yes, with a parent's written consent
 no לא|لا|Нет|No`],
@@ -581,7 +589,7 @@ no לא|لا|Нет|No`]
 ].map(([id, type, must, t, options]) => ({ id, type, must: !!must, t: split(t), options: pairs(options) }));
 
 /* Draft for the lawyer. DECL_VERSION is saved with every signature: raise it when a text changes. */
-const DECL_VERSION = '2026-12-27';
+const DECL_VERSION = '2026-12-28';
 const DECLARATIONS = pairs(`
 true כל הפרטים והמסמכים ששלחתי נכונים ומעודכנים, ואעדכן את Fitdar על כל שינוי.|كل التفاصيل والمستندات التي أرسلتها صحيحة ومحدّثة، وسأبلغ Fitdar بأي تغيير.|Все данные и документы верны и актуальны, и я сообщу Fitdar о любых изменениях.|Everything I sent is true and up to date, and I will tell Fitdar about any change.
 allowed מותר לי לייצג את העסק ולהצטרף בשמו.|يحق لي تمثيل المصلحة والانضمام باسمها.|Я имею право представлять этот бизнес.|I am authorised to represent this business and join on its behalf.
