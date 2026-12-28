@@ -591,9 +591,14 @@ safety האחריות על האימונים, על הבטיחות ועל המתא
 minors אם אצלי מתאמנים קטינים או אנשים שזקוקים להגנה, אפעל לפי החוק, כולל אישורי משטרה לעובדים שהחוק מחייב.|إذا تدرّب عندي قاصرون أو أشخاص يحتاجون لحماية، سأعمل حسب القانون، بما في ذلك تصاريح الشرطة للعاملين الذين يلزمهم القانون بها.|Если у меня тренируются дети или люди, нуждающиеся в защите, я соблюдаю закон, включая справки из полиции для сотрудников, где это требуется.|If minors or vulnerable people train with me, I follow the law, including police clearance for staff where the law requires it.
 photos התמונות שלי, ומי שמופיע בהן הסכים. אנשי הצוות יודעים שהפרטים שלהם נשלחו.|الصور ملكي، ومن يظهر فيها وافق. أفراد الطاقم يعرفون أن تفاصيلهم أُرسلت.|Фото принадлежат мне, и люди на них согласны. Команда знает, что их данные отправлены.|The photos are mine and the people in them agreed. My team knows their details were sent.`);
 
-/* What may still be missing after a submission; it must be there before the page goes live. */
+/* What may still be missing after a submission; it must be there before the page goes live.
+   missing(): papers we ask for ourselves. later(): what partners fill in from their dashboard, after we open their account. */
 const MISSING = Object.fromEntries(pairs(`
-photo תמונת פרופיל|صورة شخصية|Фото профиля|Profile photo
+cert תעודת אימון|شهادة تدريب|Сертификат тренера|A coaching certificate
+services שירותים, חבילות ומחירים|خدمات وباقات وأسعار|Услуги, пакеты и цены|Services, packages and prices
+special כמה שאלות על האימונים שלכם|بعض الأسئلة عن تدريباتكم|Несколько вопросов о ваших тренировках|A few questions about your training
+photos תמונות מהאימונים|صور من التدريبات|Фото с тренировок|Photos of your training
+about כמה מילים עליכם|بعض الكلمات عنكم|Несколько слов о вас|A few words about you
 team פרופילים של כל אנשי הצוות|ملفات كل أفراد الطاقم|Профили всех членов команды|A profile for every team member
 teamcert תעודה לכל מאמן/ת בצוות|شهادة لكل مدرب/ة في الطاقم|Сертификат каждого тренера|A certificate for every coach
 hours שעות פעילות|ساعات العمل|Часы работы|Opening hours
@@ -626,17 +631,26 @@ const api = {
   /* one name in two boxes: the first word, and the rest */
   nameParts(name) { const [first = '', ...last] = String(name || '').trim().split(/\s+/); return { first, last: last.join(' ') }; },
   answered: value => Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && String(value).trim() !== '',
-  /* what a submission from the website still lacks, as ids of MISSING */
+  /* the papers a submission from the website still lacks, as ids of MISSING */
   missing(d) {
-    const team = d.team || [], papers = d.papers || {}, facts = d.facts || {};
-    const full = team.filter(m => m && m.name && m.role);
+    const papers = d.papers || {};
     return [
-      !(d.owner && d.owner.photo) && 'photo',
-      d.kind !== 'pt' && full.length < Math.max(1, d.teamSize || 0) && 'team',
-      d.kind !== 'pt' && full.some(m => m.coach !== false && !m.cert) && 'teamcert',
-      !(d.hours || []).some(Boolean) && 'hours',
+      d.kind === 'pt' && !(d.certs || []).some(c => c && c.file) && 'cert',
       ...[...PAPERS_OF[d.kind] || [], d.nonprofit && 'nonprofit'].map(k => k && !(papers[k] && papers[k].file) && k),
-      facts['pol.health'] === 'none' && 'health'
+      (d.facts || {})['pol.health'] === 'none' && 'health'
+    ].filter(Boolean);
+  },
+  /* what the page still needs, filled in by the partner once the account is open; also as ids of MISSING */
+  later(d) {
+    const team = (d.team || []).filter(m => m && m.name && m.role), facts = d.facts || {};
+    return [
+      !(d.services || []).length && 'services',
+      !(d.hours || []).some(Boolean) && 'hours',
+      !(d.photos || []).length && 'photos',
+      !(d.about || (d.owner && d.owner.about)) && 'about',
+      !api.answered(facts['common.level']) && 'special',
+      d.kind !== 'pt' && (!team.length || team.length < (d.teamSize || 0)) && 'team',
+      d.kind !== 'pt' && team.some(m => m.coach !== false && !m.cert) && 'teamcert'
     ].filter(Boolean);
   },
   /* the answer as people read it */
