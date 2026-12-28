@@ -64,8 +64,11 @@ addr.pt המקום הקבוע או נקודת המפגש|المكان الثاب
 addr.ptx למשל: חוף דדו, חיפה|مثلًا: شاطئ دادو، حيفا|Например: пляж Дадо, Хайфа|For example: Dado Beach, Haifa
 area לאן עוד אתם מגיעים?|إلى أين تصلون أيضًا؟|Куда ещё приезжаете?|Where else do you travel to?
 time.h באילו שפות אתם מדברים עם מתאמנים?|بأي لغات تتحدثون مع المتدربين؟|На каких языках вы говорите с клиентами?|Which languages do you speak with clients?
-cover.h ביטוח וכללים|التأمين والقواعد|Страховка и правила|Insurance and rules
-cover.p מתאמנים רוצים לדעת אם הם מבוטחים, עוד לפני שהם מגיעים.|المتدربون يريدون أن يعرفوا إن كانوا مؤمّنين قبل أن يصلوا.|Люди хотят знать, застрахованы ли они, ещё до визита.|People want to know whether they're insured before they come.
+cover.h ביטוח, ביטולים וכללים|التأمين والإلغاء والقواعد|Страховка, отмена и правила|Insurance, cancellations and rules
+cover.p אתם קובעים את תנאי הביטול שלכם. המתאמנים רואים את התשובות לפני שהם מזמינים.|أنتم تحددون شروط الإلغاء الخاصة بكم. يرى المتدربون الإجابات قبل الحجز.|Условия отмены устанавливаете вы. Клиенты видят ответы до записи.|You set your own cancellation terms. Trainees see these answers before they book.
+rules.q הכללים שלכם|القواعد الخاصة بكم|Ваши правила|Your own rules
+rules.x למשל: מגיעים 10 דקות לפני, נעליים נקיות|مثلًا: الحضور قبل 10 دقائق، حذاء نظيف|Например: приходить за 10 минут, чистая обувь|For example: arrive 10 minutes early, clean shoes
+cover.n מתאמנים רואים את תנאי הביטול והכללים שלכם לפני ההזמנה, ומסכימים להם כשהם מזמינים.|يرى المتدربون شروط الإلغاء وقواعدكم قبل الحجز، ويوافقون عليها عند الحجز.|Клиенты видят ваши условия отмены и правила до записи и принимают их, когда записываются.|Trainees see your cancellation terms and rules before booking, and accept them when they book.
 paper.h תעודות ומסמכים|شهادات ومستندات|Сертификаты и документы|Certificates and papers
 paper.p רק הצוות שלנו רואה אותם. מה שאין לכם כרגע אפשר לשלוח אחר כך.|فريقنا فقط يراها. ما ليس معكم الآن يمكن إرساله لاحقًا.|Их видит только наша команда. Чего нет сейчас, можно прислать позже.|Only our team sees them. Anything you don't have now can come later.
 paper.later אין לי כרגע, אשלח אחר כך|ليست لدي الآن، سأرسلها لاحقًا|Сейчас нет, пришлю позже|I don't have it now, I'll send it later
@@ -216,7 +219,7 @@ function STEPS() {
         }
         for (const k of papersNeeded()) if (!d.papers[k]?.file && !d.papers[k]?.later) M.err['papers.' + k] = 'e.paper';
       } },
-    { id: 'cover', h: 'cover.h', p: 'cover.p', body: () => P.COVER.map(question).join(''), check: () => checkQuestions(P.COVER) },
+    { id: 'cover', h: 'cover.h', p: 'cover.p', body: () => `${P.COVER.map(question).join('')}${field('rules', t('rules.q'), { opt: true, area: true, hint: t('rules.x'), attrs: 'maxlength="1500"' })}<p class="note">${t('cover.n')}</p>`, check: () => checkQuestions(P.COVER) },
     { id: 'decl', h: 'decl.h', p: 'decl.p',
       /* what is missing is marked where it is; the links stay outside the row, so a tap on the row always ticks it */
       body: () => { const x = d.declarations; x.name ??= fullName(d.owner); return `${P.DECLARATIONS.map(q => tickRow('decl', q.id, x.items.includes(q.id), say(q.t), M.err['decl.' + q.id]) + error('decl.' + q.id)).join('')}

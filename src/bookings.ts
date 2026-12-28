@@ -37,6 +37,8 @@ export type Booking = {
   offer_open: boolean;
   /** The cancelled booking whose offer paid for this one. */
   gift: string | null;
+  /** The business's cancellation terms and rules when this was booked, for the customer only. */
+  terms: Record<string, string> | null;
   customer: string | null;
   customer_photo: string | null;
 };
@@ -57,12 +59,15 @@ async function faces(paths: string[]): Promise<void> {
 
 /** null when they could not be loaded. */
 export async function loadBookings(side: Side): Promise<Booking[] | null> {
-  const { data, error } = await supabase.rpc('load_bookings', { p_side: side });
+  const [{ data, error }, terms] = await Promise.all([
+    supabase.rpc('load_bookings', { p_side: side }),
+    side === 't' ? supabase.rpc('my_booking_terms') : null,
+  ]);
   if (error) {
     console.warn('Could not load the bookings', error);
     return null;
   }
-  const list = data as Booking[];
+  const list = (data as Booking[]).map((b) => ({ ...b, terms: terms?.data?.[b.id] ?? null }));
   const stored = (photo: string | null): photo is string => !!photo && !photo.startsWith('https://');
   await faces([...new Set(list.map((b) => b.customer_photo).filter(stored))]);
   return list.map((b) =>
