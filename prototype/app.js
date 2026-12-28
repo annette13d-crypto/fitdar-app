@@ -560,13 +560,13 @@ V['t-now']=()=>{if(S.user)return liveNow();const win=S.win||2,L=NOW.filter((n,i)
  <div class="chips" style="margin-bottom:12px">${['עד 5 ק״מ','הכול','סטודיו וחדר כושר','מאמנים','אונליין'].map((x,i)=>`<span class="chip ${i==1?'on':''}">${x}</span>`).join('')}</div>
  ${L.map(n=>{const p=PLACES.find(x=>x.id==n.p);return `<div class="card"><div class="row">${thumb(p,52)}<span class="col grow"><span class="b">${n.what}</span><span class="small">${p.name} · ${p.tab=='online'?'אונליין':p.km+' ק״מ'}</span>${otherLang(p)}</span><span class="col" style="align-items:flex-end"><span class="b" style="font-size:20px">${n.start}</span><span class="small" style="color:var(--blue);font-weight:700">${n.in}</span></span></div>
  <div class="row" style="margin-top:12px;gap:8px"><span class="pill ${n.left<=2?'':'g'}">${n.left==1?'מקום אחרון':`נשארו ${n.left} מקומות`}</span><span class="small grow"><span>${nis(n.price)}</span> <span>לאימון</span></span><button class="btn sm" data-act="quick:${n.p}">הזמנה מהירה</button></div></div>`}).join('')||noMatch()}
- <p class="note" style="margin-top:12px">ההזמנה המהירה משתמשת בכרטיס השמור. אימון שמתחיל בפחות מ-8 שעות: ביטול חינם רק עד 30 דקות אחרי ההזמנה.</p>
+ <p class="note" style="margin-top:12px">ההזמנה המהירה משתמשת בכרטיס השמור. תנאי הביטול הם של כל עסק, ומופיעים בעמוד שלו.</p>
 </div>${tTabs('t-search')}</div>${S.sheet}`};
 function quickSheet(id){const n=NOW.find(x=>x.p==id),p=PLACES.find(x=>x.id==id);return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="הזמנה מהירה"><div class="grab"></div>
  <div class="row">${thumb(p,52)}<span class="col grow"><span class="b" style="font-size:19px">${n.what}</span><span class="small">${p.name} · היום ${n.start} · ${n.in}</span></span></div>
  <div class="card sum" style="background:var(--paper);margin-top:14px"><div class="it"><span>אימון</span><span>${nis(n.price)}</span></div><div class="it"><span>כרטיס שמור •••• 4821</span><span class="small">Grow · חיוב אחרי האימון</span></div><div class="it tot"><span>לתשלום</span><span>${nis(n.price)}</span></div></div>
- <p class="note" style="margin:10px 0 8px">האימון מתחיל בפחות מ-8 שעות: ביטול חינם רק ב-30 הדקות הראשונות אחרי ההזמנה. אחר כך 50%, לא מגיעים: 100%.</p>
- <label class="row small" style="gap:10px;margin:0 0 14px;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול וההחזרים</button></span></label>
+ <p class="note" style="margin:10px 0 8px">בשליחת הבקשה אתם מסכימים לתנאי הביטול ולכללים של העסק.</p>
+ <label class="row small" style="gap:10px;margin:0 0 14px;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול של העסק</button></span></label>
  <button class="btn lime" data-act="quickok">שליחת בקשה · ${nis(n.price)}</button></div></div>`}
 const DAY_NAMES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 /* a weekday in a narrow column: the whole name in Hebrew and Arabic, where it fits; the usual short form in Russian and English */
@@ -622,6 +622,7 @@ const livePlace=p=>{const b=p.biz,L=b.listings,open=openUntil(b),mine=S.scr=='p-
   </div><div class="pl-b">
   <h3 class="st">אימונים ומחירים</h3>
   ${L.map(l=>svcRow(l.id,l.photo,esc(l.name),[svcLine(l),timesText(l)],l)).join('')||'<div class="card"><span class="small">העסק עוד לא פרסם מחירים.</span></div>'}
+  ${policyPart(b)}
   ${factsPart(b)}
   ${teamCards(b.team,shown,mine)}
   ${certs.length?`<h3 class="st">תעודות</h3><div class="card list">${certs.map(certRow).join('')}</div>`:''}
@@ -670,7 +671,14 @@ const svcFacts=(l,p)=>[
  oneOnOne(p,l)?l.kind=='session'&&['cal','מתי','קובעים יחד עם המאמן']:(l.times||[]).length&&['cal','מתי, כל שבוע',timesText(l).map(t=>`<span>${t}</span>`).join(' · ')],
  l.platform&&['phone','דרך אפליקציה',`<bdi>${esc(l.platform)}</bdi>`],
  l.kind!='online'&&l.mode!='online'&&p.area&&['map','איפה',`<bdi>${p.area}</bdi>`]].filter(Boolean);
-const svcCancel=l=>({online:[['wallet','מתחדש כל חודש','באותו תאריך ובאותו כרטיס'],['clock','מבטלים בכל רגע','החודש ששולם נשאר שלכם, ואין חיוב נוסף']],course:[['cal','ביטול הקורס','לפי תנאי הביטול וחוק הגנת הצרכן']],pass:[['cal','ביטול הכרטיסייה','לפי תנאי הביטול וחוק הגנת הצרכן']],membership:[['cal','ביטול המנוי','לפי תנאי הביטול וחוק הגנת הצרכן']]}[l.kind]||[['clock','ביטול חינם','עד 8 שעות לפני האימון'],['cal','ביטול מאוחר','פחות מ-8 שעות: 50% מהמחיר'],['user','לא הגעתם','100% מהמחיר, בלי קוד בכניסה'],['wallet','העסק ביטל','החזר מלא, ואפשר לכתוב עליו ביקורת']]);
+/* every business sets its own cancellation terms (facts pol.cancel and pol.late); without them nothing is charged */
+const FREE_HOURS={any:0,h2:2,h6:6,h12:12,h24:24,h48:48};
+const policyAnswer=(id,F)=>PF.answer(PF.question(id),F[id],S.ui);
+const policyRows=F=>F&&F['pol.cancel']&&F['pol.late']?[['clock','ביטול חינם',policyAnswer('pol.cancel',F)],['cal','ביטול מאוחר או אי-הגעה',policyAnswer('pol.late',F)]]:[['clock','ביטול חינם','העסק לא קבע דמי ביטול']];
+const isLate=b=>{const F=b.terms||{};return !!b.starts_at&&!!F['pol.late']&&F['pol.late']!='none'&&F['pol.cancel'] in FREE_HOURS&&new Date(b.starts_at)-Date.now()<FREE_HOURS[F['pol.cancel']]*36e5};
+const policyPart=b=>`<h3 class="st">תנאי הביטול</h3>${infoList(policyRows(b.facts))}`;
+const rulesCard=t=>t?`<div class="card" style="margin-top:10px"><div class="small">הכללים של העסק</div><bdi style="white-space:pre-line">${esc(t)}</bdi></div>`:'';
+const svcCancel=(l,F)=>({online:[['wallet','מתחדש כל חודש','באותו תאריך ובאותו כרטיס'],['clock','מבטלים בכל רגע','החודש ששולם נשאר שלכם, ואין חיוב נוסף']],course:[['cal','ביטול הקורס','לפי תנאי הביטול וחוק הגנת הצרכן']],pass:[['cal','ביטול הכרטיסייה','לפי תנאי הביטול וחוק הגנת הצרכן']],membership:[['cal','ביטול המנוי','לפי תנאי הביטול וחוק הגנת הצרכן']]}[l.kind]||[...policyRows(F),['wallet','העסק ביטל','החזר מלא, ואפשר לכתוב עליו ביקורת']]);
 const infoList=L=>`<div class="card list">${L.map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>`;
 const servicePage=(p,l,preview)=>{if(!p||!l)return `<div class="screen"><div class="body">${back('t-place','')}<div class="card"><div class="b">השירות הזה כבר לא מוצע</div></div></div></div>`;
  const pt=p.live&&p.biz.kind=='pt',inc=l.includes||[];return `<div class="screen"><div class="body page">${placeTop(p.live?{...p,item:l}:p)}
@@ -683,7 +691,7 @@ const servicePage=(p,l,preview)=>{if(!p||!l)return `<div class="screen"><div cla
   </div><div class="pl-b">
   <h3 class="st">הפרטים</h3>${infoList(svcFacts(l,p))}
   ${l.trial_agorot?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">רוצים לנסות קודם?</span><span style="font-size:14px">מפגש ניסיון אחד, בלי להתחייב לקורס</span></span><span class="b">${paid(l.trial_agorot)}</span></div>`:''}
-  <h3 class="st">תנאי הביטול</h3>${infoList(svcCancel(l))}
+  <h3 class="st">תנאי הביטול</h3>${infoList(svcCancel(l,p.live?p.biz.facts:SAMPLE_BIZ.facts))}
   <button class="small b" style="color:var(--blue);min-height:44px" data-act="terms">כל תנאי הביטול וההחזרים</button>
   ${pt?safetyCard():''}
   <div class="warn" style="margin-top:14px">${pt?NO_LIABILITY:'Fitdar מחברת בין מתאמנים לעסקים ואינה צד לאימון. האחריות על האימון היא של המתאמן והעסק.'} <span>מומלץ להתייעץ עם רופא לפני שמתחילים.</span></div></div>
@@ -715,7 +723,7 @@ V['t-join']=()=>{const p=joinPlace(),online=p.kind=='online',trial=S.plan=='tria
  <div class="card sum"><div class="it"><span>${online?'ליווי חודשי':trial?'מפגש ניסיון':`קורס מלא, ${p.meets} מפגשים`}</span><span>${nis(sum)}</span></div><div class="it tot"><span>${online?'לתשלום כל חודש':'לתשלום'}</span><span>${nis(sum)}</span></div></div>
  <div class="card row" style="margin-top:10px"><span class="tile t-p" style="width:44px;height:44px;border-radius:12px">${ic('card')}</span><span class="col grow"><span class="b">כרטיס שמור •••• 4821</span><span class="small">תשלום מאובטח ב-Grow</span></span><button class="small b" style="color:var(--blue);min-height:44px" data-go="t-pay">שינוי</button></div>
  <h3 class="st">ביטול</h3>
- <div class="card list">${(online?[['wallet','מתחדש כל חודש','באותו תאריך ובאותו כרטיס'],['clock','מבטלים בכל רגע','החודש ששולם נשאר שלכם, ואין חיוב נוסף']]:trial?[['clock','ביטול חינם','עד 8 שעות לפני האימון'],['cal','ביטול מאוחר','פחות מ-8 שעות: 50% מהמחיר']]:[['cal','ביטול הקורס','לפי תנאי הביטול וחוק הגנת הצרכן'],['msg','לא מגיעים למפגש?','מעדכנים את המאמן בצ׳אט']]).map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
+ <div class="card list">${(online?[['wallet','מתחדש כל חודש','באותו תאריך ובאותו כרטיס'],['clock','מבטלים בכל רגע','החודש ששולם נשאר שלכם, ואין חיוב נוסף']]:trial?policyRows(SAMPLE_BIZ.facts):[['cal','ביטול הקורס','לפי תנאי הביטול וחוק הגנת הצרכן'],['msg','לא מגיעים למפגש?','מעדכנים את המאמן בצ׳אט']]).map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
  ${agree('join',`<span>קראתי ואני מאשר/ת:</span> ${legal('terms','תנאי השימוש')}`)}
  <button class="btn lime" data-act="joinok">${online?'התחלת ליווי':'הרשמה'} · ${nis(sum)}</button>
 </div></div>`};
@@ -741,8 +749,8 @@ V['t-book']=()=>{const tot=80,have=4000;return `<div class="screen"><div class="
  <div class="it tot"><span>לתשלום</span><span>${nis(tot)}</span></div></div>
  ${payPick(tot*100,'כרטיס שמור •••• 4821',have)}
  <h3 class="st">ביטול ואי-הגעה</h3>
- <div class="card list">${[['clock','ביטול חינם','עד 8 שעות לפני האימון'],['cal','ביטול מאוחר','פחות מ-8 שעות: 50% מהמחיר'],['user','לא הגעתם','100% מהמחיר, בלי קוד בכניסה']].map(([i,a,b])=>`<div class="it">${ic(i)}<span class="col grow"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>
- <label class="row small" style="gap:10px;margin:12px 0 0;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>קראתי ואני מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול וההחזרים</button></span></label>
+ ${infoList(policyRows(SAMPLE_BIZ.facts))}
+ <label class="row small" style="gap:10px;margin:12px 0 0;color:var(--ink)"><input type="checkbox" checked style="width:22px;height:22px;accent-color:#2B5CFF"><span>קראתי ואני מסכים/ה ל<button class="b" style="color:var(--blue);text-decoration:underline" data-act="terms">תנאי הביטול של העסק</button></span></label>
  <p class="small" style="margin:12px 0">תקבלו ${paid(Math.round(tot*CREDIT))} קרדיט ו-50 XP אחרי הכניסה. התשלום מאובטח על ידי Grow, נשמר ומועבר לסטודיו רק אחרי שהקוד נסרק.</p>
  <button class="btn lime" data-act="booksample:${tot}">שליחת בקשה · ${nis(tot)}</button>
 </div></div>`};
@@ -907,6 +915,7 @@ const payHow=(p,l)=>{const n=askPrice(p,l);return needsIntro(p,l)||!askPay(p,l,n
 const introSheet=(p,l)=>sheet('קודם שיחת היכרות',`<p style="margin:0 0 12px">לפני שמתחילים להתאמן, חובה לדבר פעם אחת עם המאמן, כדי להכיר ולהבין מה מתאים לכם.</p>
  <div class="card row" style="background:var(--lime)">${ic('call')}<span class="b grow">מחיר השיחה</span><span class="b" style="font-size:28px">${introPaid(introOf(p.biz))}</span></div>${askPay(p,l,introOf(p.biz))}
  <p class="small" style="margin:12px 0 16px">${askCredits(p,l,introOf(p.biz))?`<span>${CREDITS_NOW}</span> `:introOf(p.biz)?'<span>עכשיו לא מחייבים אתכם. אחרי שהמאמן מאשר, משלמים לו על השיחה.</span> ':''}<span>המחיר של האימון עצמו משולם בנפרד, אחרי שמחליטים להמשיך.</span></p>
+ ${infoList(policyRows(p.biz.facts))}<p class="note" style="margin:10px 0 14px">בשליחת הבקשה אתם מסכימים לתנאי הביטול ולכללים של העסק.</p>
  <button class="btn lime" data-act="introok" ${S.busy?'disabled':''}>אישור ושליחת הבקשה</button><button class="btn ghost" style="background:var(--paper);margin-top:8px" data-act="close">חזרה</button>`);
 V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><div class="body">${back('t-search','')}${S.user&&S.places===undefined?placesState():emptyCard('השירות הזה כבר לא מוצע','')}</div></div>`;
  if(isPaused(p))return `<div class="screen"><div class="body">${back('t-service','בקשת הזמנה')}${pausedNote()}</div></div>`;
@@ -918,6 +927,8 @@ V['t-ask']=()=>{const {p,l}=askedService();if(!l)return `<div class="screen"><di
  ${g?`<div class="card row" style="margin-top:10px;background:var(--lime)"><span class="col grow"><span class="b">להשתמש במתנה מהעסק</span><span style="font-size:14px">${g.offer=='free'?'אימון חינם':'50% הנחה'}</span></span>${sw(S.ask.gift,'askgift')}</div>`:''}
  ${oneOnOne(p,l)?askNote(p,l):l.kind=='session'?askTime(p.biz,l):''}
  ${needsIntro(p,l)?'':askPay(p,l,askPrice(p,l))}
+ <h3 class="st">תנאי הביטול</h3>${infoList(needsIntro(p,l)?policyRows(p.biz.facts):svcCancel(l,p.biz.facts))}${rulesCard(p.biz.house_rules)}
+ <p class="note" style="margin:10px 0 0"><span>בשליחת הבקשה אתם מסכימים לתנאי הביטול ולכללים של העסק.</span> <button class="b" style="color:var(--blue);min-height:44px" data-act="terms">כל תנאי הביטול וההחזרים</button></p>
  <h3 class="st">מה קורה עכשיו?</h3>${infoList([...(oneOnOne(p,l)?HOW_PERSONAL(p,l):l.kind=='session'?HOW_BOOKING:[HOW_LONG,...HOW_BOOKING.slice(1)]).slice(0,-1),payHow(p,l)])}
 </div><div class="foot"><button class="btn lime" data-act="asksend" ${S.busy?'disabled':''}>${S.busy=='ask'?'שולחים…':'שליחת בקשה'}</button></div></div>${S.sheet}`};
 function sendAsk(introAgreed){
@@ -930,7 +941,7 @@ function sendAsk(introAgreed){
 }
 
 /* one booking, from the customer's side */
-const HEAD={pending:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של העסק'],approved:['check','t-l','ההזמנה אושרה','מחכים לכם שם'],online:['check','t-l','הליווי פעיל','המאמן מאשר כל חודש.'],remote:['check','t-l','ההזמנה אושרה','נפגשים אונליין'],call:['check','t-l','שיחת ההיכרות נקבעה','מתקשרים למאמן במועד הזה'],called:['check','t-l','שיחת ההיכרות התקיימה','עכשיו מתכננים את האימונים'],asked:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של המאמן'],refused:['alert','t-k','הבקשה לא אושרה','המאמן לא יכול לקבל אתכם כרגע. לא חויבתם.'],arrived:['check','t-l','ההגעה אושרה','הקוד התקבל. אימון נעים!'],declined:['alert','t-k','ההזמנה לא אושרה','העסק לא יכול לקבל אתכם במועד הזה. לא חויבתם.'],expired:['clock','t-k','העסק לא ענה בזמן','הבקשה בוטלה ולא חויבתם. אפשר לבחור מועד אחר או להתקשר.'],cancelled:['alert','t-k','ההזמנה בוטלה','לא חויבתם.'],withdrawn:['alert','t-k','העסק ביטל את ההזמנה','מגיע לכם החזר מלא. אם כבר שילמתם, העסק מחזיר לכם הכול.']};
+const HEAD={pending:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של העסק'],approved:['check','t-l','ההזמנה אושרה','מחכים לכם שם'],online:['check','t-l','הליווי פעיל','המאמן מאשר כל חודש.'],remote:['check','t-l','ההזמנה אושרה','נפגשים אונליין'],call:['check','t-l','שיחת ההיכרות נקבעה','מתקשרים למאמן במועד הזה'],called:['check','t-l','שיחת ההיכרות התקיימה','עכשיו מתכננים את האימונים'],asked:['clock','t-b','הבקשה נשלחה','מחכים לתשובה של המאמן'],refused:['alert','t-k','הבקשה לא אושרה','המאמן לא יכול לקבל אתכם כרגע. לא חויבתם.'],arrived:['check','t-l','ההגעה אושרה','הקוד התקבל. אימון נעים!'],declined:['alert','t-k','ההזמנה לא אושרה','העסק לא יכול לקבל אתכם במועד הזה. לא חויבתם.'],expired:['clock','t-k','העסק לא ענה בזמן','הבקשה בוטלה ולא חויבתם. אפשר לבחור מועד אחר או להתקשר.'],cancelled:['alert','t-k','ההזמנה בוטלה','אם ביטלתם אחרי הזמן לביטול חינם, חלים תנאי הביטול של העסק.'],withdrawn:['alert','t-k','העסק ביטל את ההזמנה','מגיע לכם החזר מלא. אם כבר שילמתם, העסק מחזיר לכם הכול.']};
 /* what the business gave for cancelling. It is used by booking there again: askGift */
 const giftCard=b=>b.offer_open?`<div class="card" style="background:var(--lime)"><div class="b" style="font-size:20px">${b.offer=='free'?'העסק נתן לכם אימון חינם':'העסק נתן לכם 50% הנחה על אימון אחר'}</div><p style="margin:4px 0 12px;font-size:15px"><span>${b.offer=='free'?`לכל אימון בודד שם, עד ${paid(b.price_agorot)}.`:'לכל אימון בודד שם.'}</span> <span>בתוקף עד</span> <span class="b">${longDate(b.offer_until)}</span></p><button class="btn sm" style="background:var(--ink)" data-act="usegift">לבחור אימון</button></div>`:b.offer?'<p class="note" style="text-align:center;margin:0 0 12px">המתנה מהעסק נוצלה, או שהתוקף שלה עבר.</p>':'';
 const giftPrice=(g,l)=>g.offer=='free'?0:Math.round(l.price_agorot/2);
@@ -976,6 +987,7 @@ const bookingPage=b=>{const st=stateOf(b),[i,cls,title,sub]=HEAD[st=='pending'&&
  ${b.note&&st=='pending'?noteCard(b,'מה שכתבתם'):''}
  ${!remote(b)&&b.address?`<div class="card row" style="margin-top:10px"><span class="tile t-l" style="width:44px;height:44px;border-radius:12px">${ic('pin')}</span><bdi class="b grow">${areaOf(b)}</bdi></div>`:''}
  <div class="row" style="gap:10px;margin-top:10px">${callBtn(b)}${b.lat!=null&&b.address&&!remote(b)?`<button class="btn ghost" data-act="route:${b.lat},${b.lng}">${ic('pin')}ניווט</button>`:''}</div>
+ ${open&&['session','intro'].includes(b.kind)&&b.terms?`<h3 class="st">תנאי הביטול</h3>${infoList(policyRows(b.terms))}${rulesCard(b.terms.rules)}`:''}
  ${open?`<button class="small b" style="display:block;margin:14px auto 0;color:#B3261E;min-height:44px" data-act="bkcancel">${st=='pending'?'ביטול הבקשה':'ביטול ההזמנה'}</button>`:`${st=='withdrawn'?`<button class="btn ${b.offer_open?'ghost':''}" style="margin-top:12px" data-act="rate">${ic('star2')}לדרג ולכתוב ביקורת</button>`:''}<button class="btn ${st=='withdrawn'?'ghost':''}" style="margin-top:${st=='withdrawn'?8:12}px" data-go="t-search">לחפש משהו אחר</button>`}`};
 const bookingOnPage=()=>(S.book.t||[]).find(b=>b.id==S.bk)||(S.user?null:sampleBooking('galim','approved'));
 V['t-ticket']=()=>{const b=bookingOnPage();return `<div class="screen"><div class="body">${back('t-home','ההזמנה שלי')}${b?bookingPage(b):bookState('t','ההזמנה הזו לא נמצאה','')}</div>${tTabs('t-home')}</div>${S.sheet}`};
@@ -1181,7 +1193,7 @@ function sections(){
   {scr:'p-bio',i:'edit',name:'כמה מילים על העסק',sub:'מי אתם ולמי זה מתאים',ok:(b.bio||'').trim().length>=BIO_MIN},
   {scr:'p-photos',i:'cam',name:'תמונות',sub:`לפחות ${PHOTOS_MIN}, עד ${PHOTOS_MAX}`,ok:!S.user||P.length>=PHOTOS_MIN},
   ...(b.kind=='pt'?[{scr:'p-certs',i:'shield',name:'תעודות מאמן/ת',sub:'חובה. אתם מחליטים אם להציג',ok:!S.user||ownCerts(b).length>0}]:[]),
-  {scr:'p-cover',i:'heart',name:'ביטוח וכללים',sub:'מי מבוטח, הצהרת בריאות והכללים שלכם',ok:!S.user||answeredAll(b,PF.COVER)},
+  {scr:'p-cover',i:'heart',name:'ביטוח, ביטולים וכללים',sub:'מי מבוטח, תנאי הביטול והכללים שלכם',ok:!S.user||answeredAll(b,PF.COVER)},
   {scr:'p-papers',i:'doc',name:'מסמכי העסק',sub:'רישום, ביטוח ורישיון. רק Fitdar רואה',ok:!S.user||papersFor(b).every(([k])=>papersOf(b,k).length),later:true},
   {scr:'p-team',i:'users',name:'המאמנים והצוות',sub:'פרופיל ותעודה לכל מאמן/ת',ok:T.length?team:!needTeam,extra:!T.length&&!needTeam,later:true},
   {scr:'p-sign',i:'check',name:'אישורים וחתימה',sub:'מגינים עליכם, על המתאמנים ועלינו',ok:!S.user||!!me.signed}
@@ -1287,7 +1299,7 @@ V['p-langs']=()=>`<div class="screen"><div class="body">${back('p-profile','שפ
 V['p-info']=()=>section('פרטי העסק','מה שמתאמנים רואים ראשון.',nameFields()+field('bowner','השם שלכם, בעל/ת העסק','maxlength="120" autocomplete="name" dir="auto"')+privateFields()+langFields()+saveBtn());
 const factsBtn=()=>`<button class="btn" style="margin-top:14px" data-act="factsok" ${S.busy?'disabled':''}>${S.busy=='facts'?'שומרים…':'שמירה'}</button>`;
 V['p-special']=()=>section('מה מיוחד אצלכם','כך מתאמנים יודעים שזה בדיוק בשבילם. השאלות מותאמות לתחום שלכם.',S.biz.niches.length?`${setsOf(S.biz).map(x=>`<h3 class="st">${say(PF.SET_NAMES[x])}</h3>${PF.questions(x,S.biz.facts).map(ask1).join('')}`).join('')}${S.biz.kind=='pt'?'':amenChips()}${factsBtn()}`:`${emptyCard('קודם בוחרים תחום','השאלות כאן תלויות במה שאתם מאמנים.')}<button class="btn" style="margin-top:12px" data-go="p-info">בחירת תחום</button>`);
-V['p-cover']=()=>section('ביטוח וכללים','מתאמנים רואים אם הם מבוטחים אצלכם, ומה חשוב לכם.',`${PF.COVER.map(ask1).join('')}<div class="field"><label for="f-brules">הכללים שלכם (לא חובה)</label><textarea id="f-brules" data-f="brules" maxlength="1500" dir="auto" style="min-height:120px" placeholder="למשל: מגיעים 10 דקות לפני, נעליים נקיות, בלי טלפונים באימון"></textarea></div><p class="note" style="margin:0 0 4px">על הזמנות דרך Fitdar חלים כללי הביטול של Fitdar.</p>${factsBtn()}`);
+V['p-cover']=()=>section('ביטוח, ביטולים וכללים','מתאמנים רואים אם הם מבוטחים, ומה תנאי הביטול והכללים שלכם.',`${PF.COVER.map(ask1).join('')}<div class="field"><label for="f-brules">הכללים שלכם (לא חובה)</label><textarea id="f-brules" data-f="brules" maxlength="1500" dir="auto" style="min-height:120px" placeholder="למשל: מגיעים 10 דקות לפני, נעליים נקיות, בלי טלפונים באימון"></textarea></div><p class="note" style="margin:0 0 4px">תנאי הביטול והכללים מופיעים בעמוד שלכם ולפני כל הזמנה, וכל מי שמזמין מסכים להם. שינוי חל רק על הזמנות חדשות.</p>${factsBtn()}`);
 V['p-sign']=()=>{const b=myBiz()||{},was=(b.private||{}).signed,list=PF.DECLARATIONS;return section('אישורים וחתימה','אלה מגינים עליכם, על המתאמנים ועלינו.',was?`<div class="card" style="background:var(--lime)"><div class="b">חתום</div><p style="margin:4px 0 0;font-size:15px"><bdi>${esc(was.name)}</bdi>, ${longDate(was.at)}</p></div><div class="card list" style="margin-top:12px">${list.map(x=>`<div class="it" style="align-items:flex-start">${ic('check')}<span class="grow">${say(x.t)}</span></div>`).join('')}</div>`
  :`<div class="card">${list.map(x=>agree('d_'+x.id,say(x.t))).join('')}</div><div style="height:14px"></div>${field('dname','חתימה: השם המלא שלכם','maxlength="120" autocomplete="name" dir="auto"')}<p class="note" style="margin:-4px 0 0">השם והמועד נשמרים כחתימה.</p><button class="btn" style="margin-top:14px" data-act="signok" ${S.busy?'disabled':''}>${S.busy=='facts'?'שומרים…':'אישור וחתימה'}</button>`)};
 V['p-where']=()=>section('איפה מתאמנים','הכתובת מופיעה בעמוד ובמפה. מי שמאמן רק אונליין לא צריך כתובת.',placeFields()+saveBtn());
@@ -1436,7 +1448,7 @@ function devSheet(id){const d=DEV.find(x=>x.id==id),st=S.w.status[id];
   <p class="note" style="margin:0 0 14px">${ic('lock')} רק קריאה. אפשר לנתק בכל רגע.</p><button class="btn" data-act="devok:${id}">חיבור</button>`;
  return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="${d.name}" style="max-height:88%;overflow-y:auto"><div class="grab"></div>
  <div class="row"><span class="dev">${devLogo(d)}</span><span class="b grow" style="font-size:19px">${st=='on'?`${d.name} מחובר`:`חיבור ${d.name}`}</span></div>${body}</div></div>`}
-const CANCEL=[['מתי מחויבים','הכרטיס נשמר בהזמנה אצל חברת הסליקה Grow. Fitdar לא שומרת את פרטי הכרטיס. החיוב בפועל רק אחרי האימון, או לפי הסעיפים כאן.'],['ביטול חינם','עד 8 שעות לפני תחילת האימון. לא מחויבים בכלום.'],['ביטול מאוחר','פחות מ-8 שעות לפני האימון: חיוב 50% מהמחיר.'],['לא הגעתם','בלי סריקת קוד בכניסה: חיוב 100% מהמחיר.'],['הזמנה של הרגע האחרון','אימון שמתחיל בפחות מ-8 שעות: ביטול חינם רק ב-30 הדקות הראשונות אחרי ההזמנה.'],['העסק ביטל','החזר מלא, כולל קרדיט שמומש. העסק יכול לתת גם אימון חינם או 50% הנחה על אימון אחר, ובכל מקרה אפשר לכתוב עליו ביקורת.'],['לאן הולך הכסף','דמי הביטול ואי-ההגעה עוברים לעסק, בניכוי העמלה של Fitdar אם היא חלה.'],['החזרים','החזר לכרטיס תוך עד 14 ימי עסקים.']];
+const CANCEL=[['מתי מחויבים','הכרטיס נשמר בהזמנה אצל חברת הסליקה Grow. Fitdar לא שומרת את פרטי הכרטיס. החיוב בפועל רק אחרי האימון, או לפי הסעיפים כאן.'],['מי קובע את התנאים','כל עסק קובע את תנאי הביטול שלו. הם מופיעים בעמוד שלו ולפני כל הזמנה.'],['מתי מסכימים להם','כשמשלמים לעסק או נרשמים אצלו. חלים התנאים שהוצגו בזמן ההזמנה.'],['ביטול בזמן','עד המועד שהעסק קבע לא מחויבים בכלום.'],['ביטול מאוחר או אי-הגעה','משלמים מה שהעסק קבע, ולעולם לא יותר מהמחיר.'],['העסק לא קבע תנאים','אין דמי ביטול.'],['הבקשה עוד לא אושרה','אפשר לבטל אותה בלי תשלום.'],['העסק ביטל','החזר מלא, כולל קרדיט שמומש. העסק יכול לתת גם אימון חינם או 50% הנחה על אימון אחר, ובכל מקרה אפשר לכתוב עליו ביקורת.'],['לאן הולך הכסף','דמי הביטול ואי-ההגעה עוברים לעסק, בניכוי העמלה של Fitdar אם היא חלה.'],['החזרים','החזר לכרטיס תוך עד 14 ימי עסקים.']];
 const cancelRules=()=>`<div class="list">${CANCEL.map(([a,b])=>`<div class="it" style="align-items:flex-start"><span class="col"><span class="b">${a}</span><span class="small">${b}</span></span></div>`).join('')}</div>`;
 /* the terms and the privacy policy in the language of the app: prototype/legal.js */
 const LEGAL_TITLE={terms:'תנאי השימוש','partner-terms':'תנאי השותפים',privacy:'מדיניות הפרטיות'};
@@ -1444,7 +1456,7 @@ const legalSheet=k=>{let n=0;
  const line=l=>l=='@cancel'?cancelRules():l=='@who'?`<p>${LEGAL_WHO[S.ui]}</p>`:l[0]=='#'?`<h3>${++n}. ${l.slice(2)}</h3>`:l[0]=='-'?`<p class="li">${l.slice(2)}</p>`:`<p>${l}</p>`;
  return sheet(LEGAL_TITLE[k],`<p class="note" style="margin:4px 0 10px">טיוטה לבדיקת עורך דין.</p><div class="legal">${LEGAL[k][S.ui].split('\n').map(line).join('').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</div><button class="btn" style="margin-top:14px" data-act="close2">הבנתי</button>`)};
 function termsSheet(){return `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop="1" role="dialog" aria-label="תנאי ביטול והחזרים" style="max-height:86%;overflow-y:auto"><div class="grab"></div>
- <div class="b" style="font-size:20px;margin-bottom:6px">תנאי ביטול והחזרים</div><p class="small" style="margin:0 0 10px">חלים על כל הזמנה דרך Fitdar, בכל המקומות.</p>
+ <div class="b" style="font-size:20px;margin-bottom:6px">תנאי ביטול והחזרים</div>${(p=>p&&p.live?`<p class="b" style="margin:0 0 8px"><bdi>${p.name}</bdi></p>${infoList(policyRows(p.biz.facts))}${rulesCard(p.biz.house_rules)}<h3 class="st">אצל כל העסקים</h3>`:'')(['t-place','t-service','t-ask'].includes(S.scr)&&placeOf(S.place))}
  ${cancelRules()}
  <p class="note" style="margin:8px 0 14px">טיוטה לבדיקת עורך דין. כל זכות לפי חוק הגנת הצרכן נשמרת.</p>
  <button class="btn" data-act="close2">הבנתי</button></div></div>`}
@@ -1610,7 +1622,7 @@ function enter(s){
 }
 const PARTNER_DATA=['p-home','p-listing','p-profile','p-services','p-preview'];
 function loadReviews(b){if(!S.reviews||S.reviews.biz!=b.id)S.reviews=null;native({type:'reviews:load',business:b.id})}
-const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'place.mode':'phys','team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
+const SAMPLE_BIZ={id:null,name:'סטודיו גלים',kind:'studio',cat:'pilates',cats:['pilates','yoga'],phone:'04-0000000',lat:32.8015,lng:34.9885,photos:[],certificates:[],city:'חיפה',address:'שד׳ הנשיא 112',bio:'סטודיו בוטיק קטן על הכרמל. אימונים בקבוצות קטנות על מכשירי רפורמר, למתחילים ולמתקדמים.',langs:['he','en'],open_hours:null,niches:['reformer'],facts:{'place.mode':'phys','team.size':2,'pilates.kit':['ref','mat'],'common.level':['beg','mid'],'common.who':['adults','preg'],'common.format':['small','one'],amenities:['shower','ac','parking'],'ins.biz':'both','ins.client':'incl','pol.health':'before','pol.cancel':'h6','pol.late':'half','pol.minors':'parent','pol.aid':'yes'},house_rules:'מגיעים 10 דקות לפני, עם גרביים נגד החלקה.',private:{email:'',owner:'',reg:'',signed:null},free_until:null,team:[{id:'1',checked:true,name:'שירה כהן',role:'מאמנת פילאטיס מכשירים',about:'עם דגש על יציבה ונשימה, גם אחרי לידה.',photo:null},{id:'2',checked:true,name:'תומר אלון',role:'מאמן פילאטיס',about:'עובד עם מתחילים ועם מי שחוזרים להתאמן אחרי הפסקה.',photo:null}]};
 /* businesses are read again on every visit, so a new one shows up without restarting the app */
 function loadPlaces(){if(!S.user)return;native({type:'places:load'});const c=S.city.trim();if(!S.loc.here&&c&&!(c in S.center)){S.center[c]=null;native({type:'places:center',city:c})}}
 function loadServices(){if(!S.user)S.services??=structuredClone(SAMPLE_SERVICES);else if(S.biz.id){S.services=undefined;native({type:'listings:load',business:S.biz.id})}else S.services=[]}
@@ -1763,7 +1775,7 @@ document.addEventListener('click',e=>{
  else if(k=='booking'){S.bk=v;return go('t-ticket')}
  else if(k=='bkload'){S.book[bookSide()]=undefined;loadBookings()}
  else if(k=='call')return S.user?openPage(`tel:${v}`):toast('זה עסק לדוגמה. בעסק אמיתי הכפתור מתקשר');
- else if(k=='bkcancel')S.sheet=stateOf(bookingOnPage())=='pending'?cancelSheet('לבטל את הבקשה?','העסק יקבל על כך הודעה.','bkcancelok','ביטול הבקשה'):cancelSheet('לבטל את ההזמנה?','העסק יקבל על כך הודעה. ביטול פחות מ-8 שעות לפני האימון נחשב ביטול מאוחר.','bkcancelok','ביטול ההזמנה');
+ else if(k=='bkcancel')S.sheet=stateOf(bookingOnPage())=='pending'?cancelSheet('לבטל את הבקשה?','העסק יקבל על כך הודעה.','bkcancelok','ביטול הבקשה'):cancelSheet('לבטל את ההזמנה?',isLate(bookingOnPage())?`<span>הזמן לביטול חינם עבר. לפי תנאי העסק:</span> <b>${policyAnswer('pol.late',bookingOnPage().terms)}</b>`:'העסק יקבל על כך הודעה. הביטול עכשיו הוא חינם.','bkcancelok','ביטול ההזמנה');
  else if(k=='bkcancelok'){const b=bookingOnPage();S.sheet='';if(!S.user){S.book.t=[{...b,status:'cancelled'}];S.bk=b.id;return toast('ההזמנה בוטלה')}S.busy='cancel';native({type:'booking:cancel',id:b.id})}
  else if(k=='bkyes')return approve(v);
  else if(k=='whenok')return sendWhen();

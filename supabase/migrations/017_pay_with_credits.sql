@@ -28,14 +28,14 @@ begin
   return v_id;
 end $$;
 
--- Not approved, or cancelled: the credits come back. A late cancellation by the customer costs half, as with a card:
--- less than 8 hours before, unless it is within 30 minutes of booking.
+-- Not approved, or cancelled: the credits come back. A late cancellation by the customer costs what
+-- the terms of that booking say, as with a card (free_hours and bookings.terms, 020): all of it, or half.
 create function public.return_credits() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare v_back int := new.price_agorot;
 begin
-  if new.status = 'cancelled' and old.status = 'approved' and new.starts_at < now() + interval '8 hours' and new.created_at < now() - interval '30 minutes' then
-    v_back := new.price_agorot - round(new.price_agorot / 2.0);
+  if new.status = 'cancelled' and old.status = 'approved' and new.starts_at < now() + make_interval(hours => free_hours(new.terms)) then
+    v_back := case new.terms->>'pol.late' when 'full' then 0 else new.price_agorot - round(new.price_agorot / 2.0) end;
   end if;
   if v_back > 0 then
     insert into credits (user_id, amount_agorot, reason, ref) values (new.user_id, v_back, 'refund', 'back:' || new.id) on conflict (ref) do nothing;
