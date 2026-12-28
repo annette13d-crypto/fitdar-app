@@ -160,6 +160,9 @@ function lacking(b) {
   if (['gym', 'center'].includes(b.kind)) for (const k of ['registration', 'licence', 'insurance']) if (!has(c => c.kind === k)) out.push(PAPERS[k]);
   return out;
 }
+/* what trainees need to see on a page; it is filled in by the partner after the account is open, so it is checked only before publishing */
+const empty = b => [!b.listings.length && 'שירותים ומחירים', !(b.open_hours || []).some(Boolean) && 'שעות פעילות', (b.photos || []).length + (b.files || []).length < 3 && '3 תמונות', (b.bio || '').trim().length < 20 && 'כמה מילים על העסק'].filter(Boolean);
+const unready = b => [...lacking(b), ...empty(b)];
 const docs = b => unchecked(b) || (b.published && lacking(b).length > 0);
 const status = b => b.published ? '<span class="tag on">באפליקציה</span>' : sent(b) ? '<span class="tag wait">מחכה לאישור</span>' : `<span class="tag">${b.review_note ? 'הוחזר לתיקון' : b.owner_id ? 'השותף עוד ממלא' : 'טיוטה'}</span>`;
 const sportsOf = b => (b.cats?.length ? b.cats : [b.cat]).map(c => SPORTS[c] || c).join(', ');
@@ -245,7 +248,7 @@ const fileRows = l => l.length ? `<div class="list">${l.map(c => `<div><div clas
 const addFile = (v, t) => `<label class="small">${t}, תמונה או PDF<input type="file" accept="image/*,application/pdf" data-f="cfile" data-v="${v}"></label>`;
 const vCerts = () => { const l = D.certificates.filter(c => c.kind === 'coach' && !c.member); return D.kind === 'pt' || l.length ? `<fieldset><legend>תעודות מאמן/ת</legend>${fileRows(l)}${addFile('coach:', 'הוספת תעודה')}</fieldset>` : ''; };
 const vPapers = () => ['gym', 'center'].includes(D.kind) || D.certificates.some(c => c.kind !== 'coach') ? `<fieldset><legend>מסמכי העסק</legend><p class="small mute">רק צוות Fitdar והעסק רואים אותם. מתאמנים לא רואים אותם אף פעם.</p>${Object.entries(PAPERS).map(([k, t]) => { const l = D.certificates.filter(c => c.kind === k); return `<div class="paper"><div><strong>${t}</strong><br><span class="small mute">${PAPER_NOTE[k]}</span></div>${fileRows(l)}${addFile(k, l.length ? 'הוספת קובץ' : 'העלאת המסמך')}</div>`; }).join('')}</fieldset>` : '';
-const vLacking = () => { const l = lacking(D); return l.length ? `<p class="note">${D.published ? 'חסר' : 'אי אפשר לפרסם עדיין. חסר'}: ${l.map(esc).join(', ')}.</p>` : ''; };
+const vLacking = () => { const l = D.published ? lacking(D) : unready(D); return l.length ? `<p class="note">${D.published ? 'חסר' : 'אי אפשר לפרסם עדיין. חסר'}: ${l.map(esc).join(', ')}.</p>` : ''; };
 const vRevs = () => { const l = S.reviews.filter(x => x.business_id === D.id); return l.length ? `<fieldset><legend>ביקורות (${l.length}), דירוג ${esc(D.rating)}</legend><div class="list">${l.map(x => `<div><div class="t"><strong>${x.stars} מתוך 5</strong> <span class="small mute">${esc(reviewer(x))}, ${day(x.created_at)}</span>${x.body ? `<br>${esc(x.body)}` : ''}</div>${isAdmin() ? `<button type="button" class="btn gbad s" data-act="rev-del" data-v="${x.id}">מחיקה</button>` : ''}</div>`).join('')}</div></fieldset>` : ''; };
 const reviewer = x => { const p = [...S.people, ...S.team].find(p => p.id === x.user_id); return p ? nameOf(p) || p.email : 'חשבון שנמחק או שותף'; };
 function vBizForm() {
@@ -331,7 +334,7 @@ async function saveBiz() {
   if (!D.langs.length) throw { say: 'בחרו לפחות שפה אחת.' };
   if (!D.cats.length) throw { say: 'בחרו לפחות ענף אחד.' };
   if (D.city !== D.known && !TOWNS.includes(D.city)) throw { say: 'בחרו עיר מתוך הרשימה.' };
-  const old = S.biz.find(b => b.id === D.id), lack = lacking(D);
+  const old = S.biz.find(b => b.id === D.id), lack = unready(D);
   if (D.published && !old?.published && lack.length) throw { say: `אי אפשר לפרסם. חסר: ${lack.join(', ')}. כדי לשמור בינתיים, בטלו את הסימון ״מופיע באפליקציה״.` };
   const row = { name: D.name, kind: D.kind || null, cat: D.cats[0], cats: D.cats, city: D.city, address: D.address || null, bio: D.bio || null, langs: D.langs, open_hours: D.open_hours.some(Boolean) ? D.open_hours : null, house_rules: D.house_rules || null, nonprofit: D.nonprofit, published: D.published && !!old?.published, updated_by: S.me.id };
   if (!old || old.lat == null || old.city !== row.city || (old.address || null) !== row.address) Object.assign(row, await locate(row.address, row.city));
@@ -357,6 +360,7 @@ async function saveBiz() {
   if (dropped.length) await sb.storage.from('photos').remove(dropped);
   closeDlg();
   await reload(row.lat === null ? 'נשמר, אבל הכתובת לא נמצאה ולכן העסק לא על המפה.' : D.published ? 'נשמר. העסק מופיע באפליקציה.' : 'נשמר. העסק לא מופיע באפליקציה.');
+  if (D.app && !D.published) vApp(S.apps.find(a => a.id === D.app)); // the message that invites the partner in is there, ready to send
 }
 
 /* ---------- which account runs a business ----------
@@ -481,7 +485,7 @@ const A = {
   pw: () => ask(`<form data-form="password"><h1>החלפת סיסמה</h1>${pwFields}<div class="foot"><span class="sp"></span><button type="button" class="btn g" data-act="close">ביטול</button><button class="btn">שמירה</button></div></form>`, true),
   launch: () => sure('האפליקציה כבר ב-App Store?', `3 החודשים בלי עמלה יתחילו היום ל-${S.biz.filter(b => b.published).length} העסקים שבאוויר, ולכל עסק אחר ביום שהעמוד שלו עולה. אי אפשר לבטל.`, 'launch', '', 'כן, מתחילים לספור', false),
   'biz-new': () => openBiz(), 'biz-edit': v => openBiz(S.biz.find(b => b.id === v)),
-  pub: async v => { const b = S.biz.find(x => x.id === v), l = lacking(b); if (!b.published && l.length) return toast(`אי אפשר לפרסם. חסר: ${l.join(', ')}.`); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
+  pub: async v => { const b = S.biz.find(x => x.id === v), l = unready(b); if (!b.published && l.length) return toast(`אי אפשר לפרסם. חסר: ${l.join(', ')}.`); must(await sb.from('businesses').update({ published: !b.published, updated_by: S.me.id }).eq('id', v)); await reload(b.published ? 'העסק הוסתר מהאפליקציה.' : 'העסק מופיע באפליקציה.'); },
   link: v => { Object.assign(L, { biz: v, person: '', q: '' }); vLink(); }, 'link-person': v => { Object.assign(L, { biz: '', person: v, q: '' }); vLink(); },
   'link-pick': v => L.person ? vLinkSure(v, L.person) : vLinkSure(L.biz, v),
   unlink: v => { const b = S.biz.find(x => x.id === v); sure('לנתק את החשבון?', `${esc(accountName(b.owner_id))} לא יוכלו יותר לנהל את <strong>${esc(b.name)}</strong> באפליקציה. העסק וכל מה שמולא בו נשארים, ${b.published ? 'הוא ממשיך להופיע באפליקציה, ' : ''}ואפשר לחבר שוב בכל רגע.`, 'unlink', v, 'ניתוק'); },
