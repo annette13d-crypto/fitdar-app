@@ -162,6 +162,8 @@ export async function loadUser(user: User): Promise<AppUser> {
   if (business.error) throw business.error;
   if (phone.error) throw phone.error;
   if (own.error) throw own.error;
+  // Submitted on the website and approved: the page waits for whoever signs in with that Google or Apple email.
+  if (!business.data && (await supabase.rpc('claim_business')).data === true) return loadUser(user);
 
   const p = profile.data;
   const [first = '', ...rest] = String(p.full_name ?? '').split(' ');

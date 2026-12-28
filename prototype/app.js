@@ -181,7 +181,7 @@ const langNames=l=>LANGS.filter(([k])=>l.includes(k)).map(([,n])=>n).join(' · '
 const rtl=()=>S.ui=='he'||S.ui=='ar';
 /* a place is suggested when it serves in at least one language the trainee speaks */
 /* the pages of the sign-up, see STEP */
-const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','phone','bkind','niche','biz','bteam','bwhere','bhours','blangs']};
+const JOIN={t:['name','email','phone','photo','sports','goals','where','friend','langs','watch'],p:['name','email','bkind','biz','bwhere']};
 const S={ui:'he',langs:['he'],langsSet:false,blangs:['he','en'],query:'',noshow:false,scr:'welcome',sheet:'',toast:'',side:'',steps:JOIN.t,step:0,bizNew:false,share:false,typed:{},credits:null,sales:null,reviews:null,mper:'30',mrange:null,mmax:30,how:false,stars:0,stimes:[],tday:0,tat:'18:00',role:'',saved:[],badges:[],way:'code',code:null,sports:['pilates','run'],goals:['strong'],bio:'',places:undefined,loc:{mode:'off',here:null,denied:false},center:{},until:'',w:{status:{},direct:{},workouts:[],recovery:{},failed:[]},news:{on:false,denied:false,asked:true,news:[],seen:null},nlang:'he',wbusy:'',tab:'all',day:0,slot:2,pts:true,period:'m',cust:'all',scan:0,biz:{kind:'studio',cats:['pilates'],hours:null},pass:8,place:'galim',km:5,city:'חיפה',user:null,busy:'',f:{},err:{},ok:{},pay:null,group:0,book:{},bk:'',ask:{day:0,at:'18:00',slot:0,gift:true},wd:{}};
 const SAMPLE_TRAINEE={sports:S.sports,goals:S.goals,city:S.city,km:S.km};
 const hist=[];
@@ -321,7 +321,7 @@ const webLogin=()=>S.waking?`<div class="screen"><div class="body" style="displa
 /* signed in on the website, but no business belongs to this account */
 V['p-none']=()=>`<div class="screen"><div class="body"><div class="top"><img class="wm" src="fitdar-wordmark-black.svg" alt="Fitdar">${langBtn()}</div>
  <h2 class="t" style="margin-top:18px">עוד אין עסק בחשבון הזה</h2><p class="sub"><span>מחוברים בתור</span> <bdi>${esc(S.user&&S.user.email||'')}</bdi></p>
- <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">הבדיקה אורכת כ-48 שעות עסקים. אחרי שנאשר אותו נחבר אותו לחשבון הזה, והוא יופיע כאן. אם כבר אישרנו, כתבו לנו ונחבר אותו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
+ <div class="card"><div class="b">כבר הגשתם את העסק?</div><p class="small" style="margin:4px 0 0">הבדיקה אורכת כ-48 שעות עסקים. אחרי האישור נכנסים עם חשבון Google של המייל שמילאתם בטופס, והעסק יופיע כאן. לא מופיע? כתבו לנו.</p><button class="btn sm" style="margin-top:12px" data-act="contact">יצירת קשר עם Fitdar</button></div>
  <div class="card" style="margin-top:12px"><div class="b">עוד לא הגשתם?</div><p class="small" style="margin:4px 0 12px">עונים על כמה שאלות באתר, ואנחנו חוזרים אליכם.</p><a class="btn sm ghost" href="/?lang=${S.ui}#apply">הגישו את העסק שלכם</a></div>
  <button class="btn ghost" style="margin-top:18px" data-act="logout">${ic('out')}יציאה</button>
 </div></div>${S.sheet}`;
@@ -365,12 +365,11 @@ const areaFields=()=>`${townField('ct','איפה אתם מתאמנים?')}
  * whatever that account already knows is not asked again (planJoin). */
 const step=()=>S.steps[S.step];
 const need=k=>val(k)?'':'שדה חובה';
-const mobile=()=>S.role=='p'?'bphone':'phone';
 /* title, line under it, fields, and what is wrong with them */
 const STEP={
  name:['איך קוראים לכם?',()=>S.role=='p'?'השם שלכם. את שם העסק נכתוב עוד רגע.':'השם שהעסק יראה כשתגיעו.',()=>nameField()+agreeTerms(),()=>({first:need('first'),last:need('last'),...mustAgree()})],
  email:['מה המייל שלכם?',()=>'נשלח קוד למייל כדי לוודא שהוא שלכם. אין צורך בסיסמה.',emailField,()=>({email:badEmail()})],
- phone:['מה מספר הנייד שלכם?',()=>S.role=='p'?'לצוות Fitdar, ולמי שמזמינים אצלכם ורוצים להתקשר. הוא לא מופיע בעמוד שלכם.':'רק עסקים שהזמנתם אצלם יראו אותו.',()=>S.role=='p'?bizPhone('טלפון נייד'):phoneField(),()=>({[mobile()]:phoneNumber(val(mobile()))?'':'כתבו מספר טלפון מלא'})],
+ phone:['מה מספר הנייד שלכם?',()=>'רק עסקים שהזמנתם אצלם יראו אותו.',phoneField,()=>({phone:phoneNumber(val('phone'))?'':'כתבו מספר טלפון מלא'})],
  photo:['מוסיפים תמונה',()=>'כך יזהו אתכם בכניסה. רק עסקים שהזמנתם אצלם יראו אותה.',faceField,()=>({photo:S.f.photo||S.user&&S.user.photo?'':'צריך להוסיף תמונה'})],
  sports:['מה בא לכם לעשות?',()=>'בחרו כמה שרוצים. נתאים לכם המלצות.',()=>sportChips()],
  goals:['מה המטרה שלכם?',()=>'אפשר לבחור עד 3.',()=>goalChips()],
@@ -378,13 +377,10 @@ const STEP={
  friend:['חבר/ה הזמינו אתכם?',()=>'יש לכם קוד? כתבו אותו, ושניכם תקבלו ₪20 אחרי האימון הראשון. אין קוד? פשוט ממשיכים.',()=>field('friend','קוד מחבר/ה (לא חובה)','autocapitalize="characters" autocomplete="off" maxlength="12"',1)],
  langs:['אילו שפות אתם מדברים?',()=>'סמנו את כל השפות שאתם מדברים. תראו רק מקומות שנותנים שירות לפחות באחת מהן.',()=>langChips('lang',S.langs)],
  watch:['מתאמנים עם שעון?',()=>'חברו אותו ונספור כל אימון: גם הריצה של הבוקר נכנסת לרצף ול-XP.',()=>`${devList()}<p class="note" style="margin-top:12px">${ic('lock')} אנחנו רק קוראים נתונים ולא משתפים אותם עם עסקים בלי אישור שלכם.</p>`],
- bkind:['מה הכי מתאר אתכם?',()=>'השאלות הבאות מותאמות לבחירה הזאת.',()=>kindCards(),()=>({bkind:S.biz.kind?'':'בחרו אחת מהאפשרויות'})],
- niche:['במה אתם מתמחים?',()=>'מקלידים ובוחרים מהרשימה. אפשר לבחור כמה.',()=>nicheField(),()=>({niche:S.biz.niches.length?'':'בחרו לפחות תחום אחד'})],
- biz:['איך קוראים לעסק?',()=>'אם אתם מאמנים לבד, כתבו את השם שלכם.',()=>bizName1(),()=>({bname:need('bname')})],
- bteam:['כמה אנשים בצוות?',()=>'כולל אתכם. לכל אחד פרופיל משלו, עם תעודה למי שמאמן.',()=>`${teamCount()}<p class="note" style="margin:14px 0 0">את הפרופילים ממלאים אחר כך. העמוד יעלה אחרי שכולם מולאו.</p>`],
- bwhere:['איפה מתאמנים אצלכם?',()=>'כך מתאמנים ימצאו אתכם.',()=>placeFields(),()=>badPlace()],
- bhours:['מתי מתאמנים אצלכם?',()=>'הפעילו את הימים שבהם אתם מאמנים ובחרו שעות.',()=>hoursList(),()=>({hours:(S.biz.hours||[]).some(Boolean)?'':'בחרו לפחות יום אחד'})],
- blangs:['באילו שפות אתם נותנים שירות?',()=>'סמנו את כל השפות. רק מתאמנים שמדברים לפחות אחת מהן יראו אתכם.',()=>langChips('blang',S.blangs)]};
+ /* a partner's account opens with these three. Services, prices, hours, photos and the rest wait in the dashboard, see sections(). */
+ bkind:['מה הכי מתאר אתכם?',()=>'השאלות הבאות מותאמות לבחירה הזאת.',()=>kindCards()+nicheField(),()=>({bkind:S.biz.kind?'':'בחרו אחת מהאפשרויות',niche:S.biz.niches.length?'':'בחרו לפחות תחום אחד'})],
+ biz:['איך קוראים לעסק?',()=>'אם אתם מאמנים לבד, כתבו את השם שלכם.',()=>`${bizName1()}${bizPhone('טלפון נייד')}<p class="note" style="margin:-4px 0 14px">${ic('lock')} לצוות Fitdar, ולמי שמזמינים אצלכם ורוצים להתקשר. הוא לא מופיע בעמוד שלכם.</p>`,()=>({bname:need('bname'),bphone:phoneNumber(val('bphone'))?'':'כתבו מספר טלפון מלא'})],
+ bwhere:['איפה מתאמנים אצלכם?',()=>'כך מתאמנים ימצאו אתכם. שירותים, מחירים ושעות ממלאים אחר כך, מלוח הבקרה.',()=>placeFields()+langFields(),()=>badPlace()]};
 V.join=()=>{const k=step(),[title,sub,body]=STEP[k],last=S.step==S.steps.length-1,first=k=='name'&&!S.user;return `<div class="screen"><div class="body ask">${back('welcome',S.role=='p'?'שותפים':'מתאמנים',langBtn())}
  <div class="steps" role="progressbar" aria-valuemin="1" aria-valuemax="${S.steps.length}" aria-valuenow="${S.step+1}">${S.steps.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div>
  <div class="q"><h2 class="t">${title}</h2><p class="sub">${sub()}</p>${body()}
@@ -406,10 +402,6 @@ function nextStep(){
  if(S.busy||wrong&&!check(wrong()))return;
  if(k=='langs'){S.langsSet=true;savePrefs()}
  if(k=='email'&&!S.user)return sendCode();
- if(k=='bteam')S.biz.facts['team.size']??=1;
- /* whoever works alone has no team, and days and hours are asked when there is a place to come to */
- if(k=='bkind'||k=='bwhere')S.steps=JOIN.p.filter(x=>S.steps.includes(x)||x=='bteam'||x=='bhours').filter(x=>x=='bteam'?S.biz.kind!='pt':x!='bhours'||!online());
- if(k=='bwhere')S.biz.hours??=DAY_NAMES.map(()=>null);
  if(S.role=='p'?S.step==S.steps.length-1:k==S.steps.filter(x=>['name','email','phone','photo','where','friend'].includes(x)).pop()){
   if(!S.user)return toast('זו תצוגה לדוגמה. נרשמים כדי לשמור',true);
   if(S.role=='p'&&!S.user.phone)S.f.phone=val('bphone');
@@ -1036,7 +1028,7 @@ const teamReady=b=>{const C=(b.team||[]).filter(isCoach);return C.every(m=>certs
    `later` can be completed after sending, but the page goes public only with it. */
 function sections(){
  const b=myBiz(),L=S.services||[],P=b.photos||[];
- const T=b.team||[],F=b.facts||{},me=b.private||{},size=F['team.size']||0,team=!S.user||teamReady(b)&&T.length>=size,needTeam=size>0||['studio','group'].includes(b.kind);
+ const T=b.team||[],F=b.facts||{},me=b.private||{},size=F['team.size']||0,team=!S.user||teamReady(b)&&T.length>=size,needTeam=!!b.kind&&b.kind!='pt';
  return [
   {scr:'p-info',i:'store',name:'פרטי העסק',sub:'שם, תחומים, שפות ופרטי קשר',ok:!S.user||!!(b.phone&&b.kind&&(b.niches||[]).length&&b.langs.length&&me.email&&me.reg)},
   {scr:'p-where',i:'pin',name:'איפה מתאמנים',sub:'במקום, אונליין או גם וגם',ok:!S.user||!!(isOnline(b)?b.city:F[PF.MODE.id]&&b.address&&b.lat!=null)},
@@ -1755,7 +1747,7 @@ document.addEventListener('click',e=>{
  else if(k=='checkin'){S.scan=0;S.sheet=rateCust();}
  else if(k=='custrated'){S.sheet='';return toast('תודה. הדירוג נשמר בפרופיל של נועה')}
  else if(k=='noshow'){S.noshow=true;return toast('סומן לא הגיע. אמל חויב ₪220, והסכום יועבר אליכם')}
- else if(k=='biz')S.biz.kind=v;
+ else if(k=='biz'){S.biz.kind=v;delete S.err.bkind}
 render();
 });
 document.addEventListener('input',e=>{
