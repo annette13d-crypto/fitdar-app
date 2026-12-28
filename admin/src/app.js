@@ -168,7 +168,9 @@ function lacking(b) {
   return out;
 }
 /* what trainees need to see on a page; it is filled in by the partner after the account is open, so it is checked only before publishing */
-const empty = b => [!b.listings.length && 'שירותים ומחירים', !(b.open_hours || []).some(Boolean) && 'שעות פעילות', (b.photos || []).length + (b.files || []).length < 3 && '3 תמונות', (b.bio || '').trim().length < 20 && 'כמה מילים על העסק'].filter(Boolean);
+const POLICY = ['pol.cancel', 'pol.late']; // every business sets its own cancellation terms
+const vPolicy = k => { const q = FITDAR_PARTNER.question(k); return `<label>${esc(FITDAR_PARTNER.say(q.t, 'he'))}<select name="${k}"><option value="">עוד לא נקבע</option>${q.options.map(o => `<option value="${o.id}" ${D.facts?.[k] === o.id ? 'selected' : ''}>${esc(FITDAR_PARTNER.say(o.t, 'he'))}</option>`).join('')}</select></label>`; };
+const empty = b => [!b.listings.length && 'שירותים ומחירים', !(b.open_hours || []).some(Boolean) && 'שעות פעילות', (b.photos || []).length + (b.files || []).length < 3 && '3 תמונות', (b.bio || '').trim().length < 20 && 'כמה מילים על העסק', !POLICY.every(k => b.facts?.[k]) && 'תנאי הביטול של העסק'].filter(Boolean);
 const unready = b => [...lacking(b), ...empty(b)];
 const docs = b => unchecked(b) || (b.published && lacking(b).length > 0);
 const status = b => b.published ? '<span class="tag on">באפליקציה</span>' : sent(b) ? '<span class="tag wait">מחכה לאישור</span>' : `<span class="tag">${b.review_note ? 'הוחזר לתיקון' : b.owner_id ? 'השותף עוד ממלא' : 'טיוטה'}</span>`;
@@ -274,6 +276,7 @@ function vBizForm() {
     ${modeText(D.facts) ? `<p class="note">איך מתאמנים: <strong>${modeText(D.facts)}</strong></p>` : ''}
     ${introText(D.facts) ? `<p class="note">שיחת היכרות: <strong>${introText(D.facts)}</strong></p>` : ''}
     ${factBoxes(D.facts)}
+    <fieldset><legend>תנאי הביטול של העסק</legend>${POLICY.map(vPolicy).join('')}<p class="small mute">העסק קובע. מתאמנים רואים את התנאים לפני ההזמנה. בלי תנאים אין דמי ביטול. שינוי חל רק על הזמנות חדשות.</p></fieldset>
     <fieldset><legend>הכללים של העסק</legend><label>מה חשוב לדעת לפני שמזמינים? מופיע בעמוד<textarea name="house_rules" maxlength="1500">${esc(D.house_rules)}</textarea></label></fieldset>
     <fieldset><legend>עמלה</legend><label class="ck"><input type="checkbox" name="nonprofit" ${D.nonprofit ? 'checked' : ''}>עמותה או מלכ״ר שבדקנו, בלי עמלה</label>
       <p class="small mute">${D.nonprofit_claimed && !D.nonprofit ? 'העסק כתב שהוא עמותה. בדקו את האישור לפני שמסמנים. ' : ''}${D.nonprofit || D.free_until && !D.published ? '' : D.free_until ? new Date(D.free_until) > new Date() ? `בלי עמלה עד ${day(D.free_until)}, 3 החודשים הראשונים.` : `3 החודשים הראשונים נגמרו ב-${day(D.free_until)}.` : '3 החודשים הראשונים בלי עמלה. הספירה מתחילה רק כשהאפליקציה זמינה ב-App Store והעמוד מאושר ובאוויר.'}</p></fieldset>
@@ -285,6 +288,7 @@ function vBizForm() {
 function pull() {
   const f = $('#dlg form'), v = n => f.elements[n]?.value ?? '';
   for (const k of ['name', 'kind', 'city', 'address', 'bio', 'phone', 'notes', 'house_rules', 'email', 'owner_name', 'reg_no']) D[k] = v(k).trim();
+  D.facts = { ...D.facts }; for (const k of POLICY) if (v(k)) D.facts[k] = v(k); else delete D.facts[k];
   D.nonprofit = f.elements.nonprofit.checked;
   const on = $$('[name=cats]:checked', f).map(x => x.value); // the first one draws the icon on the map, so the order stays
   D.cats = [...D.cats.filter(c => on.includes(c)), ...on.filter(c => !D.cats.includes(c))]; D.note = v('note').trim();
@@ -349,6 +353,7 @@ async function saveBiz() {
   for (const l of D.listings) if (l.file) { l.photo = await upload(l.file.blob); delete l.file; }
   for (const m of D.team) if (m.file) { m.photo = await upload(m.file.blob); delete m.file; }
   row.photos = D.photos; row.team = D.team;
+  if (POLICY.some(k => D.facts[k] !== old?.facts?.[k])) row.facts = { ...old?.facts, ...D.facts };
   if (D.app) Object.assign(row, { niches: D.niches, facts: D.facts, nonprofit_claimed: D.nonprofit_claimed });
   // stays hidden until its services and papers are in, so the app never shows half a business; D.id is kept so a retry does not add it twice
   if (D.id) { if (!must(await sb.from('businesses').update(row).eq('id', D.id).select('id')).length) throw { code: '42501' }; }
