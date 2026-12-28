@@ -66,3 +66,15 @@ language sql stable security definer set search_path = public as $$
   ], null) || papers_missing(b.id, b.kind, b.team)
   from businesses b left join business_contacts c on c.business_id = b.id where b.id = p_id;
 $$;
+
+-- If 016 (check-in) already ran, its line about the price of the intro call is put back: business_missing was just replaced above.
+do $do$
+declare v_old text := pg_get_functiondef('public.business_missing(uuid)'::regprocedure); v_new text;
+begin
+  if to_regprocedure('public.intro_price(uuid)') is null then return; end if;
+  if v_old like '%intro_price%' then return; end if;
+  v_new := replace(v_old, $$then 'services' end,$$, $$then 'services' end,
+    case when intro_price(b.id) is null and exists (select 1 from listings l where l.business_id = b.id and is_personal(l)) then 'intro' end,$$);
+  if v_new = v_old then raise exception 'business_missing has changed: add the intro line by hand'; end if;
+  execute v_new;
+end $do$;
